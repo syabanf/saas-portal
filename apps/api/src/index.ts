@@ -1,7 +1,7 @@
 import { loadConfig } from './config'
 import { createDb } from './db/client'
 import { buildApp, dbPinger } from './app'
-import { DevMailer } from './lib/mailer'
+import { createMailer, createPaymentProvider } from './providers'
 import { googleVerifier } from './auth/google'
 
 const config = loadConfig()
@@ -10,10 +10,10 @@ const app = buildApp(
   {
     pingDb: dbPinger(db),
     db,
+    paymentProvider: createPaymentProvider(config),
     api: {
       db,
-      // Dev adapter until an SMTP/provider adapter lands.
-      mailer: new DevMailer(),
+      mailer: createMailer(config),
       google: config.GOOGLE_CLIENT_ID ? googleVerifier(config.GOOGLE_CLIENT_ID) : undefined,
       session: { ttlMs: config.SESSION_TTL_DAYS * 86_400_000, secure: config.COOKIE_SECURE },
       appUrl: config.APP_URL,
