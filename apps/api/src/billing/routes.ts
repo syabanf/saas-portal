@@ -11,7 +11,7 @@ import {
   settings,
   subscriptions,
 } from '../db/schema'
-import { issueInvoice, nextInvoiceNumber } from './service'
+import { issueInvoice, nextInvoiceNumber, reconcileEntitlements } from './service'
 import { linePrice, prorataUpgrade, quote } from './pricing'
 import { periodEnd, transition } from './state-machine'
 import { FakeXendit, type PaymentProvider } from './payments'
@@ -122,23 +122,27 @@ export function registerBillingRoutes(
       suspendDays: 7,
       expireDays: 30,
     })
-    const [created] = await db
-      .insert(subscriptions)
-      .values({
+    const [created] = await db.transaction(async (tx) => {
+      const [sub] = await tx
+        .insert(subscriptions)
+        .values({
+          organizationId: orgId,
+          planId: plan.id,
+          status: 'trial',
+          billingPeriod: 'monthly',
+          currentPeriodStart: now,
+          currentPeriodEnd: dates.trialEndsAt!,
+          trialEndsAt: dates.trialEndsAt,
+        })
+        .returning()
+      await tx.insert(outboxEvents).values({
+        type: 'subscription.status_changed',
         organizationId: orgId,
-        planId: plan.id,
-        status: 'trial',
-        billingPeriod: 'monthly',
-        currentPeriodStart: now,
-        currentPeriodEnd: dates.trialEndsAt!,
-        trialEndsAt: dates.trialEndsAt,
+        applicationId: plan.applicationId,
+        payload: { subscriptionId: sub!.id, status: 'trial', actorUserId: actor.userId },
       })
-      .returning()
-    await db.insert((await import('../db/schema')).outboxEvents).values({
-      type: 'subscription.status_changed',
-      organizationId: orgId,
-      applicationId: plan.applicationId,
-      payload: { subscriptionId: created!.id, status: 'trial', actorUserId: actor.userId },
+      await reconcileEntitlements(tx, orgId)
+      return [sub]
     })
     return reply.code(201).send(created)
   })
@@ -522,9 +526,10 @@ export function registerBillingRoutes(
             .where(eq(invoiceLines.invoiceId, invoice.id))
           const upgradeInvoice = line?.description.startsWith('Prorated upgrade to ')
           const renewalDue = Boolean(
-            sub.currentPeriodEnd &&
-            invoice.periodStart &&
-            invoice.periodStart >= sub.currentPeriodEnd,
+            sub.status === 'draft' ||
+            (sub.currentPeriodEnd &&
+              invoice.periodStart &&
+              invoice.periodStart >= sub.currentPeriodEnd),
           )
           let activated = false
           if (upgradeInvoice && line.planId) {
@@ -534,9 +539,28 @@ export function registerBillingRoutes(
               .where(eq(subscriptions.id, sub.id))
             activated = true
           } else if (renewalDue) {
+            const scheduled = sub.scheduledChange
+            const scheduledPlanId = scheduled?.planId ?? sub.planId
+            const scheduledPeriod = scheduled?.billingPeriod ?? sub.billingPeriod
+            const appliesScheduledChange = Boolean(
+              scheduled &&
+              scheduled.effectiveAt &&
+              invoice.periodStart &&
+              new Date(scheduled.effectiveAt) <= invoice.periodStart,
+            )
             await tx
               .update(subscriptions)
               .set({
+                ...(appliesScheduledChange
+                  ? {
+                      planId: scheduledPlanId,
+                      billingPeriod: scheduledPeriod,
+                      scheduledChange: null,
+                      ...(scheduled?.planId && scheduled.planId !== sub.planId
+                        ? { customPriceIdr: null }
+                        : {}),
+                    }
+                  : {}),
                 status: 'active',
                 currentPeriodStart: invoice.periodStart!,
                 currentPeriodEnd: invoice.periodEnd ?? sub.currentPeriodEnd,
@@ -544,12 +568,51 @@ export function registerBillingRoutes(
               .where(eq(subscriptions.id, sub.id))
             activated = true
           }
-          if (activated)
+          if (activated) {
+            const [activatedPlan] = await tx
+              .select()
+              .from(plans)
+              .where(eq(plans.id, line?.planId ?? sub.planId))
+              .limit(1)
+            if (activatedPlan && !activatedPlan.applicationId) {
+              const bundleCredits = await tx
+                .select()
+                .from(invoiceLines)
+                .where(eq(invoiceLines.invoiceId, invoice.id))
+              for (const creditLine of bundleCredits) {
+                const coveredId = creditLine.description.match(
+                  /Bundle replacement credit for subscription=([0-9a-f-]{36})/i,
+                )?.[1]
+                if (!coveredId) continue
+                const [covered] = await tx
+                  .update(subscriptions)
+                  .set({ status: 'cancelled', cancelledAt: paidAt })
+                  .where(
+                    and(
+                      eq(subscriptions.id, coveredId),
+                      inArray(subscriptions.status, ['active', 'past_due', 'grace_period']),
+                    ),
+                  )
+                  .returning()
+                if (covered)
+                  await tx.insert(outboxEvents).values({
+                    type: 'subscription.status_changed',
+                    organizationId: covered.organizationId,
+                    payload: {
+                      subscriptionId: covered.id,
+                      status: 'cancelled',
+                      replacedByBundleId: sub.id,
+                    },
+                  })
+              }
+            }
+            await reconcileEntitlements(tx, sub.organizationId)
             await tx.insert(outboxEvents).values({
               type: 'subscription.status_changed',
               organizationId: sub.organizationId,
               payload: { subscriptionId: sub.id, status: 'active' },
             })
+          }
         }
       }
     })

@@ -2,6 +2,8 @@ import { and, eq, gte, inArray, lte, sql } from 'drizzle-orm'
 import type { Db } from '../db/client'
 import {
   addons,
+  bundleItems,
+  entitlements,
   invoiceLines,
   invoices,
   outboxEvents,
@@ -39,6 +41,8 @@ export async function issueInvoice(
     periodEnd: Date
     dueAt: Date
     now?: Date
+    planId?: string
+    billingPeriod?: 'monthly' | 'annual'
   },
 ) {
   const now = input.now ?? new Date()
@@ -62,8 +66,13 @@ export async function issueInvoice(
         .where(eq(subscriptions.id, input.subscriptionId))
         .limit(1)
       if (!sub) throw new Error('Subscription not found')
-      const [plan] = await tx.select().from(plans).where(eq(plans.id, sub.planId)).limit(1)
+      const [plan] = await tx
+        .select()
+        .from(plans)
+        .where(eq(plans.id, input.planId ?? sub.planId))
+        .limit(1)
       if (!plan) throw new Error('Plan not found')
+      const billingPeriod = input.billingPeriod ?? sub.billingPeriod
       const [taxSetting] = await tx
         .select()
         .from(settings)
@@ -79,9 +88,9 @@ export async function issueInvoice(
         {
           monthlyPriceIdr: plan.monthlyPriceIdr,
           annualDiscountPct: plan.annualDiscountPct,
-          customPriceIdr: sub.customPriceIdr,
+          customPriceIdr: input.planId && input.planId !== sub.planId ? null : sub.customPriceIdr,
         },
-        sub.billingPeriod,
+        billingPeriod,
       )
       const addonRows = await tx
         .select({ addon: addons, quantity: subscriptionAddons.quantity })
@@ -90,19 +99,80 @@ export async function issueInvoice(
         .where(eq(subscriptionAddons.subscriptionId, sub.id))
       const lines = [
         {
-          description: `${plan.name} (${sub.billingPeriod})`,
+          description: `${plan.name} (${billingPeriod})`,
           amountIdr: planPrice,
           planId: plan.id,
           addonId: null as string | null,
         },
         ...addonRows.map(({ addon, quantity }) => ({
           description: `${addon.name} × ${quantity}`,
-          amountIdr: addon.monthlyPriceIdr * quantity * (sub.billingPeriod === 'annual' ? 12 : 1),
+          amountIdr: addon.monthlyPriceIdr * quantity * (billingPeriod === 'annual' ? 12 : 1),
           planId: null as string | null,
           addonId: addon.id,
         })),
       ]
-      const dpp = lines.reduce((sum, line) => sum + line.amountIdr, 0)
+      if (!plan.applicationId) {
+        const included = await tx
+          .select({ planId: bundleItems.planId })
+          .from(bundleItems)
+          .where(eq(bundleItems.bundlePlanId, plan.id))
+        const coveredPlanIds = included.map(({ planId }) => planId)
+        if (coveredPlanIds.length) {
+          const coveredSubs = await tx
+            .select()
+            .from(subscriptions)
+            .where(
+              and(
+                eq(subscriptions.organizationId, input.organizationId),
+                inArray(subscriptions.planId, coveredPlanIds),
+                inArray(subscriptions.status, ['active', 'past_due', 'grace_period']),
+                gte(subscriptions.currentPeriodEnd, now),
+              ),
+            )
+          let remainingCredit = planPrice
+          for (const coveredSub of coveredSubs) {
+            if (
+              !coveredSub.currentPeriodStart ||
+              !coveredSub.currentPeriodEnd ||
+              remainingCredit <= 0
+            )
+              continue
+            const [coveredPlan] = await tx
+              .select()
+              .from(plans)
+              .where(eq(plans.id, coveredSub.planId))
+              .limit(1)
+            if (!coveredPlan) continue
+            const coveredPrice = linePrice(
+              {
+                monthlyPriceIdr: coveredPlan.monthlyPriceIdr,
+                annualDiscountPct: coveredPlan.annualDiscountPct,
+                customPriceIdr: coveredSub.customPriceIdr,
+              },
+              coveredSub.billingPeriod,
+            )
+            const duration =
+              coveredSub.currentPeriodEnd.getTime() - coveredSub.currentPeriodStart.getTime()
+            const remaining = Math.max(0, coveredSub.currentPeriodEnd.getTime() - now.getTime())
+            const credit = Math.min(
+              remainingCredit,
+              roundHalfUp((coveredPrice * remaining) / duration),
+            )
+            if (credit <= 0) continue
+            lines.push({
+              description: `Bundle replacement credit for subscription=${coveredSub.id}`,
+              amountIdr: -credit,
+              planId: coveredPlan.id,
+              addonId: null,
+            })
+            remainingCredit -= credit
+          }
+        }
+      }
+      const dpp = Math.max(
+        0,
+        lines.reduce((sum, line) => sum + line.amountIdr, 0),
+      )
       const ppn = roundHalfUp((dpp * rate) / 100)
       const number = await nextInvoiceNumber(tx, now.getUTCFullYear())
       const [invoice] = await tx
@@ -186,6 +256,7 @@ export async function billingTick(db: Db, now = new Date()) {
       organizationId: sub.organizationId,
       payload: { subscriptionId: sub.id, status: 'cancelled' },
     })
+    await db.transaction((tx) => reconcileEntitlements(tx, sub.organizationId))
     transitioned++
   }
   const soon = new Date(now.getTime() + 7 * DAY_MS)
@@ -205,14 +276,6 @@ export async function billingTick(db: Db, now = new Date()) {
     if (sub.scheduledChange) {
       const change = sub.scheduledChange
       const nextPeriod = change.billingPeriod ?? sub.billingPeriod
-      await db
-        .update(subscriptions)
-        .set({
-          ...(change.planId ? { planId: change.planId } : {}),
-          billingPeriod: nextPeriod,
-          scheduledChange: null,
-        })
-        .where(eq(subscriptions.id, sub.id))
       await issueInvoice(db, {
         organizationId: sub.organizationId,
         subscriptionId: sub.id,
@@ -220,6 +283,8 @@ export async function billingTick(db: Db, now = new Date()) {
         periodEnd: periodEnd(sub.currentPeriodEnd, nextPeriod),
         dueAt: sub.currentPeriodEnd,
         now,
+        planId: change.planId ?? sub.planId,
+        billingPeriod: nextPeriod,
       })
     } else {
       await issueInvoice(db, {
@@ -325,6 +390,7 @@ export async function billingTick(db: Db, now = new Date()) {
         organizationId: sub.organizationId,
         payload: { subscriptionId: sub.id, status: 'expired' },
       })
+      await db.transaction((tx) => reconcileEntitlements(tx, sub.organizationId))
       transitioned++
     }
   }
@@ -335,4 +401,102 @@ function inArrayStatus() {
 }
 function inArrayInvoiceStatus() {
   return sql`${invoices.status} in ('open','overdue')`
+}
+
+type BillingTx = Parameters<Parameters<Db['transaction']>[0]>[0]
+type EffectiveQuotaMap = Record<string, number | boolean | null>
+
+function stableJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(stableJson).join(',')}]`
+  if (value && typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>).sort(([a], [b]) =>
+      a.localeCompare(b),
+    )
+    return `{${entries.map(([key, item]) => `${JSON.stringify(key)}:${stableJson(item)}`).join(',')}}`
+  }
+  return JSON.stringify(value)
+}
+
+/** Rebuilds org×app quotas from all non-terminal subscriptions, bumping versions only on value changes. */
+export async function reconcileEntitlements(tx: BillingTx, organizationId: string): Promise<void> {
+  const activeSubscriptions = await tx
+    .select()
+    .from(subscriptions)
+    .where(
+      and(
+        eq(subscriptions.organizationId, organizationId),
+        inArray(subscriptions.status, ['trial', 'active', 'past_due', 'grace_period', 'suspended']),
+      ),
+    )
+  const computed = new Map<string, EffectiveQuotaMap>()
+  for (const sub of activeSubscriptions) {
+    const [plan] = await tx.select().from(plans).where(eq(plans.id, sub.planId)).limit(1)
+    if (!plan) continue
+    const covered = plan.applicationId
+      ? [plan]
+      : await tx
+          .select({ plan: plans })
+          .from(bundleItems)
+          .innerJoin(plans, eq(bundleItems.planId, plans.id))
+          .where(eq(bundleItems.bundlePlanId, plan.id))
+          .then((rows) => rows.map((row) => row.plan))
+    const attachedAddons = await tx
+      .select({ addon: addons, quantity: subscriptionAddons.quantity })
+      .from(subscriptionAddons)
+      .innerJoin(addons, eq(subscriptionAddons.addonId, addons.id))
+      .where(eq(subscriptionAddons.subscriptionId, sub.id))
+    for (const appPlan of covered) {
+      if (!appPlan.applicationId) continue
+      const appAddons = attachedAddons.filter(
+        ({ addon }) => addon.applicationId === appPlan.applicationId,
+      )
+      const quotas: EffectiveQuotaMap = { ...(appPlan.quotas as EffectiveQuotaMap) }
+      for (const { addon, quantity } of appAddons) {
+        const current = quotas[addon.quotaKey]
+        quotas[addon.quotaKey] =
+          typeof current === 'number'
+            ? current + addon.quotaAmount * quantity
+            : addon.quotaAmount * quantity
+      }
+      for (const [key, value] of Object.entries(plan.quotas as EffectiveQuotaMap)) {
+        if (value === null || typeof value === 'boolean') quotas[key] = value
+        else if (typeof value === 'number')
+          quotas[key] = Math.max(
+            typeof quotas[key] === 'number' ? (quotas[key] as number) : 0,
+            value,
+          )
+      }
+      const current = computed.get(appPlan.applicationId) ?? {}
+      for (const [key, value] of Object.entries(quotas)) {
+        const prior = current[key]
+        current[key] =
+          typeof value === 'number' && typeof prior === 'number' ? Math.max(prior, value) : value
+      }
+      computed.set(appPlan.applicationId, current)
+    }
+  }
+  const previous = await tx
+    .select()
+    .from(entitlements)
+    .where(eq(entitlements.organizationId, organizationId))
+  const appIds = new Set([...computed.keys(), ...previous.map((entry) => entry.applicationId)])
+  for (const applicationId of appIds) {
+    const quotas = computed.get(applicationId) ?? {}
+    const existing = previous.find((entry) => entry.applicationId === applicationId)
+    if (existing && stableJson(existing.quotas) === stableJson(quotas)) continue
+    const version = existing ? existing.version + 1 : 1
+    await tx
+      .insert(entitlements)
+      .values({ organizationId, applicationId, quotas, version })
+      .onConflictDoUpdate({
+        target: [entitlements.organizationId, entitlements.applicationId],
+        set: { quotas, version, updatedAt: new Date() },
+      })
+    await tx.insert(outboxEvents).values({
+      type: 'entitlement.updated',
+      organizationId,
+      applicationId,
+      payload: { quotas, version },
+    })
+  }
 }
