@@ -1,3 +1,4 @@
+try{if(localStorage.getItem('reddie-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}
 tailwind.config = {
   theme: {
     extend: {
