@@ -1,1 +1,65 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Setup Reddie Agent · Dalam aplikasi</title><link rel="stylesheet" href="../assets/wit.css"><link rel="stylesheet" href="journey.css"></head><body class="j-app"><header class="j-topbar"><a class="j-brand" href="../portal/launcher.html">Reddie<b>.</b></a><span class="j-pill">SETUP DI DALAM APLIKASI</span></header><main class="j-appmain"><div class="j-eyebrow">REDDIE AGENT · SETUP WORKSPACE</div><h1>Kenalkan agen pertama Anda</h1><p class="j-muted">Langkah produk berlangsung di aplikasi Agent, terpisah dari checkout portal.</p><div class="j-progress"><span class="on"></span><span class="on"></span><span></span></div><section class="j-panel"><div class="j-options"><article class="j-choice selected"><b>1. Identitas agent</b><p class="j-muted">Nama: Asisten Alpha<br>Peran: Asisten layanan pelanggan</p></article><article class="j-choice"><b>2. AI brain</b><p class="j-muted">Pilih model dan tambahkan sumber pengetahuan bisnis.</p></article><article class="j-choice"><b>3. Channel</b><p class="j-muted">Hubungkan Web chat, WhatsApp, atau Telegram.</p></article></div><div class="j-fields" style="margin-top:18px"><label class="j-field">Nama agent<input class="j-input" value="Asisten Alpha"></label><label class="j-field">Tujuan utama<select class="j-select"><option>Layanan pelanggan</option><option>Penjualan</option><option>Operasional</option></select></label></div><div class="j-footer"><a class="j-btn" href="wizard.html?product=agent&plan=pro&period=month&mode=trial">Kembali ke portal</a><button class="j-btn primary" onclick="this.textContent='Identitas tersimpan ✓';document.querySelector('#next').hidden=false">Simpan & lanjut →</button></div><a id="next" hidden class="j-btn primary block" href="../portal/launcher.html">Selesaikan setup & buka launcher →</a></section></main></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Setup Reddie Agent</title>
+<link rel="stylesheet" href="assets/agent-wizard.css">
+<style>
+html,body{height:100%;margin:0;overflow:hidden;background:#efefee}
+#fb-wizard{display:flex;position:relative;inset:auto;min-height:100dvh;zoom:1}
+#fb-wizard .fb-layout{padding:16px}
+#fb-wizard .fbw-win{max-height:calc(100dvh - 32px)}
+.agent-back{position:absolute;z-index:4;top:9px;left:16px;color:#71717a;font-size:12px}
+@media(max-width:700px){#fb-wizard .fb-layout{padding:0}#fb-wizard .fbw-win{max-height:none}}
+#fb-wizard .fb-field{display:flex;flex-direction:column;gap:7px;margin:12px 0;font-size:13px;font-weight:600;color:var(--a-tx)}
+#fb-wizard .fb-input,#fb-wizard .fb-select{width:100%;min-height:42px;padding:9px 12px;border:1px solid var(--a-line);border-radius:10px;background:var(--a-card);color:var(--a-tx);font:inherit}
+#fb-wizard .fb-input:focus,#fb-wizard .fb-select:focus{outline:3px solid color-mix(in srgb,var(--accent) 18%,transparent);border-color:var(--accent)}
+</style>
+</head>
+<body>
+<a class="agent-back" href="wizard.html?product=agent&plan=pro&period=month&mode=trial">← Kembali ke portal</a>
+<main id="fb-wizard" class="show"><div class="fb-layout"><div class="fbw-win">
+<header class="fbw-bar"><span class="wm">Reddie<em>.</em> <span>Setup Agent</span></span><span class="pill">TRIAL</span></header>
+<div class="fbw-body">
+<aside class="fb-sidebar"><div class="fb-sb-head"><span>SETUP AGENT</span><span id="agent-progress-label">Step 1 of 3</span></div><div class="fb-sb-prog"><i id="agent-progress" style="width:33%"></i></div><div class="fb-steps">
+<div class="fb-step active"><span class="fb-step-num">1</span><div class="fb-step-info"><div class="fb-step-t">Identitas Agent</div><div class="fb-step-d">Nama &amp; kepribadian</div></div></div>
+<div class="fb-step"><span class="fb-step-num">2</span><div class="fb-step-info"><div class="fb-step-t">AI Brain</div><div class="fb-step-d">Model yang dipakai</div></div></div>
+<div class="fb-step"><span class="fb-step-num">3</span><div class="fb-step-info"><div class="fb-step-t">Channel Chat</div><div class="fb-step-d">Console, WhatsApp, Telegram</div></div></div>
+</div><div class="fb-help"><div><div class="fb-help-t">Perlu bantuan?</div><div class="fb-help-d">Simpan dan lanjutkan kapan saja.</div></div></div></aside>
+<section class="fb-main"><span class="fb-step-label" id="agent-step-label">Step 1 of 3</span><h1 class="fb-title" id="agent-title">Kenalan dulu dengan agent kamu</h1><p class="fb-desc" id="agent-desc">Beri nama, peran, dan gaya bicara. Agent ini punya memori dan folder file sendiri.</p><div id="agent-panel"></div>
+<footer class="fb-footer"><button class="fb-btn" id="agent-back-button" type="button" hidden>Kembali</button><button class="fb-btn-next" id="agent-next" type="button">Lanjut →</button></footer></section>
+</div></div></div></main>
+<script>
+const steps=[...document.querySelectorAll('.fb-step')];
+let step=0;
+let agentName='Asisten Alpha';
+const panel=document.querySelector('#agent-panel');
+function renderPanel(){
+  if(step===0){
+    panel.innerHTML=`<label class="fb-field">Nama agent<input class="fb-input" id="agent-name" value="${agentName}"></label><label class="fb-field">Peran<select class="fb-select"><option>Executive Assistant</option><option>Asisten layanan pelanggan</option><option>Sales Agent</option></select></label><label class="fb-field">Gaya bicara<select class="fb-select"><option>Professional</option><option>Friendly</option></select></label>`;
+  }else if(step===1){
+    panel.innerHTML='<div class="fb-grid cols-2"><button class="fb-card sel" type="button"><b class="fb-card-t">Reddie AI</b><p class="fb-card-d">Disediakan Reddie</p></button><button class="fb-card" type="button"><b class="fb-card-t">Model lain</b><p class="fb-card-d">Pakai API key sendiri · segera</p></button></div><div class="fb-help">Batas trial: 50 pesan per hari, maksimal 3 agent.</div>';
+  }else{
+    panel.innerHTML='<div class="fb-grid"><div class="fb-card sel"><b class="fb-card-t">Console</b><p class="fb-card-d">Chat, kirim file, dan beri tugas langsung dari sini</p></div><div class="fb-card"><b class="fb-card-t">WhatsApp</b><p class="fb-card-d">Tautkan nomor khusus bot setelah agent aktif.</p></div><div class="fb-card"><b class="fb-card-t">Telegram</b><p class="fb-card-d">Hubungkan dari menu Telegram Integrasi.</p></div></div>';
+  }
+}
+function show(){
+  const n=step+1;
+  document.querySelector('#agent-progress-label').textContent=`Step ${n} of ${steps.length}`;
+  document.querySelector('#agent-step-label').textContent=`Step ${n} of ${steps.length}`;
+  document.querySelector('#agent-progress').style.width=`${n/steps.length*100}%`;
+  steps.forEach((item,index)=>{item.classList.toggle('active',index===step);item.classList.toggle('done',index<step)});
+  document.querySelector('#agent-back-button').hidden=step===0;
+  document.querySelector('#agent-title').textContent=step===0?'Kenalan dulu dengan agent kamu':step===1?'Otak AI agent kamu':'Ngobrol lewat mana?';
+  document.querySelector('#agent-desc').textContent=step===0?'Beri nama, peran, dan gaya bicara. Agent ini punya memori dan folder file sendiri.':step===1?'Selama trial, agent memakai model yang disediakan Reddie. Kamu tidak perlu API key.':'Agent langsung bisa diajak ngobrol lewat Console. WhatsApp bisa ditautkan setelah agent aktif.';
+  renderPanel();
+  document.querySelector('#agent-next').textContent=step===steps.length-1?'Selesaikan setup →':'Lanjut →';
+}
+panel.addEventListener('input',event=>{if(event.target.id==='agent-name')agentName=event.target.value});
+document.querySelector('#agent-next').addEventListener('click',()=>{if(step<steps.length-1){step++;show()}else location.href='../portal/launcher.html'});
+document.querySelector('#agent-back-button').addEventListener('click',()=>{if(step>0){step--;show()}});
+show();
+</script>
+</body>
+</html>
