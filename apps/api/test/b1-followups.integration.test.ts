@@ -134,6 +134,24 @@ describe('B1 follow-ups (integration)', { skip }, () => {
     assert.equal((await call('PATCH', `/v1/orgs/${orgId}/members/${ownerMember.id}`, { applicationIds: [erp!.id] }, owner.cookie)).statusCode, 200)
   })
 
+  test('concurrent accepts at seat quota boundary never 500', async () => {
+    const [erp] = await db.select({ id: applications.id }).from(applications).where(eq(applications.key, 'reddie-erp'))
+    const accept = (u: { email: string; cookie: string }) =>
+      call('POST', '/v1/invitations/accept', { token: mailer.lastFor(u.email)!.data!.token }, u.cookie)
+    for (const i of [0, 1, 2, 3, 4]) {
+      const owner = await verifiedUser(`race-owner-${i}`)
+      const orgId = (await call('POST', '/v1/orgs', { name: `Race Org ${i}` }, owner.cookie)).json().organization.id as string
+      await db.insert(entitlements).values({ organizationId: orgId, applicationId: erp!.id, quotas: { users: 2 } })
+      const a = await verifiedUser(`race-a-${i}`)
+      const b = await verifiedUser(`race-b-${i}`)
+      for (const u of [a, b]) assert.equal((await call('POST', `/v1/orgs/${orgId}/invitations`, { email: u.email, applicationIds: [erp!.id] }, owner.cookie)).statusCode, 201)
+      // quota 2 with 2 pending invites: both concurrent accepts fit, both must be 200 (never 500)
+      const res = await Promise.all([accept(a), accept(b)])
+      for (const r of res) assert.notEqual(r.statusCode, 500, r.body)
+      assert.deepEqual(res.map((r) => r.statusCode), [200, 200], res.map((r) => r.body).join(' | '))
+    }
+  })
+
   test('google sign-in returns 503 GOOGLE_DISABLED when GOOGLE_CLIENT_ID unset', async () => {
     const r = await call('POST', '/v1/auth/google', { idToken: 'x'.repeat(20) })
     assert.equal(r.statusCode, 503)
