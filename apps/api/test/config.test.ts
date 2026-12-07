@@ -17,3 +17,14 @@ test('loadConfig rejects missing DATABASE_URL', () => {
 test('loadConfig rejects invalid PORT', () => {
   assert.throws(() => loadConfig({ DATABASE_URL: 'postgres://localhost/db', PORT: '99999' }), /PORT/)
 })
+
+test('TRUST_PROXY defaults to false and parses true', () => {
+  assert.equal(loadConfig({ DATABASE_URL: 'postgres://localhost/db' }).TRUST_PROXY, false)
+  assert.equal(loadConfig({ DATABASE_URL: 'postgres://localhost/db', TRUST_PROXY: 'true' }).TRUST_PROXY, true)
+  assert.throws(() => loadConfig({ DATABASE_URL: 'postgres://localhost/db', TRUST_PROXY: 'yes' }), /TRUST_PROXY/)
+})
+
+test('GOOGLE_CLIENT_ID is optional', () => {
+  assert.equal(loadConfig({ DATABASE_URL: 'postgres://localhost/db' }).GOOGLE_CLIENT_ID, undefined)
+  assert.equal(loadConfig({ DATABASE_URL: 'postgres://localhost/db', GOOGLE_CLIENT_ID: 'x.apps' }).GOOGLE_CLIENT_ID, 'x.apps')
+})
