@@ -3,7 +3,7 @@ import { and, eq, gt, inArray, isNull, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import type { Db } from '../db/client'
 import { MEMBER_ROLE_VALUES } from '../db/enums'
-import { applications, invitations, memberAppAccess, members, organizations, users } from '../db/schema'
+import { applications, entitlements, invitations, memberAppAccess, members, organizations, users } from '../db/schema'
 import { audit } from '../lib/audit'
 import { randomToken, sha256 } from '../lib/crypto'
 import { AppError, badRequest, conflict, forbidden, notFound, parse } from '../lib/errors'
@@ -73,6 +73,38 @@ async function setAccess(tx: Tx, memberId: string, ids: string[]) {
   if (ids.length) await tx.insert(memberAppAccess).values(ids.map((applicationId) => ({ memberId, applicationId })))
 }
 
+/** Entitlement quota key that caps members with access to an application (see catalog `users`). */
+export const SEAT_QUOTA_KEY = 'users'
+
+/**
+ * Seat check: for each app being granted, members with access + open invitations + `adding` must fit the
+ * org's numeric `users` quota. Non-numeric/absent quota = unlimited. Locks the org row to serialise grants.
+ */
+async function assertSeats(tx: Tx, orgId: string, appIds: string[], exclude: { invitationId?: string; inviteEmail?: string } = {}) {
+  if (!appIds.length) return
+  await tx.execute(sql`select id from organizations where id = ${orgId} for update`)
+  const ents = await tx.select({ applicationId: entitlements.applicationId, quotas: entitlements.quotas }).from(entitlements)
+    .where(and(eq(entitlements.organizationId, orgId), inArray(entitlements.applicationId, appIds)))
+  for (const e of ents) {
+    const limit = e.quotas[SEAT_QUOTA_KEY]
+    if (typeof limit !== 'number') continue
+    const [m] = await tx.select({ n: sql<number>`count(*)::int` }).from(memberAppAccess)
+      .innerJoin(members, eq(members.id, memberAppAccess.memberId))
+      .where(and(eq(members.organizationId, orgId), eq(memberAppAccess.applicationId, e.applicationId)))
+    const [i] = await tx.select({ n: sql<number>`count(*)::int` }).from(invitations).where(and(
+      eq(invitations.organizationId, orgId), isNull(invitations.acceptedAt), isNull(invitations.revokedAt), gt(invitations.expiresAt, new Date()),
+      sql`${invitations.applicationIds} @> ${JSON.stringify([e.applicationId])}::jsonb`,
+      exclude.invitationId ? sql`${invitations.id} <> ${exclude.invitationId}` : undefined,
+      exclude.inviteEmail ? sql`lower(${invitations.email}) <> ${exclude.inviteEmail}` : undefined,
+    ))
+    const used = m!.n + i!.n
+    if (used + 1 > limit) {
+      throw new AppError(409, 'QUOTA_EXCEEDED', `Seat quota exceeded for application (${used}/${limit} used)`,
+        { applicationId: e.applicationId, quotaKey: SEAT_QUOTA_KEY, limit, used })
+    }
+  }
+}
+
 /** Locks the org row so concurrent owner demotions/removals serialise, then counts owners. */
 async function ownerCount(tx: Tx, orgId: string) {
   await tx.execute(sql`select id from organizations where id = ${orgId} for update`)
@@ -140,7 +172,12 @@ export async function orgRoutes(app: FastifyInstance, ctx: ApiContext) {
         if (target.role === 'owner' && (await ownerCount(tx, orgId)) <= 1) throw conflict('Organization must keep at least one owner', 'LAST_OWNER')
         await tx.update(members).set({ role: body.role }).where(eq(members.id, memberId))
       }
-      if (body.applicationIds) await setAccess(tx, memberId, body.applicationIds)
+      if (body.applicationIds) {
+        const current = (await tx.select({ id: memberAppAccess.applicationId }).from(memberAppAccess)
+          .where(eq(memberAppAccess.memberId, memberId))).map((a) => a.id)
+        await assertSeats(tx, orgId, body.applicationIds.filter((a) => !current.includes(a)))
+        await setAccess(tx, memberId, body.applicationIds)
+      }
       await audit(tx, { action: 'member.updated', actorUserId: actor.userId, organizationId: orgId, targetType: 'member', targetId: memberId, ip: req.ip, metadata: { from: target.role, ...body } })
       return { id: memberId, role: body.role ?? target.role }
     })
@@ -194,6 +231,7 @@ export async function orgRoutes(app: FastifyInstance, ctx: ApiContext) {
     if (existing) throw conflict('User is already a member', 'ALREADY_MEMBER')
     const token = randomToken()
     const inv = await db.transaction(async (tx) => {
+      await assertSeats(tx, orgId, body.applicationIds, { inviteEmail: body.email })
       await tx.update(invitations).set({ revokedAt: new Date() }).where(and(
         eq(invitations.organizationId, orgId), sql`lower(${invitations.email}) = ${body.email}`, isNull(invitations.acceptedAt), isNull(invitations.revokedAt)))
       const [i] = await tx.insert(invitations).values({
@@ -258,6 +296,7 @@ export async function orgRoutes(app: FastifyInstance, ctx: ApiContext) {
       const ids = inv.applicationIds.length
         ? (await tx.select({ id: applications.id }).from(applications).where(inArray(applications.id, inv.applicationIds))).map((a) => a.id)
         : []
+      await assertSeats(tx, inv.organizationId, ids, { invitationId: inv.id })
       await setAccess(tx, m!.id, ids)
       await audit(tx, { action: 'member.joined', actorUserId: p.userId, organizationId: inv.organizationId, targetType: 'member', targetId: m!.id, ip: req.ip, metadata: { invitationId: inv.id, role: inv.role } })
       return { organizationId: inv.organizationId, member: { id: m!.id, role: m!.role, applicationIds: ids } }
