@@ -1,7 +1,7 @@
 ---
 title: Reddie PaaS Portal (SaaS Gate) design
 created: 2026-12-07
-status: draft (menunggu persetujuan owner)
+status: final draft (menunggu persetujuan owner)
 owner: WIT.ID / Reddie
 ---
 
@@ -84,6 +84,11 @@ Deploy: semua di **REDDIE-SERVER** (192.168.11.14, 24 core, 31 GB RAM): containe
 | Q22 | Server yang sama (REDDIE-SERVER). Identitas + langganan digabung di satu DB portal (Postgres). Data bisnis tiap app tetap di DB masing-masing. |
 | Q23 | Rilis bertahap: (1) portal + billing + Agent, (2) ERP, (3) bundle + migrasi akun lama. |
 | Q26 | Finance/PM/BI belum, tapi desain siap. |
+| Q28 | Paket custom (Agent Enterprise, Bundle) lewat sales: tombol "Hubungi Sales"; admin membuat penawaran + langganan dengan harga khusus per org dan menerbitkan invoice-nya. |
+| Q29 | Agent Starter/Pro = workspace di container Hermes bersama (data dipisah per org, memperluas pola `workspace`/`owner_id` trial). Enterprise = container Hermes sendiri. |
+| Q30 | Pelanggan berbayar lama dimigrasi dengan harga dan tanggal tagihan lama dipertahankan (harga khusus per langganan). **Daftar pelanggan menunggu konfirmasi owner**; migrasi berbayar tidak jalan sebelum daftar itu ada. |
+| Q31 | 60 hari setelah expired: akses ditutup. Data ERP **diarsipkan, tidak dihapus** (retensi pajak 10 tahun); hapus permanen hanya atas permintaan tertulis. Data Agent (chat, file) boleh dihapus permanen. |
+| Q32 | Akun Xendit **kemungkinan sama** dengan erpos (belum pasti). Lihat 6.5: portal harus aman di kedua kemungkinan. |
 
 ## 5. Approaches yang dipertimbangkan
 
@@ -158,8 +163,22 @@ Mulai dari entitas `packages/types` yang sudah ada, ditambah:
   langganan aktif/diperpanjang. Callback diverifikasi token Xendit + idempoten.
 - Job harian: terbitkan invoice H-7, jalankan transisi dunning (Q11), terapkan perubahan terjadwal.
 - Prorata upgrade: selisih harga harian × sisa hari periode berjalan.
+- **Siklus per langganan** (keputusan planner): tiap langganan punya periode sendiri karena trial per app;
+  satu invoice berisi baris langganan yang jatuh tempo pada tanggal yang sama. Bundle menggantikan
+  (membatalkan prorata) langganan per app yang dicakupnya.
+- **Trial habis** (keputusan planner): invoice pertama terbit di hari ke-5 trial; tidak dibayar saat trial
+  berakhir → baca saja 7 hari → `expired`.
+- **Xendit (Q32, belum pasti apakah satu akun dengan erpos)**: portal memakai `external_id` berprefiks
+  `rp-` dan URL callback sendiri. Bila satu akun dan Xendit hanya mengizinkan satu URL callback per
+  produk, handler callback erpos yang ada **hanya ditambah** penerusan prefiks `rp-` ke portal (tanpa
+  mengubah alur POS/table-order), diuji di dev dulu. Verifikasi konfigurasi akun sebelum fase 1 rilis.
 
 ### 6.6 Perubahan per app (minimal, di belakang feature flag)
+- **Akun yang sudah ada** (keputusan planner): user portal ditautkan ke akun app hanya bila email terverifikasi
+  **dan** user membuktikan sekali dengan login lama. Email dengan banyak company erpos memilih company saat menautkan.
+- **Turun paket/lewat kuota** (keputusan planner): data tetap terlihat, hanya penambahan baru di atas batas yang diblokir.
+- **Suspend Agent** (keputusan planner): agent berhenti membalas di semua channel (WA/Telegram/API), langsung via webhook
+  (daftar suspend lokal), tidak menunggu token kedaluwarsa.
 - **reddieagentic**: login via portal (OIDC) di samping login lama; mapping `portal_user_id`;
   endpoint provisioning + webhook; baca kuota dari token, bukan konstanta trial; ganti modal/wizard
   harga dengan link ke portal. **HG tidak disentuh.**
@@ -168,6 +187,7 @@ Mulai dari entitas `packages/types` yang sudah ada, ditambah:
   `companies.status` dan `company_modules` dari entitlement; enforce kuota user/cabang.
 
 ### 6.7 Migrasi (fase 3)
+Pelanggan berbayar: setelah daftar dikonfirmasi owner (Q30), harga + tanggal lama jadi harga khusus.
 Script satu kali, idempoten, dengan dry-run: akun trial Agentic dan company trial erpos → organisasi
 + user portal + langganan trial (sisa hari dipertahankan) + `app_tenants`. Company internal Aapex dan
 semua data HG dikecualikan. Login lama dimatikan per app hanya setelah semua akunnya terhubung.
@@ -199,5 +219,5 @@ Tahunan = 12 × bulanan × (1 − 20%). Kuota pesan AI per tier diisi owner.
 
 ## 8. Diserahkan ke builder
 Pilihan framework HTTP dan ORM, library OIDC, struktur tabel detail, format nomor invoice, desain UI
-detail (pakai `packages/ui` yang ada), strategi test (wajib: mesin status, dunning, prorata,
+detail (pakai `packages/ui` yang ada), pemetaan tier ERP ke `module_key` di `company_modules` (dari daftar modul erpos + fitur tier di §7, dikonfirmasi owner sebelum fase 2), strategi test (wajib: mesin status, dunning, prorata,
 webhook idempoten, migrasi dry-run).
