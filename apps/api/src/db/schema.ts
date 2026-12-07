@@ -56,6 +56,10 @@ export const users = pgTable(
     id: id(),
     email: text().notNull(),
     name: text(),
+    /** Optional E.164 phone captured at signup. */
+    phone: text(),
+    /** Business name captured at signup; prefills the first organization. */
+    businessName: text(),
     passwordHash: text(),
     googleSub: text(),
     emailVerifiedAt: ts(),
@@ -106,6 +110,8 @@ export const organizations = pgTable(
   {
     id: id(),
     name: text().notNull(),
+    /** Business / display name shown in the portal (falls back to name). */
+    displayName: text(),
     legalName: text(),
     npwp: text(),
     billingAddress: text(),

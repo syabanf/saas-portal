@@ -19,6 +19,7 @@ export const npwp = z.string().trim().transform((s) => s.replace(/[.\-\s]/g, '')
 
 const OrgProfile = z.object({
   name: z.string().trim().min(1).max(200),
+  displayName: z.string().trim().min(1).max(200).nullish(),
   legalName: z.string().trim().max(300).nullish(),
   npwp: npwp.nullish(),
   billingAddress: z.string().trim().max(1000).nullish(),
@@ -55,7 +56,7 @@ export function listOrgsFor(db: Db) {
 }
 
 const orgView = (o: typeof organizations.$inferSelect) => ({
-  id: o.id, name: o.name, legalName: o.legalName, npwp: o.npwp, billingAddress: o.billingAddress,
+  id: o.id, name: o.name, displayName: o.displayName, legalName: o.legalName, npwp: o.npwp, billingAddress: o.billingAddress,
   financeEmail: o.financeEmail, status: o.status, createdAt: o.createdAt,
 })
 
