@@ -1,26 +1,25 @@
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
+import { eq } from 'drizzle-orm'
 import { createDb, type Db } from './client'
 import { addons, applications, bundleItems, plans, settings } from './schema'
 import { ADDONS, APPLICATIONS, BUNDLE_ITEMS, DEFAULT_SETTINGS, PLANS } from './catalog'
 
-/** Idempotent: upserts catalog by natural key. Settings are inserted only if missing. */
+/** Idempotent: inserts catalog defaults only when missing, preserving admin edits. */
 export async function seed(db: Db): Promise<void> {
   await db.transaction(async (tx) => {
     const appIds = new Map<string, string>()
     for (const a of APPLICATIONS) {
-      const [row] = await tx.insert(applications).values(a)
-        .onConflictDoUpdate({ target: applications.key, set: { name: a.name, description: a.description } })
-        .returning({ id: applications.id })
+      await tx.insert(applications).values(a).onConflictDoNothing({ target: applications.key })
+      const [row] = await tx.select({ id: applications.id }).from(applications).where(eq(applications.key, a.key))
       appIds.set(a.key, row!.id)
     }
     const planIds = new Map<string, string>()
     for (const p of PLANS) {
       const { app, ...rest } = p
       const values = { ...rest, applicationId: app ? appIds.get(app)! : null }
-      const [row] = await tx.insert(plans).values(values)
-        .onConflictDoUpdate({ target: plans.code, set: values })
-        .returning({ id: plans.id })
+      await tx.insert(plans).values(values).onConflictDoNothing({ target: plans.code })
+      const [row] = await tx.select({ id: plans.id }).from(plans).where(eq(plans.code, p.code))
       planIds.set(p.code, row!.id)
     }
     for (const [bundle, items] of Object.entries(BUNDLE_ITEMS)) {
@@ -32,10 +31,10 @@ export async function seed(db: Db): Promise<void> {
     for (const a of ADDONS) {
       const { app, ...rest } = a
       const values = { ...rest, applicationId: appIds.get(app)! }
-      await tx.insert(addons).values(values).onConflictDoUpdate({ target: addons.code, set: values })
+      await tx.insert(addons).values(values).onConflictDoNothing({ target: addons.code })
     }
     for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
-      await tx.insert(settings).values({ key, value }).onConflictDoNothing()
+      await tx.insert(settings).values({ key, value }).onConflictDoNothing({ target: settings.key })
     }
   })
 }

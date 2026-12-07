@@ -19,12 +19,12 @@ export interface PlanSeed {
 }
 
 export const PLANS: PlanSeed[] = [
-  { app: 'reddie-agent', code: 'agent-starter', name: 'Starter', tier: 'starter', monthlyPriceIdr: 1_000_000, quotas: { agents: 1, ai_messages: 1000 }, features: [], trialDays: 14, isCustom: false, sortOrder: 1 },
-  { app: 'reddie-agent', code: 'agent-pro', name: 'Pro', tier: 'pro', monthlyPriceIdr: 2_000_000, quotas: { agents: 5, ai_messages: 5000, api_integration: true, telegram: true }, features: ['API integration', 'Telegram'], trialDays: 14, isCustom: false, sortOrder: 2 },
+  { app: 'reddie-agent', code: 'agent-starter', name: 'Starter', tier: 'starter', monthlyPriceIdr: 1_000_000, quotas: { agents: 1, ai_messages: 1000 }, features: [], trialDays: 7, isCustom: false, sortOrder: 1 },
+  { app: 'reddie-agent', code: 'agent-pro', name: 'Pro', tier: 'pro', monthlyPriceIdr: 2_000_000, quotas: { agents: 5, ai_messages: 5000, api_integration: true, telegram: true }, features: ['API integration', 'Telegram'], trialDays: 7, isCustom: false, sortOrder: 2 },
   { app: 'reddie-agent', code: 'agent-enterprise', name: 'Enterprise', tier: 'enterprise', monthlyPriceIdr: 0, quotas: { agents: 10, sso: true, sla: true, dedicated_container: true }, features: ['SSO', 'SLA', 'Dedicated container'], trialDays: 0, isCustom: true, sortOrder: 3 },
-  { app: 'reddie-erp', code: 'erp-basic', name: 'Basic', tier: 'basic', monthlyPriceIdr: 499_000, quotas: { users: 10, storage_gb: 50, outlets: 1 }, features: ['Lite modules'], trialDays: 14, isCustom: false, sortOrder: 1 },
-  { app: 'reddie-erp', code: 'erp-standard', name: 'Standard', tier: 'standard', monthlyPriceIdr: 1_999_000, quotas: { users: 50, storage_gb: 500, outlets: 3 }, features: ['Finance', 'CRM', 'HR', 'Inventory', 'Procurement'], trialDays: 14, isCustom: false, sortOrder: 2 },
-  { app: 'reddie-erp', code: 'erp-pro', name: 'Pro', tier: 'pro', monthlyPriceIdr: 5_999_000, quotas: { users: 250, storage_gb: 1000, outlets: 10, multi_branch: true, api: true }, features: ['Full ERP', 'Multi branch', 'API'], trialDays: 14, isCustom: false, sortOrder: 3 },
+  { app: 'reddie-erp', code: 'erp-basic', name: 'Basic', tier: 'basic', monthlyPriceIdr: 499_000, quotas: { users: 10, storage_gb: 50, outlets: 1 }, features: ['Lite modules'], trialDays: 7, isCustom: false, sortOrder: 1 },
+  { app: 'reddie-erp', code: 'erp-standard', name: 'Standard', tier: 'standard', monthlyPriceIdr: 1_999_000, quotas: { users: 50, storage_gb: 500, outlets: 3 }, features: ['Finance', 'CRM', 'HR', 'Inventory', 'Procurement'], trialDays: 7, isCustom: false, sortOrder: 2 },
+  { app: 'reddie-erp', code: 'erp-pro', name: 'Pro', tier: 'pro', monthlyPriceIdr: 5_999_000, quotas: { users: 250, storage_gb: 1000, outlets: 10, multi_branch: true, api: true }, features: ['Full ERP', 'Multi branch', 'API'], trialDays: 7, isCustom: false, sortOrder: 3 },
   { app: null, code: 'bundle-agent-erp', name: 'Agent + ERP', tier: 'bundle', monthlyPriceIdr: 24_999_000, quotas: { users: null, multi_company: true, white_label: true }, features: ['Unlimited users', 'Multi company', 'White label'], trialDays: 0, isCustom: true, sortOrder: 1 },
 ]
 
