@@ -19,7 +19,7 @@ const app = buildApp(
       appUrl: config.APP_URL,
     },
   },
-  { logger: { level: config.LOG_LEVEL, redact: ['req.headers.authorization', 'req.headers.cookie'] } },
+  { trustProxy: config.TRUST_PROXY, logger: { level: config.LOG_LEVEL, redact: ['req.headers.authorization', 'req.headers.cookie'] } },
 )
 
 let shuttingDown = false
