@@ -184,25 +184,42 @@ keputusan planner, karena v2 dibuat untuk konsol finance/operasional seperti ini
 - Kartu `rounded-[24px]`, semua kontrol berbentuk pill, angka tabular, setiap tabel punya filter.
 - Semua warna lewat token semantik (`canvas`, `card`, `accent`, `info`, `success`...), tanpa hex di komponen.
 
-### 8.2 Sumber komponen: Kokonut UI di atas shadcn/ui
-Komponen **tidak dibuat dari nol**. Fakta yang perlu diketahui (dicek 2026-12-07):
-- Kokonut UI adalah **registry shadcn/ui**. Komponennya dipasang lewat `shadcn` CLI
-  (`pnpm dlx shadcn@latest add @kokonutui/<nama> -c ./apps/portal`), memakai Tailwind v4, lucide, `motion`,
-  dan primitive shadcn/ui. Ini cocok dengan stack saas-portal (React 19, Tailwind v4, Radix, cva).
-- Kokonut UI gratis berfokus pada komponen "wah" (AI, kartu, navigasi, input, feedback). **Tidak ada** tabel,
-  form, sidebar, select, atau dialog dasar. Komponen dasar diambil dari **shadcn/ui** (registry yang sama
-  dan sumber primitive yang dipakai Kokonut). Jadi aturannya: **Kokonut UI dulu; kalau tidak ada, shadcn/ui;
-  komponen sendiri hanya kalau keduanya tidak punya.**
-- Beberapa yang paling pas (Billing and Usage, Settings Dialog, Pricing, Onboarding Checklist, Pay Button)
-  adalah **Kokonut UI Pro (berbayar)**. Lihat Q-PRD-1.
-- Beberapa komponen Kokonut memakai `next/link`. Portal memakai Vite + React Router, jadi import itu diganti
-  saat dipasang.
+### 8.2 Sumber komponen: Kokonut UI → BoardUI → devl
+Komponen **tidak dibuat dari nol**. Urutan pencarian (aturan owner, 2026-12-07):
 
-Setiap komponen yang dipasang diberi **re-skin WIT**: warna diganti ke token WIT, radius dan pill
-mengikuti v2, animasi dibatasi (`prefers-reduced-motion` mematikan semuanya), dan efek dekoratif yang
-melawan "satu merah per area" dibuang (misalnya gradient emerald/purple pada Gradient Button). Komponen
-dipasang ke `packages/ui` agar dipakai bersama oleh `apps/portal` dan `apps/admin`, menggantikan komponen
-lama secara bertahap.
+1. **Kokonut UI** (kokonutui.com)
+2. kalau tidak ada: **BoardUI** (boardui.com, versi gratis)
+3. kalau tidak ada: **devl** (devl.dev)
+4. kalau ketiganya tidak punya: shadcn/ui, lalu komponen sendiri sebagai jalan terakhir (keputusan planner)
+
+Fakta yang perlu diketahui (dicek 2026-12-07):
+- Ketiganya memakai skema registry shadcn, Tailwind v4, dan React. Semuanya dipasang sebagai **source** ke
+  repo (bukan paket npm), lewat `shadcn` CLI:
+  - Kokonut: `pnpm dlx shadcn@latest add @kokonutui/<nama> -c ./packages/ui`
+  - BoardUI: `npx boardui@latest add <nama> --yes`, atau `https://www.boardui.com/r/<nama>.json`
+  - devl: `pnpm dlx shadcn@latest add https://devl.dev/r/<slug>.json`
+- Ketiganya juga punya server MCP, jadi worker AI bisa mencari dan memasang komponen langsung.
+- **Primitive dasarnya berbeda.** Kokonut memakai shadcn/Radix (sama dengan `packages/ui` sekarang), BoardUI
+  memakai React Aria, dan devl memakai coss ui (Base UI). Supaya tidak ada tiga gaya di satu layar:
+  - Satu jenis kontrol diambil dari **satu sumber saja** untuk seluruh portal. Contohnya, semua select
+    diambil dari BoardUI, bukan sebagian Kokonut dan sebagian devl.
+  - Token warna, radius, dan font ketiga library dipetakan ke token WIT di satu file tema.
+- Kokonut gratis tidak punya tabel, form, sidebar, atau select. Kekosongan itu diisi BoardUI gratis (Data
+  Table, Sidebar, Select, Modal, Settings Modal, Auth Card, Stat Cards). Blok khusus billing diambil dari devl
+  (Billing Overview, Pricing Table, Members & Roles, Settings & Plans).
+- Akibatnya, **Kokonut UI Pro tidak diperlukan**. Q-PRD-1 tertutup.
+- Kokonut kadang memakai `next/link`. Portal memakai Vite + React Router, jadi import itu diganti saat
+  pemasangan.
+
+Setiap komponen yang dipasang diberi **re-skin WIT**:
+- warna diganti ke token WIT;
+- radius dan bentuk pill mengikuti v2;
+- animasi dibatasi, dan `prefers-reduced-motion` mematikan semuanya;
+- efek dekoratif yang melawan "satu merah per area" dibuang, misalnya gradient warna-warni.
+
+Komponen dipasang ke `packages/ui` supaya dipakai bersama oleh `apps/portal` dan `apps/admin`, lalu
+menggantikan komponen lama secara bertahap. Komponen lama yang sudah sesuai domain (`invoice-document`,
+`receipt-document`, `stepper`) tetap dipakai.
 
 ### 8.3 Peta komponen per layar
 
@@ -212,29 +229,44 @@ lama secara bertahap.
 | Menu akun + ganti organisasi + tema | Account Menu (`profile-dropdown`) | Kokonut |
 | Toggle tema | Switch Button | Kokonut |
 | Tab (Langganan / Invoice / Pembayaran) | Swipe Tabs (`smooth-tab`) | Kokonut |
-| Halaman pengaturan bertingkat di HP | Stack Panel | Kokonut |
+| Pengaturan bertingkat di HP | Stack Panel | Kokonut |
 | Checkout di HP (ringkasan total) | Smooth Drawer | Kokonut |
 | Kartu KPI admin (MRR, aktif, overdue) | Metric Card | Kokonut |
-| Meteran kuota pemakaian | Liquid Gauge (versi tenang) atau progress bar shadcn | Kokonut / shadcn |
 | Status integrasi app / webhook 90 hari | Uptime Card | Kokonut |
 | Jumlah kursi saat beli add-on user | Team Selector | Kokonut |
-| Aksi berbahaya (suspend, hapus member, batal langganan) | Hold Button | Kokonut |
+| Aksi berbahaya (suspend, hapus member, batal) | Hold Button | Kokonut |
 | Konfirmasi bayar | Slide to Confirm | Kokonut |
-| Aksi async (simpan, kirim undangan, ulang provisioning) | Particle Button (efek partikel dimatikan) | Kokonut |
+| Aksi async (simpan, undang, ulang provisioning) | Particle Button (partikel dimatikan) | Kokonut |
 | Toast proses (bayar, provisioning) | Promise Toast | Kokonut |
-| Error yang bisa dicoba ulang (provisioning gagal) | Inline Alert | Kokonut |
+| Error yang bisa dicoba ulang | Inline Alert | Kokonut |
 | Daftar kosong | Empty State | Kokonut |
 | Notifikasi | Notification Stack | Kokonut |
 | Upload logo / dokumen NPWP | File Upload | Kokonut |
-| Background halaman daftar/login | Dot Field atau Background Paths (monokrom, satu warna) | Kokonut |
-| Tabel (invoice, member, org, audit) | Data Table (TanStack) | shadcn |
-| Form, input, select, checkbox, radio | Form, Input, Select, Checkbox, Radio Group | shadcn |
-| Sidebar menempel | Sidebar | shadcn |
-| Dialog, sheet, popover, tooltip | Dialog, Sheet, Popover, Tooltip | shadcn |
-| Badge status langganan | Badge | shadcn |
-| Kartu paket / pricing | Card + Toggle Group (bulanan/tahunan) | shadcn (atau Kokonut Pro bila dibeli) |
-| Dokumen invoice/kwitansi | `invoice-document`, `receipt-document` yang sudah ada | sendiri (sudah ada) |
-| Langkah onboarding | Stepper yang sudah ada | sendiri (sudah ada) |
+| Background halaman daftar/login | Dot Field / Background Paths (monokrom) | Kokonut |
+| Sidebar menempel | Sidebar | BoardUI |
+| Tabel (invoice, member, org, audit) | Data Table (TanStack) + Table | BoardUI |
+| Form: input, select, checkbox, radio, switch, OTP | Input, Select, Checkbox, Radio Card, Switch, Input OTP | BoardUI |
+| Dialog, drawer, popover, tooltip | Modal, Drawer, Popover, Tooltip | BoardUI |
+| Badge status, status dot, breadcrumb, pagination | Badge, Status Dot, Breadcrumb, Pagination | BoardUI |
+| Toggle bulanan/tahunan | Segmented Control | BoardUI |
+| Meteran kuota | Meter / Progress | BoardUI |
+| Kartu login/daftar | Auth Card | BoardUI |
+| Pengaturan akun/organisasi | Settings Modal | BoardUI |
+| Baris KPI portal | Stat Cards | BoardUI |
+| Pemilih tanggal (filter invoice) | Date Range Picker | BoardUI |
+| Ringkasan tagihan + pemakaian | Billing Overview | devl |
+| Halaman harga | Pricing Table, Versus Table (bandingkan paket) | devl |
+| Ringkasan checkout | Checkout Summary, Checkout | devl |
+| Paket & pengaturan langganan | Settings & Plans | devl |
+| Anggota & peran, undang tim | Members & Roles, Invite Teammates | devl |
+| Kuota habis / bayar gagal | Limit Reached, Payment Failed, Quota Ring | devl |
+| Verifikasi email, lupa password | Verify Email, Forgot Password | devl |
+| Kupon/kode promo | Coupon Field | devl |
+| Input rupiah dan nomor HP | Money Input, Phone Field | devl |
+| Admin: pengguna admin, API key & webhook, log webhook | Admin Users, API Keys & Webhooks, Webhook Inspector | devl |
+| Admin: filter tabel, simpan tampilan | Filter Bar, Saved Views | devl |
+| Grafik admin (MRR, funnel trial → bayar) | Revenue Area, Checkout Funnel (bklit) | devl |
+| Dokumen invoice/kwitansi, stepper onboarding | `invoice-document`, `receipt-document`, `stepper` | sudah ada |
 
 ### 8.4 Layar utama
 
@@ -305,13 +337,12 @@ Sketsa launcher:
 | Pemetaan modul ERP per paket belum ada | Fase 2 tertahan | Owner konfirmasi sebelum fase 2 |
 | Komponen Kokonut berat animasi | Konsol terasa ramai, kinerja HP turun | Re-skin WIT, matikan efek dekoratif, hormati reduced-motion |
 | Kokonut memakai `next/link` | Gagal build di Vite | Ganti ke React Router saat pemasangan |
+| Tiga library dengan primitive berbeda (Radix, React Aria, Base UI) | Bundle membesar, gaya dan perilaku keyboard tidak konsisten | Satu jenis kontrol dari satu sumber saja, satu file pemetaan token WIT, audit ukuran bundle per fase |
 | RAM REDDIE-SERVER (18/31 GB terpakai) | Container Enterprise per tenant menekan RAM | Hitung kapasitas sebelum menjual Enterprise; container bersama untuk Starter/Pro |
 
 ## 11. Pertanyaan terbuka
 
-- **Q-PRD-1 - Kokonut UI Pro:** beli lisensi Pro (ada Billing and Usage, Settings Dialog, Pricing,
-  Onboarding Checklist, Pay Button) atau cukup versi gratis + shadcn/ui? Rekomendasi: mulai dengan versi
-  gratis + shadcn; beli Pro hanya bila halaman Billing/Pricing terasa kurang.
+- ~~Q-PRD-1 - Kokonut UI Pro~~: tertutup. Kebutuhan billing/pricing sudah dipenuhi BoardUI dan devl gratis.
 - **Q30** - daftar pelanggan berbayar lama (fase 3).
 - **Q32** - kepastian akun Xendit.
 - Harga final dan kuota pesan AI per paket.
