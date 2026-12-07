@@ -86,7 +86,10 @@ export async function authRoutes(app: FastifyInstance, ctx: ApiContext) {
     }
     const now = new Date()
     await db.transaction(async (tx) => {
-      await tx.update(emailTokens).set({ usedAt: now }).where(eq(emailTokens.id, token.id))
+      const used = await tx.update(emailTokens).set({ usedAt: now })
+        .where(and(eq(emailTokens.id, token.id), isNull(emailTokens.usedAt), gt(emailTokens.expiresAt, now)))
+        .returning({ id: emailTokens.id }).then((r) => r[0])
+      if (!used) throw invalid()
       await tx.update(users).set({ emailVerifiedAt: now }).where(eq(users.id, user.id))
       await audit(tx, { action: 'auth.email_verified', actorUserId: user.id, targetType: 'user', targetId: user.id, ip: ip(req) })
     })
@@ -182,14 +185,13 @@ export async function authRoutes(app: FastifyInstance, ctx: ApiContext) {
 
   app.post('/v1/auth/reset-password', limit(ctx.limits.otpPerWindow, 15 * 60_000), async (req, reply) => {
     const body = parse(ResetBody, req.body)
-    const token = await db.select().from(emailTokens)
-      .where(and(eq(emailTokens.tokenHash, sha256(body.token)), eq(emailTokens.purpose, 'reset_password'), isNull(emailTokens.usedAt), gt(emailTokens.expiresAt, new Date())))
-      .then((r) => r[0])
-    if (!token) throw badRequest('Invalid or expired reset token', 'INVALID_TOKEN')
     const hash = await hashPassword(body.password)
     const now = new Date()
     await db.transaction(async (tx) => {
-      await tx.update(emailTokens).set({ usedAt: now }).where(eq(emailTokens.id, token.id))
+      const token = await tx.update(emailTokens).set({ usedAt: now })
+        .where(and(eq(emailTokens.tokenHash, sha256(body.token)), eq(emailTokens.purpose, 'reset_password'), isNull(emailTokens.usedAt), gt(emailTokens.expiresAt, now)))
+        .returning().then((r) => r[0])
+      if (!token) throw badRequest('Invalid or expired reset token', 'INVALID_TOKEN')
       await tx.update(users).set({ passwordHash: hash, emailVerifiedAt: sql`coalesce(${users.emailVerifiedAt}, ${now})` }).where(eq(users.id, token.userId))
       await tx.update(sessions).set({ revokedAt: now }).where(and(eq(sessions.userId, token.userId), isNull(sessions.revokedAt)))
       await audit(tx, { action: 'auth.password_reset', actorUserId: token.userId, targetType: 'user', targetId: token.userId, ip: ip(req) })

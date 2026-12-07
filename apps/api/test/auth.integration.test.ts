@@ -1,6 +1,6 @@
 import { after, before, describe, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair } from 'jose'
 import type { FastifyInstance } from 'fastify'
 import { runMigrations } from '../src/db/migrate'
@@ -9,7 +9,7 @@ import { createDb } from '../src/db/client'
 import { buildApp } from '../src/app'
 import { DevMailer } from '../src/lib/mailer'
 import { googleVerifier } from '../src/auth/google'
-import { applications, auditLogs, users } from '../src/db/schema'
+import { applications, auditLogs, emailTokens, invitations, users } from '../src/db/schema'
 
 const url = process.env.DATABASE_URL
 const skip = !url && 'DATABASE_URL not set'
@@ -224,6 +224,105 @@ describe('auth + org API (integration)', { skip }, () => {
       assert.ok(audits.some((l) => l.action === a), `missing audit ${a}`)
     }
   })
+  test('OTP expires', async () => {
+    const email = mail('otpexp')
+    const s = await call('POST', '/v1/auth/signup', { name: 'E', email, password: 'password123' })
+    const id = s.json().user.id as string
+    const code = mailer.lastFor(email)!.data!.otp!
+    await db.update(emailTokens).set({ expiresAt: new Date(Date.now() - 1000) }).where(eq(emailTokens.userId, id))
+    const r = await call('POST', '/v1/auth/verify-email', { email, code })
+    assert.equal(r.statusCode, 400)
+    assert.equal(r.json().error.code, 'INVALID_OTP')
+  })
+
+  test('OTP, reset and invite tokens are stored hashed', async () => {
+    const u = await verifiedUser('hashed')
+    await call('POST', '/v1/auth/forgot-password', { email: u.email })
+    const token = mailer.lastFor(u.email)!.data!.token!
+    const rows = await db.select().from(emailTokens).where(eq(emailTokens.userId, u.id))
+    assert.ok(rows.length >= 2)
+    for (const r of rows) assert.ok(!r.tokenHash.includes(token) && !/^\d{6}$/.test(r.tokenHash))
+    const email = mail('hashed-otp')
+    const s = await call('POST', '/v1/auth/signup', { name: 'H', email, password: 'password123' })
+    const otp = mailer.lastFor(email)!.data!.otp!
+    const otpRows = await db.select().from(emailTokens).where(eq(emailTokens.userId, s.json().user.id))
+    assert.ok(otpRows.every((r) => r.tokenHash !== otp && !r.tokenHash.includes(otp)))
+    const org = (await call('POST', '/v1/orgs', { name: 'PT Hash' }, u.cookie)).json().organization
+    const inv = await call('POST', `/v1/orgs/${org.id}/invitations`, { email: mail('hinv'), role: 'member' }, u.cookie)
+    const invToken = mailer.lastFor(mail('hinv'))!.data!.token!
+    const row = await db.select().from(invitations).where(eq(invitations.id, inv.json().invitation.id)).then((r) => r[0]!)
+    assert.notEqual(row.tokenHash, invToken)
+    assert.ok(!row.tokenHash.includes(invToken))
+  })
+
+  test('concurrent reset with one token: exactly one succeeds', async () => {
+    const u = await verifiedUser('race')
+    await call('POST', '/v1/auth/forgot-password', { email: u.email })
+    const token = mailer.lastFor(u.email)!.data!.token!
+    const rs = await Promise.all([1, 2, 3, 4].map((i) => call('POST', '/v1/auth/reset-password', { token, password: `racepass${i}xx` })))
+    const codes = rs.map((r) => r.statusCode).sort()
+    assert.deepEqual(codes, [204, 400, 400, 400])
+    for (const r of rs.filter((x) => x.statusCode === 400)) assert.equal(r.json().error.code, 'INVALID_TOKEN')
+  })
+
+  test('admin cannot manage owner invites or owner roles; denied renew keeps link valid', async () => {
+    const owner = await verifiedUser('o2')
+    const admin = await verifiedUser('a2')
+    const org = (await call('POST', '/v1/orgs', { name: 'PT Dua' }, owner.cookie)).json().organization
+    await call('POST', `/v1/orgs/${org.id}/invitations`, { email: admin.email, role: 'admin' }, owner.cookie)
+    assert.equal((await call('POST', '/v1/invitations/accept', { token: mailer.lastFor(admin.email)!.data!.token! }, admin.cookie)).statusCode, 200)
+    const future = await verifiedUser('o2b')
+    const inv = await call('POST', `/v1/orgs/${org.id}/invitations`, { email: future.email, role: 'owner' }, owner.cookie)
+    assert.equal(inv.statusCode, 201, inv.body)
+    const invId = inv.json().invitation.id
+    const ownerToken = mailer.lastFor(future.email)!.data!.token!
+    const before = await db.select().from(invitations).where(eq(invitations.id, invId)).then((r) => r[0]!)
+    const auditCount = async () => (await db.select().from(auditLogs).where(and(eq(auditLogs.organizationId, org.id), eq(auditLogs.actorUserId, admin.id)))).length
+    const auditsBefore = await auditCount()
+
+    const created = await call('POST', `/v1/orgs/${org.id}/invitations`, { email: mail('x2'), role: 'owner' }, admin.cookie)
+    assert.equal(created.statusCode, 403)
+    assert.equal(created.json().error.code, 'OWNER_REQUIRED')
+    const renew = await call('POST', `/v1/orgs/${org.id}/invitations/${invId}/renew`, undefined, admin.cookie)
+    assert.equal(renew.statusCode, 403)
+    assert.equal(renew.json().error.code, 'OWNER_REQUIRED')
+    const revoke = await call('DELETE', `/v1/orgs/${org.id}/invitations/${invId}`, undefined, admin.cookie)
+    assert.equal(revoke.statusCode, 403)
+    const ownerMemberId = (await call('GET', `/v1/orgs/${org.id}/members`, undefined, owner.cookie)).json().members
+      .find((m: { role: string }) => m.role === 'owner').id
+    const adminMemberId = (await call('GET', `/v1/orgs/${org.id}/members`, undefined, owner.cookie)).json().members
+      .find((m: { role: string }) => m.role === 'admin').id
+    assert.equal((await call('PATCH', `/v1/orgs/${org.id}/members/${ownerMemberId}`, { role: 'member' }, admin.cookie)).statusCode, 403)
+    assert.equal((await call('PATCH', `/v1/orgs/${org.id}/members/${adminMemberId}`, { role: 'owner' }, admin.cookie)).statusCode, 403)
+    assert.equal((await call('DELETE', `/v1/orgs/${org.id}/members/${ownerMemberId}`, undefined, admin.cookie)).statusCode, 403)
+
+    const after = await db.select().from(invitations).where(eq(invitations.id, invId)).then((r) => r[0]!)
+    assert.equal(after.tokenHash, before.tokenHash)
+    assert.equal(after.revokedAt, null)
+    assert.equal(await auditCount(), auditsBefore)
+    const acc = await call('POST', '/v1/invitations/accept', { token: ownerToken }, future.cookie)
+    assert.equal(acc.statusCode, 200, acc.body)
+    assert.equal(acc.json().member.role, 'owner')
+  })
+})
+
+test('resend-otp is throttled by cooldown', { skip }, async () => {
+  const c = createDb(url!)
+  const mailer = new DevMailer(() => {})
+  const app = buildApp({
+    pingDb: async () => {},
+    api: { db: c.db, mailer, appUrl: 'http://x', session: { ttlMs: 60_000, secure: false }, limits: { signupPerHour: 1000, otpPerWindow: 1000, resendCooldownMs: 60_000 } },
+  })
+  try {
+    const email = `cool-${Math.random().toString(36).slice(2, 8)}@example.test`
+    const s = await app.inject({ method: 'POST', url: '/v1/auth/signup', payload: { name: 'C', email, password: 'password123' } })
+    assert.equal(s.statusCode, 201, s.body)
+    const r = await app.inject({ method: 'POST', url: '/v1/auth/resend-otp', payload: { email }, headers: { 'x-reddie-csrf': '1' } })
+    assert.equal(r.statusCode, 429)
+    assert.equal(r.json().error.code, 'OTP_COOLDOWN')
+  } finally {
+    await app.close(); await c.pool.end()
+  }
 })
 
 test('rate limit on signup returns RATE_LIMITED', { skip }, async () => {
