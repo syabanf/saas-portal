@@ -10,14 +10,16 @@ import type { ApiContext } from './context'
 
 const email = z.email().max(254).transform((e) => e.trim().toLowerCase())
 const password = z.string().min(8).max(200)
+/** E.164-ish: optional separators (space, dash, dot, parens) stripped; must be +<country><number>, 8-15 digits. */
+export const phone = z.string().trim().max(32).transform((s) => s.replace(/[\s\-.()]/g, ''))
+  .refine((s) => /^\+[1-9]\d{7,14}$/.test(s), 'Phone must be in international format, e.g. +6281234567890')
 
 const SignupBody = z.object({
   name: z.string().trim().min(1).max(200),
   email,
   password,
-  // Collected by the wizard; persisted once the users table grows these columns (deferred).
-  phone: z.string().trim().max(32).optional(),
-  businessName: z.string().trim().max(200).optional(),
+  phone: phone.optional(),
+  businessName: z.string().trim().min(1).max(200).optional(),
 })
 const LoginBody = z.object({ email, password: z.string().min(1).max(200) })
 const VerifyBody = z.object({ email, code: z.string().regex(/^\d{6}$/) })
@@ -57,13 +59,13 @@ export async function authRoutes(app: FastifyInstance, ctx: ApiContext) {
     const body = parse(SignupBody, req.body)
     if (await findUserByEmail(ctx, body.email)) throw conflict('Email is already registered, please log in', 'EMAIL_EXISTS')
     const [user] = await db.insert(users).values({
-      email: body.email, name: body.name, passwordHash: await hashPassword(body.password),
+      email: body.email, name: body.name, phone: body.phone ?? null, businessName: body.businessName ?? null, passwordHash: await hashPassword(body.password),
     }).onConflictDoNothing().returning()
     if (!user) throw conflict('Email is already registered, please log in', 'EMAIL_EXISTS')
     await issueOtp(ctx, user)
     await audit(db, { action: 'auth.signup', actorUserId: user.id, targetType: 'user', targetId: user.id, ip: ip(req) })
     await createSession(db, reply, req, user.id, ctx.session)
-    return reply.status(201).send({ user: { id: user.id, email: user.email, name: user.name, emailVerified: false } })
+    return reply.status(201).send({ user: { id: user.id, email: user.email, name: user.name, phone: user.phone, businessName: user.businessName, emailVerified: false } })
   })
 
   app.post('/v1/auth/verify-email', limit(ctx.limits.otpPerWindow, 15 * 60_000), async (req) => {
@@ -129,7 +131,7 @@ export async function authRoutes(app: FastifyInstance, ctx: ApiContext) {
   })
 
   app.post('/v1/auth/google', limit(ctx.limits.loginPerWindow, 15 * 60_000), async (req, reply) => {
-    if (!ctx.google) throw new AppError(501, 'GOOGLE_DISABLED', 'Google sign-in is not configured')
+    if (!ctx.google) throw new AppError(503, 'GOOGLE_DISABLED', 'Google sign-in is not configured')
     const { idToken } = parse(GoogleBody, req.body)
     const g = await ctx.google.verify(idToken)
     const gEmail = g.email.trim().toLowerCase()
@@ -206,7 +208,7 @@ export async function authRoutes(app: FastifyInstance, ctx: ApiContext) {
     const orgs = await ctx.listOrgs(p.userId)
     return {
       user: {
-        id: u.id, email: u.email, name: u.name, emailVerified: !!u.emailVerifiedAt,
+        id: u.id, email: u.email, name: u.name, phone: u.phone, businessName: u.businessName, emailVerified: !!u.emailVerifiedAt,
         hasPassword: !!u.passwordHash, googleLinked: !!u.googleSub,
       },
       organizations: orgs,

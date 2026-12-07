@@ -3,7 +3,7 @@ import { and, eq, gt, inArray, isNull, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import type { Db } from '../db/client'
 import { MEMBER_ROLE_VALUES } from '../db/enums'
-import { applications, invitations, memberAppAccess, members, organizations, users } from '../db/schema'
+import { applications, entitlements, invitations, memberAppAccess, members, organizations, users } from '../db/schema'
 import { audit } from '../lib/audit'
 import { randomToken, sha256 } from '../lib/crypto'
 import { AppError, badRequest, conflict, forbidden, notFound, parse } from '../lib/errors'
@@ -19,6 +19,7 @@ export const npwp = z.string().trim().transform((s) => s.replace(/[.\-\s]/g, '')
 
 const OrgProfile = z.object({
   name: z.string().trim().min(1).max(200),
+  displayName: z.string().trim().min(1).max(200).nullish(),
   legalName: z.string().trim().max(300).nullish(),
   npwp: npwp.nullish(),
   billingAddress: z.string().trim().max(1000).nullish(),
@@ -55,7 +56,7 @@ export function listOrgsFor(db: Db) {
 }
 
 const orgView = (o: typeof organizations.$inferSelect) => ({
-  id: o.id, name: o.name, legalName: o.legalName, npwp: o.npwp, billingAddress: o.billingAddress,
+  id: o.id, name: o.name, displayName: o.displayName, legalName: o.legalName, npwp: o.npwp, billingAddress: o.billingAddress,
   financeEmail: o.financeEmail, status: o.status, createdAt: o.createdAt,
 })
 
@@ -72,9 +73,61 @@ async function setAccess(tx: Tx, memberId: string, ids: string[]) {
   if (ids.length) await tx.insert(memberAppAccess).values(ids.map((applicationId) => ({ memberId, applicationId })))
 }
 
+/** Lock order: organizations row FIRST in every org-mutating transaction (prevents FK key-share -> update deadlocks). */
+async function lockOrg(tx: Tx, orgId: string) {
+  await tx.execute(sql`select id from organizations where id = ${orgId} for update`)
+}
+
+const RETRYABLE = new Set(['40P01', '40001']) // deadlock_detected, serialization_failure
+const pgCode = (e: unknown): string | undefined => {
+  for (let c: any = e; c; c = c.cause) if (typeof c.code === 'string' && RETRYABLE.has(c.code)) return c.code
+  return undefined
+}
+/** Runs an org transaction, retrying once on deadlock/serialization failure; a second failure maps to 409, never 500. */
+async function orgTx<T>(db: Db, fn: (tx: Tx) => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try { return await db.transaction(fn) } catch (e) {
+      if (!pgCode(e)) throw e
+      if (attempt >= 1) throw new AppError(409, 'CONCURRENT_UPDATE', 'Concurrent update, please retry')
+    }
+  }
+}
+
+/** Entitlement quota key that caps members with access to an application (see catalog `users`). */
+export const SEAT_QUOTA_KEY = 'users'
+
+/**
+ * Seat check: for each app being granted, members with access + open invitations + `adding` must fit the
+ * org's numeric `users` quota. Non-numeric/absent quota = unlimited. Locks the org row to serialise grants.
+ */
+async function assertSeats(tx: Tx, orgId: string, appIds: string[], exclude: { invitationId?: string; inviteEmail?: string } = {}) {
+  if (!appIds.length) return
+  await lockOrg(tx, orgId) // no-op if already held
+  const ents = await tx.select({ applicationId: entitlements.applicationId, quotas: entitlements.quotas }).from(entitlements)
+    .where(and(eq(entitlements.organizationId, orgId), inArray(entitlements.applicationId, appIds)))
+  for (const e of ents) {
+    const limit = e.quotas[SEAT_QUOTA_KEY]
+    if (typeof limit !== 'number') continue
+    const [m] = await tx.select({ n: sql<number>`count(*)::int` }).from(memberAppAccess)
+      .innerJoin(members, eq(members.id, memberAppAccess.memberId))
+      .where(and(eq(members.organizationId, orgId), eq(memberAppAccess.applicationId, e.applicationId)))
+    const [i] = await tx.select({ n: sql<number>`count(*)::int` }).from(invitations).where(and(
+      eq(invitations.organizationId, orgId), isNull(invitations.acceptedAt), isNull(invitations.revokedAt), gt(invitations.expiresAt, new Date()),
+      sql`${invitations.applicationIds} @> ${JSON.stringify([e.applicationId])}::jsonb`,
+      exclude.invitationId ? sql`${invitations.id} <> ${exclude.invitationId}` : undefined,
+      exclude.inviteEmail ? sql`lower(${invitations.email}) <> ${exclude.inviteEmail}` : undefined,
+    ))
+    const used = m!.n + i!.n
+    if (used + 1 > limit) {
+      throw new AppError(409, 'QUOTA_EXCEEDED', `Seat quota exceeded for application (${used}/${limit} used)`,
+        { applicationId: e.applicationId, quotaKey: SEAT_QUOTA_KEY, limit, used })
+    }
+  }
+}
+
 /** Locks the org row so concurrent owner demotions/removals serialise, then counts owners. */
 async function ownerCount(tx: Tx, orgId: string) {
-  await tx.execute(sql`select id from organizations where id = ${orgId} for update`)
+  await lockOrg(tx, orgId)
   const r = await tx.select({ n: sql<number>`count(*)::int` }).from(members)
     .where(and(eq(members.organizationId, orgId), eq(members.role, 'owner')))
   return r[0]!.n
@@ -131,7 +184,8 @@ export async function orgRoutes(app: FastifyInstance, ctx: ApiContext) {
     const actor = await requireOrgRole(db, req, orgId, ADMIN)
     const body = parse(MemberPatch, req.body)
     if (body.applicationIds) await assertAppsExist(db, body.applicationIds)
-    const result = await db.transaction(async (tx) => {
+    const result = await orgTx(db, async (tx) => {
+      await lockOrg(tx, orgId)
       const target = await tx.select().from(members).where(and(eq(members.id, memberId), eq(members.organizationId, orgId))).then((r) => r[0])
       if (!target) throw notFound('Member not found')
       if (body.role && body.role !== target.role) {
@@ -139,7 +193,12 @@ export async function orgRoutes(app: FastifyInstance, ctx: ApiContext) {
         if (target.role === 'owner' && (await ownerCount(tx, orgId)) <= 1) throw conflict('Organization must keep at least one owner', 'LAST_OWNER')
         await tx.update(members).set({ role: body.role }).where(eq(members.id, memberId))
       }
-      if (body.applicationIds) await setAccess(tx, memberId, body.applicationIds)
+      if (body.applicationIds) {
+        const current = (await tx.select({ id: memberAppAccess.applicationId }).from(memberAppAccess)
+          .where(eq(memberAppAccess.memberId, memberId))).map((a) => a.id)
+        await assertSeats(tx, orgId, body.applicationIds.filter((a) => !current.includes(a)))
+        await setAccess(tx, memberId, body.applicationIds)
+      }
       await audit(tx, { action: 'member.updated', actorUserId: actor.userId, organizationId: orgId, targetType: 'member', targetId: memberId, ip: req.ip, metadata: { from: target.role, ...body } })
       return { id: memberId, role: body.role ?? target.role }
     })
@@ -149,7 +208,8 @@ export async function orgRoutes(app: FastifyInstance, ctx: ApiContext) {
   app.delete('/v1/orgs/:orgId/members/:memberId', async (req, reply) => {
     const { orgId, memberId } = parse(MemberParams, req.params)
     const actor = await requireOrgRole(db, req, orgId, ADMIN)
-    await db.transaction(async (tx) => {
+    await orgTx(db, async (tx) => {
+      await lockOrg(tx, orgId)
       const target = await tx.select().from(members).where(and(eq(members.id, memberId), eq(members.organizationId, orgId))).then((r) => r[0])
       if (!target) throw notFound('Member not found')
       if (target.role === 'owner') {
@@ -192,7 +252,9 @@ export async function orgRoutes(app: FastifyInstance, ctx: ApiContext) {
       .where(and(eq(members.organizationId, orgId), sql`lower(${users.email}) = ${body.email}`)).then((r) => r[0])
     if (existing) throw conflict('User is already a member', 'ALREADY_MEMBER')
     const token = randomToken()
-    const inv = await db.transaction(async (tx) => {
+    const inv = await orgTx(db, async (tx) => {
+      await lockOrg(tx, orgId)
+      await assertSeats(tx, orgId, body.applicationIds, { inviteEmail: body.email })
       await tx.update(invitations).set({ revokedAt: new Date() }).where(and(
         eq(invitations.organizationId, orgId), sql`lower(${invitations.email}) = ${body.email}`, isNull(invitations.acceptedAt), isNull(invitations.revokedAt)))
       const [i] = await tx.insert(invitations).values({
@@ -240,9 +302,14 @@ export async function orgRoutes(app: FastifyInstance, ctx: ApiContext) {
   app.post('/v1/invitations/accept', async (req) => {
     const p = requireVerified(req)
     const { token } = parse(AcceptBody, req.body)
-    return db.transaction(async (tx) => {
-      const inv = await tx.select().from(invitations).where(and(
-        eq(invitations.tokenHash, sha256(token)), isNull(invitations.acceptedAt), isNull(invitations.revokedAt), gt(invitations.expiresAt, new Date()),
+    const tokenHash = sha256(token)
+    const target = await db.select({ organizationId: invitations.organizationId }).from(invitations)
+      .where(eq(invitations.tokenHash, tokenHash)).then((r) => r[0])
+    if (!target) throw new AppError(400, 'INVALID_INVITATION', 'Invitation is invalid or expired')
+    return orgTx(db, async (tx) => {
+      await lockOrg(tx, target.organizationId)
+      const inv = await tx.select().from(invitations).where(and(eq(invitations.organizationId, target.organizationId),
+        eq(invitations.tokenHash, tokenHash), isNull(invitations.acceptedAt), isNull(invitations.revokedAt), gt(invitations.expiresAt, new Date()),
       )).for('update').then((r) => r[0])
       if (!inv) throw new AppError(400, 'INVALID_INVITATION', 'Invitation is invalid or expired')
       if (inv.email.toLowerCase() !== p.email.toLowerCase()) throw forbidden('Invitation was sent to a different email', 'INVITE_EMAIL_MISMATCH')
@@ -257,6 +324,7 @@ export async function orgRoutes(app: FastifyInstance, ctx: ApiContext) {
       const ids = inv.applicationIds.length
         ? (await tx.select({ id: applications.id }).from(applications).where(inArray(applications.id, inv.applicationIds))).map((a) => a.id)
         : []
+      await assertSeats(tx, inv.organizationId, ids, { invitationId: inv.id })
       await setAccess(tx, m!.id, ids)
       await audit(tx, { action: 'member.joined', actorUserId: p.userId, organizationId: inv.organizationId, targetType: 'member', targetId: m!.id, ip: req.ip, metadata: { invitationId: inv.id, role: inv.role } })
       return { organizationId: inv.organizationId, member: { id: m!.id, role: m!.role, applicationIds: ids } }

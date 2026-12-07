@@ -29,6 +29,13 @@
       "when": 1796637312637,
       "tag": "0003_absent_famine",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796640050280,
+      "tag": "0004_signup_profile",
+      "breakpoints": true
     }
   ]
 }
