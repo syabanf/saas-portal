@@ -10,7 +10,11 @@
     "typecheck": "turbo run typecheck",
     "format": "prettier --write \"**/*.{ts,tsx,css,md,json}\"",
     "gen:fixtures": "tsx scripts/generate-fixtures.ts",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts && turbo run test",
+    "dev:api": "pnpm --filter @scp/api dev",
+    "db:up": "docker compose -f docker-compose.dev.yml up -d --wait",
+    "db:migrate": "pnpm --filter @scp/api db:migrate",
+    "db:seed": "pnpm --filter @scp/api db:seed"
   },
   "devDependencies": {
     "@types/node": "22",
