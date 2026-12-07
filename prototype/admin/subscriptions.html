@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Langganan · Reddie Admin</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="Langganan">
+  <div data-shell="admin" data-title="Langganan"></div>
+  <template id="content-template">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="tab-btn active" data-sub-status="all">Semua <span class="text-xs">6</span></button>
+        <button type="button" class="tab-btn" data-sub-status="active">Aktif</button>
+        <button type="button" class="tab-btn" data-sub-status="trial">Trial</button>
+        <button type="button" class="tab-btn" data-sub-status="past_due">Past Due</button>
+        <button type="button" class="tab-btn" data-sub-status="grace_period">Grace Period</button>
+        <button type="button" class="tab-btn" data-sub-status="suspended">Suspended</button>
+      </div>
+      <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+        <select id="subAppFilter" class="input !w-auto !py-2 text-sm">
+          <option value="all">Semua aplikasi</option>
+          <option value="agent">Reddie Agent</option>
+          <option value="erp">Reddie OS ERP</option>
+          <option value="bundle">Bundle</option>
+        </select>
+        <input id="subSearch" class="input !w-full sm:!w-56 !py-2" placeholder="Cari organisasi…">
+        <button type="button" class="btn btn-primary btn-sm" data-modal-open="customQuoteModal"><i data-lucide="file-plus-2"></i><span>Penawaran custom</span></button>
+      </div>
+    </div>
+
+    <section class="card p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="font-bold text-lg">Semua Langganan Pelanggan</h2>
+          <p class="text-sm text-muted">Status mesin siklus tagihan, perubahan jadwal downgrade, dan penawaran khusus sales.</p>
+        </div>
+        <span class="tag" id="subCount">Menampilkan 6 dari 6 langganan</span>
+      </div>
+      <div class="table-wrap">
+        <table class="table table-mobile-cards" id="subTable">
+          <thead>
+            <tr>
+              <th>Organisasi</th>
+              <th>Aplikasi & Paket</th>
+              <th>Siklus</th>
+              <th>Periode Berjalan</th>
+              <th>Perubahan Terjadwal</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-status="active" data-app="agent" data-org="PT Alpha Nusantara" data-plan="Reddie Agent · Pro">
+              <td data-label="Organisasi"><b>PT Alpha Nusantara</b><div class="text-xs text-muted mono">sub-alpha-01</div></td>
+              <td data-label="Aplikasi">Reddie Agent · <b>Pro</b></td>
+              <td data-label="Siklus">Bulanan · Rp2.000.000</td>
+              <td data-label="Periode">7 Des 2026 – 7 Jan 2027</td>
+              <td data-label="Terjadwal"><span class="text-xs text-muted">Turun ke Starter (1 Jan)</span></td>
+              <td data-label="Status"><span class="tag badge-success" data-badge>Aktif</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-edit-sub>Ubah</button></td>
+            </tr>
+            <tr data-status="trial" data-app="erp" data-org="PT Alpha Nusantara" data-plan="Reddie OS ERP · Standard">
+              <td data-label="Organisasi"><b>PT Alpha Nusantara</b><div class="text-xs text-muted mono">sub-alpha-02</div></td>
+              <td data-label="Aplikasi">Reddie OS ERP · <b>Standard</b></td>
+              <td data-label="Siklus">Trial 7 hari</td>
+              <td data-label="Periode">Berakhir 11 Des 2026</td>
+              <td data-label="Terjadwal"><span class="text-xs text-muted">Invoice terbit hr ke-5</span></td>
+              <td data-label="Status"><span class="tag badge-info" data-badge>Trial</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-edit-sub>Ubah</button></td>
+            </tr>
+            <tr data-status="active" data-app="bundle" data-org="PT Kreasi Digital" data-plan="Bundle Agent + ERP Custom">
+              <td data-label="Organisasi"><b>PT Kreasi Digital</b><div class="text-xs text-muted mono">sub-kreasi-01</div></td>
+              <td data-label="Aplikasi">Bundle · <b>Agent + ERP</b></td>
+              <td data-label="Siklus">Tahunan · Rp24.999.000/bln</td>
+              <td data-label="Periode">1 Nov 2026 – 1 Nov 2027</td>
+              <td data-label="Terjadwal"><span class="text-xs text-muted">—</span></td>
+              <td data-label="Status"><span class="tag badge-success" data-badge>Aktif (Custom)</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-edit-sub>Ubah</button></td>
+            </tr>
+            <tr data-status="past_due" data-app="erp" data-org="PT Mitra Logistik" data-plan="Reddie OS ERP · Pro">
+              <td data-label="Organisasi"><b>PT Mitra Logistik</b><div class="text-xs text-muted mono">sub-mitra-01</div></td>
+              <td data-label="Aplikasi">Reddie OS ERP · <b>Pro</b></td>
+              <td data-label="Siklus">Bulanan · Rp5.999.000</td>
+              <td data-label="Periode">Jatuh tempo 5 Des 2026</td>
+              <td data-label="Terjadwal"><span class="text-xs text-warning">Grace H+3 pada 8 Des</span></td>
+              <td data-label="Status"><span class="tag badge-warning" data-badge>Past Due</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-edit-sub>Ubah</button></td>
+            </tr>
+            <tr data-status="grace_period" data-app="erp" data-org="PT Nusantara Medika" data-plan="Reddie OS ERP · Standard">
+              <td data-label="Organisasi"><b>PT Nusantara Medika</b><div class="text-xs text-muted mono">sub-medika-01</div></td>
+              <td data-label="Aplikasi">Reddie OS ERP · <b>Standard</b></td>
+              <td data-label="Siklus">Bulanan · Rp1.999.000</td>
+              <td data-label="Periode">Telat 4 hari (H+4)</td>
+              <td data-label="Terjadwal"><span class="text-xs text-accent">Suspend H+7 pada 10 Des</span></td>
+              <td data-label="Status"><span class="tag badge-warning" data-badge>Grace Period</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-edit-sub>Ubah</button></td>
+            </tr>
+            <tr data-status="suspended" data-app="agent" data-org="UD Berkah Jaya" data-plan="Reddie Agent · Pro">
+              <td data-label="Organisasi"><b>UD Berkah Jaya</b><div class="text-xs text-muted mono">sub-berkah-01</div></td>
+              <td data-label="Aplikasi">Reddie Agent · <b>Pro</b></td>
+              <td data-label="Siklus">Bulanan · Rp2.000.000</td>
+              <td data-label="Periode">Telat 10 hari (H+10)</td>
+              <td data-label="Terjadwal"><span class="text-xs text-accent">Expired pada H+30</span></td>
+              <td data-label="Status"><span class="tag badge-danger" data-badge>Suspended</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-edit-sub>Ubah</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="modal" id="customQuoteModal" role="dialog" aria-modal="true" aria-label="Buat Penawaran Custom">
+      <div class="modal-box">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <div class="eyebrow">SALES WIT · FASE 3 (US-43)</div>
+            <h2 class="text-xl font-bold mt-1">Buat penawaran custom</h2>
+          </div>
+          <button type="button" class="tag" data-modal-close aria-label="Tutup">✕</button>
+        </div>
+        <form id="customQuoteForm" class="space-y-4 mt-5">
+          <label class="block text-sm font-semibold">Organisasi tujuan
+            <select id="qOrg" class="input mt-1.5">
+              <option>PT Alpha Nusantara</option>
+              <option>CV Sinar Niaga</option>
+              <option>PT Mitra Logistik</option>
+              <option>PT Nusantara Medika</option>
+            </select>
+          </label>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <label class="text-sm font-semibold">Paket dasar
+              <select id="qPlan" class="input mt-1.5">
+                <option value="bundle">Bundle Agent + ERP</option>
+                <option value="agent">Reddie Agent Enterprise</option>
+              </select>
+            </label>
+            <label class="text-sm font-semibold">Harga khusus / bln (Rp)
+              <input id="qPrice" type="number" class="input mt-1.5" value="22500000" required>
+            </label>
+          </div>
+          <label class="block text-sm font-semibold">Catatan kuota & SLA
+            <input id="qNote" class="input mt-1.5" value="Dedicated Hermes container · Unlimited user ERP · SLA 99,9%">
+          </label>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" class="btn" data-modal-close>Batal</button>
+            <button type="submit" class="btn btn-primary">Terbitkan penawaran & invoice →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal" id="editSubModal" role="dialog" aria-modal="true" aria-label="Ubah Status Langganan">
+      <div class="modal-box">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <div class="eyebrow">KELOLA LANGGANAN</div>
+            <h2 class="text-xl font-bold mt-1" id="editSubTitle">PT Alpha Nusantara</h2>
+            <p class="text-xs text-muted mt-0.5" id="editSubPlan"></p>
+          </div>
+          <button type="button" class="tag" data-modal-close aria-label="Tutup">✕</button>
+        </div>
+        <form id="editSubForm" class="space-y-4 mt-5">
+          <label class="block text-sm font-semibold">Status langganan baru
+            <select id="editSubState" class="input mt-1.5">
+              <option value="active">Aktif</option>
+              <option value="trial">Trial</option>
+              <option value="past_due">Past Due</option>
+              <option value="grace_period">Grace Period</option>
+              <option value="suspended">Suspended (Baca saja)</option>
+            </select>
+          </label>
+          <label class="block text-sm font-semibold">Alasan perubahan
+            <input id="editSubReason" class="input mt-1.5" placeholder="Contoh: Penyesuaian manual oleh tim Finance" required>
+          </label>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" class="btn" data-modal-close>Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan & kirim webhook →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        const table = document.getElementById('subTable');
+        const search = document.getElementById('subSearch');
+        const appSel = document.getElementById('subAppFilter');
+        const statusBtns = document.querySelectorAll('[data-sub-status]');
+        const countEl = document.getElementById('subCount');
+        let st = 'all';
+
+        const filter = () => {
+          const app = appSel.value;
+          const q = (search.value || '').toLowerCase().trim();
+          const rows = table.querySelectorAll('tbody tr:not(.empty-row)');
+          let vis = 0;
+          rows.forEach((r) => {
+            const ok = (st === 'all' || r.dataset.status === st) &&
+              (app === 'all' || r.dataset.app === app) &&
+              (!q || r.textContent.toLowerCase().includes(q));
+            r.hidden = !ok;
+            if (ok) vis++;
+          });
+          let emp = table.querySelector('tbody tr.empty-row');
+          if (!emp) {
+            emp = document.createElement('tr');
+            emp.className = 'empty-row';
+            emp.innerHTML = '<td colspan="7" class="text-center py-10 text-sm text-muted">Tidak ada langganan yang cocok dengan filter ini.</td>';
+            table.querySelector('tbody').appendChild(emp);
+          }
+          emp.hidden = vis > 0;
+          countEl.textContent = `Menampilkan ${vis} dari ${rows.length} langganan`;
+        };
+
+        statusBtns.forEach((b) => b.addEventListener('click', () => {
+          st = b.dataset.subStatus;
+          statusBtns.forEach((x) => x.classList.toggle('active', x === b));
+          filter();
+        }));
+        appSel.addEventListener('change', filter);
+        search.addEventListener('input', filter);
+
+        let curRow = null;
+        const bindEdit = (btn) => {
+          btn.addEventListener('click', () => {
+            curRow = btn.closest('tr');
+            document.getElementById('editSubTitle').textContent = curRow.dataset.org;
+            document.getElementById('editSubPlan').textContent = curRow.dataset.plan;
+            document.getElementById('editSubState').value = curRow.dataset.status;
+            document.getElementById('editSubReason').value = '';
+            document.getElementById('editSubModal').classList.add('open');
+          });
+        };
+        document.querySelectorAll('[data-edit-sub]').forEach(bindEdit);
+
+        const badgeMap = {
+          active: ['tag badge-success', 'Aktif'],
+          trial: ['tag badge-info', 'Trial'],
+          past_due: ['tag badge-warning', 'Past Due'],
+          grace_period: ['tag badge-warning', 'Grace Period'],
+          suspended: ['tag badge-danger', 'Suspended']
+        };
+        document.getElementById('editSubForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!curRow) return;
+          const next = document.getElementById('editSubState').value;
+          const [cls, txt] = badgeMap[next] || badgeMap.active;
+          curRow.dataset.status = next;
+          const badge = curRow.querySelector('[data-badge]');
+          badge.className = cls;
+          badge.textContent = txt;
+          document.getElementById('editSubModal').classList.remove('open');
+          window.reddieToast('Status langganan diperbarui', `Webhook subscription.status_changed (${txt}) dikirim.`, 'success');
+          filter();
+        });
+
+        document.getElementById('customQuoteForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const org = document.getElementById('qOrg').value;
+          const plan = document.getElementById('qPlan').value;
+          const price = Number(document.getElementById('qPrice').value || 0);
+          const planLabel = plan === 'bundle' ? 'Bundle · <b>Agent + ERP</b>' : 'Reddie Agent · <b>Enterprise</b>';
+          const tr = document.createElement('tr');
+          tr.dataset.status = 'active';
+          tr.dataset.app = plan;
+          tr.dataset.org = org;
+          tr.dataset.plan = plan === 'bundle' ? 'Bundle Agent + ERP' : 'Reddie Agent Enterprise';
+          tr.innerHTML = `
+            <td data-label="Organisasi"><b>${org}</b><div class="text-xs text-muted mono">sub-custom-${Math.floor(10 + Math.random() * 89)}</div></td>
+            <td data-label="Aplikasi">${planLabel}</td>
+            <td data-label="Siklus">Custom · ${window.formatIDR(price)}</td>
+            <td data-label="Periode">7 Des 2026 – 7 Jan 2027</td>
+            <td data-label="Terjadwal"><span class="text-xs text-muted">Menunggu bayar invoice</span></td>
+            <td data-label="Status"><span class="tag badge-info" data-badge>Penawaran</span></td>
+            <td data-label="Aksi"><button type="button" class="btn btn-sm" data-edit-sub>Ubah</button></td>
+          `;
+          table.querySelector('tbody').prepend(tr);
+          bindEdit(tr.querySelector('[data-edit-sub]'));
+          document.getElementById('customQuoteModal').classList.remove('open');
+          window.reddieToast('Penawaran custom diterbitkan', `${org} · ${window.formatIDR(price)}/bln + invoice draft dibuat.`, 'success');
+          filter();
+        });
+      });
+    </script>
+  </template>
+</body>
+</html>

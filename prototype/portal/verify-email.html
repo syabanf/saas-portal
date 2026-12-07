@@ -1,1 +1,116 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Verifikasi email · Reddie</title><link rel="stylesheet" href="../assets/wit.css"><script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="../assets/config.js"></script><script src="https://unpkg.com/lucide@0.468.0"></script><script defer src="../assets/app.js"></script></head><body data-active=""><div data-auth data-shell data-title="Verifikasi email"><!-- devl: Verifikasi email --></div><template id="content-template"><!-- devl: Verify Email --><div class="auth-shell"><div class="card auth-card text-center"><div class="w-16 h-16 rounded-full bg-[var(--soft-blue)] grid place-items-center mx-auto text-2xl">✉</div><h1 class="text-2xl font-bold mt-6">Cek kotak masuk Anda</h1><p class="text-muted mt-3">Kami mengirim tautan verifikasi ke <strong>andi@alpha.co.id</strong>. Buka tautan untuk melanjutkan.</p><div class="flex justify-center gap-2 my-7"><input class="input !w-12 !h-14 text-center font-mono text-xl" maxlength="1" value="•"><input class="input !w-12 !h-14 text-center font-mono text-xl" maxlength="1" value="•"><input class="input !w-12 !h-14 text-center font-mono text-xl" maxlength="1" value="•"><input class="input !w-12 !h-14 text-center font-mono text-xl" maxlength="1" value="•"><input class="input !w-12 !h-14 text-center font-mono text-xl" maxlength="1" value="•"><input class="input !w-12 !h-14 text-center font-mono text-xl" maxlength="1" value="•"></div><a class="btn btn-primary w-full" href="onboarding.html">Verifikasi email</a><p class="text-sm text-muted mt-5">Belum menerima email? <button class="underline font-bold">Kirim ulang dalam 00:28</button></p><a href="login.html" class="block text-sm mt-5">← Kembali masuk</a></div></div></template></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Verifikasi email · Reddie</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="">
+  <div data-auth data-shell data-title="Verifikasi email"></div>
+  <template id="content-template">
+    <div class="auth-shell">
+      <div class="card auth-card text-center">
+        <div class="flex items-center justify-between mb-6">
+          <a href="../index.html" class="text-xl font-bold tracking-[-.04em]">Reddie<span class="text-accent">.</span></a>
+          <span class="tag">Berlaku 24 jam</span>
+        </div>
+        <div class="w-16 h-16 rounded-2xl bg-[var(--soft-blue)] grid place-items-center mx-auto text-ink">
+          <i data-lucide="mail" class="w-7 h-7"></i>
+        </div>
+        <h1 class="text-2xl font-bold mt-6 tracking-tight">Cek kotak masuk Anda</h1>
+        <p class="text-sm text-muted mt-2">Kami mengirim kode verifikasi 6 digit ke <strong class="text-ink">andi@alpha.co.id</strong>.</p>
+
+        <form id="otpForm">
+          <div class="flex justify-center gap-2 my-6" id="otpGroup">
+            <input class="input !w-11 !h-14 !p-0 text-center font-mono text-xl" inputmode="numeric" maxlength="1" value="4" aria-label="Digit OTP 1">
+            <input class="input !w-11 !h-14 !p-0 text-center font-mono text-xl" inputmode="numeric" maxlength="1" value="8" aria-label="Digit OTP 2">
+            <input class="input !w-11 !h-14 !p-0 text-center font-mono text-xl" inputmode="numeric" maxlength="1" value="2" aria-label="Digit OTP 3">
+            <input class="input !w-11 !h-14 !p-0 text-center font-mono text-xl" inputmode="numeric" maxlength="1" value="9" aria-label="Digit OTP 4">
+            <input class="input !w-11 !h-14 !p-0 text-center font-mono text-xl" inputmode="numeric" maxlength="1" value="1" aria-label="Digit OTP 5">
+            <input class="input !w-11 !h-14 !p-0 text-center font-mono text-xl" inputmode="numeric" maxlength="1" value="0" aria-label="Digit OTP 6">
+          </div>
+          <div id="otpError" class="alert-banner danger !p-3 text-xs text-left mb-4" hidden>
+            <i data-lucide="alert-circle" class="w-4 h-4 text-accent shrink-0"></i>
+            <span>Masukkan 6 digit angka verifikasi secara lengkap.</span>
+          </div>
+          <button type="submit" class="btn btn-primary w-full">Verifikasi email →</button>
+        </form>
+
+        <p class="text-sm text-muted mt-5">
+          Belum menerima email?
+          <button type="button" id="resendOtpBtn" class="font-bold underline text-ink disabled:opacity-50 disabled:no-underline" disabled>
+            Kirim ulang dalam <span id="otpCountdown" class="mono">00:28</span>
+          </button>
+        </p>
+        <a href="login.html" class="block text-sm font-semibold text-muted hover:text-ink mt-5">← Kembali masuk</a>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        const inputs = [...document.querySelectorAll('#otpGroup input')];
+        inputs.forEach((inp, idx) => {
+          inp.addEventListener('input', (e) => {
+            const digits = e.target.value.replace(/\D/g, '');
+            e.target.value = digits.slice(-1);
+            if (e.target.value && idx < inputs.length - 1) inputs[idx + 1].focus();
+          });
+          inp.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && !inp.value && idx > 0) {
+              inputs[idx - 1].focus();
+            }
+          });
+          inp.addEventListener('paste', (e) => {
+            const text = (e.clipboardData?.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+            if (!text) return;
+            e.preventDefault();
+            text.split('').forEach((ch, i) => { if (inputs[i]) inputs[i].value = ch; });
+            inputs[Math.min(text.length, inputs.length) - 1]?.focus();
+          });
+        });
+
+        let sec = 28;
+        const btn = document.getElementById('resendOtpBtn');
+        const cdEl = document.getElementById('otpCountdown');
+        const renderCd = () => {
+          if (sec <= 0) {
+            btn.disabled = false;
+            btn.textContent = 'Kirim ulang kode sekarang';
+          } else {
+            btn.disabled = true;
+            btn.innerHTML = `Kirim ulang dalam <span class="mono">00:${String(sec).padStart(2, '0')}</span>`;
+          }
+        };
+        const timer = setInterval(() => {
+          if (sec > 0) { sec--; renderCd(); }
+        }, 1000);
+
+        btn?.addEventListener('click', () => {
+          sec = 28;
+          renderCd();
+          window.reddieToast('Kode OTP dikirim ulang', 'Cek email andi@alpha.co.id untuk kode terbaru.', 'success');
+        });
+
+        document.getElementById('otpForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const code = inputs.map((i) => i.value.trim()).join('');
+          const err = document.getElementById('otpError');
+          if (!/^\d{6}$/.test(code)) {
+            err.hidden = false;
+            window.refreshIcons?.();
+            return;
+          }
+          err.hidden = true;
+          clearInterval(timer);
+          window.location.href = 'onboarding.html';
+        });
+      });
+    </script>
+  </template>
+</body>
+</html>

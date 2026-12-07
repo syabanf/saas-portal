@@ -1,1 +1,155 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Detail invoice · Reddie</title><link rel="stylesheet" href="../assets/wit.css"><script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="../assets/config.js"></script><script src="https://unpkg.com/lucide@0.468.0"></script><script defer src="../assets/app.js"></script></head><body data-active="Tagihan"><div data-shell data-title="Detail invoice"><!-- devl: Detail invoice --></div><template id="content-template"><!-- invoice-document --><div class="grid lg:grid-cols-[1fr_300px] gap-5"><article class="card p-6 md:p-10"><div class="flex justify-between gap-4"><div><div class="text-2xl font-bold">WIT<span class="text-accent">.</span></div><div class="text-sm text-muted mt-2">PT Wahana Inovasi Teknologi<br>Jl. Jend. Sudirman No. 10, Jakarta Selatan<br>NPWP 01.234.567.8-012.000</div></div><span class="tag !bg-accent !text-white h-fit">BELUM DIBAYAR</span></div><div class="grid sm:grid-cols-2 gap-5 mt-9"><div><div class="eyebrow">DITAGIHKAN KEPADA</div><b class="block mt-2">PT Alpha Nusantara</b><span class="text-sm text-muted">finance@alpha.co.id<br>Jakarta, Indonesia</span></div><div><div class="eyebrow">DETAIL INVOICE</div><b class="mono block mt-2">INV-2026-0012</b><span class="text-sm text-muted">Terbit 1 Des 2026 · Jatuh tempo 10 Des 2026</span></div></div><div class="table-wrap mt-9"><table class="table !min-w-0"><thead><tr><th>Deskripsi</th><th>Qty</th><th>Harga</th><th>Total</th></tr></thead><tbody><tr><td>Reddie Agent Pro · Desember 2026</td><td>1</td><td>Rp2.000.000</td><td><b>Rp2.000.000</b></td></tr></tbody></table></div><div class="max-w-sm ml-auto mt-6 space-y-3 text-sm"><div class="flex justify-between"><span>DPP</span><b>Rp2.000.000</b></div><div class="flex justify-between"><span>PPN 11%</span><b>Rp220.000</b></div><div class="flex justify-between border-t border-line pt-4 text-lg"><b>Total</b><b>Rp2.220.000</b></div></div><div class="border-t border-line mt-8 pt-5 text-sm text-muted">Terima kasih telah menggunakan layanan Reddie.</div></article><aside class="card p-5 h-fit"><div class="eyebrow">TINDAKAN</div><a class="btn btn-primary w-full mt-4" href="payment-status.html">Bayar invoice</a><button class="btn w-full mt-2" onclick="window.print()">Unduh PDF / Cetak</button><div class="text-xs text-muted mt-4">Dokumen simulasi untuk pratinjau.</div></aside></div></template></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Detail invoice · Reddie</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="Tagihan">
+  <div data-shell data-title="Detail invoice"></div>
+  <template id="content-template">
+    <div class="mb-4 no-print">
+      <a href="invoices.html" class="text-sm font-semibold text-muted hover:text-ink inline-flex items-center gap-1.5">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i><span>Kembali ke semua tagihan</span>
+      </a>
+    </div>
+
+    <div class="grid lg:grid-cols-[1fr_310px] gap-5">
+      <article class="card p-5 sm:p-6 md:p-10 min-w-0">
+        <div class="flex flex-wrap justify-between items-start gap-3">
+          <div class="min-w-0">
+            <div class="text-2xl font-bold tracking-[-.04em]">WIT<span class="text-accent">.</span></div>
+            <div class="text-sm text-muted mt-2">
+              PT Wahana Inovasi Teknologi<br>
+              Jl. Jend. Sudirman No. 10, Jakarta Selatan<br>
+              NPWP <span class="mono">01.234.567.8-012.000</span>
+            </div>
+          </div>
+          <span class="tag badge-danger h-fit shrink-0" id="invStatusBadge">BELUM DIBAYAR</span>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-5 mt-9">
+          <div>
+            <div class="eyebrow">DITAGIHKAN KEPADA</div>
+            <b class="block mt-2">PT Alpha Nusantara</b>
+            <span class="text-sm text-muted">finance@alpha.co.id<br>NPWP <span class="mono">01.234.567.8-012.000</span><br>Jakarta Selatan 12190</span>
+          </div>
+          <div>
+            <div class="eyebrow">DETAIL INVOICE</div>
+            <b class="mono block mt-2" id="invCode">INV-2026-0012</b>
+            <span class="text-sm text-muted" id="invDates">Terbit 1 Des 2026 · Jatuh tempo 10 Des 2026</span>
+          </div>
+        </div>
+
+        <div class="table-wrap mt-9">
+          <table class="table table-mobile-cards !min-w-0">
+            <thead>
+              <tr>
+                <th>Deskripsi</th>
+                <th>Qty</th>
+                <th>Harga</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="invItemsBody">
+              <tr>
+                <td data-label="Deskripsi">Reddie Agent Pro · Desember 2026</td>
+                <td data-label="Qty">1</td>
+                <td data-label="Harga">Rp2.000.000</td>
+                <td data-label="Total"><b>Rp2.000.000</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="max-w-sm ml-auto mt-6 space-y-2.5 text-sm">
+          <div class="flex justify-between"><span class="text-muted">DPP</span><b id="invDpp" class="price">Rp2.000.000</b></div>
+          <div class="flex justify-between"><span class="text-muted">PPN 11%</span><b id="invPpn" class="price">Rp220.000</b></div>
+          <div class="flex justify-between border-t border-line pt-3.5 text-lg"><b>Total</b><b id="invTotal" class="price">Rp2.220.000</b></div>
+        </div>
+
+        <div id="invReceiptBox" class="mt-7 p-4 rounded-2xl bg-[var(--success-soft)] border border-[rgba(31,122,86,.25)] text-sm" hidden>
+          <div class="font-bold text-success flex items-center gap-2"><i data-lucide="check-circle-2" class="w-4 h-4"></i><span>Bukti Pembayaran Terverifikasi (Xendit)</span></div>
+          <div class="text-xs text-muted mt-1" id="invReceiptMeta"></div>
+        </div>
+
+        <div class="border-t border-line mt-8 pt-5 text-xs text-muted">
+          Terima kasih telah menggunakan layanan Reddie. Faktur pajak (e-Faktur) diterbitkan manual oleh tim Finance PT WIT.
+        </div>
+      </article>
+
+      <aside class="card p-5 h-fit no-print space-y-3">
+        <div class="eyebrow">TINDAKAN</div>
+        <a id="invPayBtn" class="btn btn-primary w-full" href="payment-status.html?inv=INV-2026-0012&total=2220000">Bayar invoice →</a>
+        <button type="button" class="btn w-full" id="invPrintBtn" onclick="window.print()">Unduh PDF / Cetak</button>
+        <div class="pt-3 border-t border-line">
+          <div class="eyebrow mb-2">PRATINJAU INVOICE LAIN</div>
+          <div class="flex flex-wrap gap-1.5">
+            <a href="invoice-detail.html?id=INV-2026-0012" class="tag mono text-[11px]">0012</a>
+            <a href="invoice-detail.html?id=INV-2026-0011" class="tag mono text-[11px]">0011</a>
+            <a href="invoice-detail.html?id=INV-2026-0009" class="tag mono text-[11px]">0009</a>
+            <a href="invoice-detail.html?id=INV-2026-0008" class="tag mono text-[11px]">0008</a>
+          </div>
+        </div>
+        <div class="text-xs text-muted">Dokumen simulasi untuk pratinjau.</div>
+      </aside>
+    </div>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get('id') || 'INV-2026-0012';
+        const inv = window.REDDIE_DATA?.INVOICES?.[id] || window.REDDIE_DATA.INVOICES['INV-2026-0012'];
+
+        document.getElementById('invCode').textContent = inv.id;
+        document.getElementById('invDates').textContent = `Terbit ${inv.date} · Jatuh tempo ${inv.due}`;
+        document.getElementById('invDpp').textContent = window.formatIDR(inv.dpp);
+        document.getElementById('invPpn').textContent = window.formatIDR(inv.ppn);
+        document.getElementById('invTotal').textContent = window.formatIDR(inv.total);
+
+        document.getElementById('invItemsBody').innerHTML = inv.items.map((it) => `
+          <tr>
+            <td data-label="Deskripsi">${it.desc}</td>
+            <td data-label="Qty">${it.qty}</td>
+            <td data-label="Harga" class="price">${window.formatIDR(it.price)}</td>
+            <td data-label="Total" class="price"><b>${window.formatIDR(it.price * it.qty)}</b></td>
+          </tr>
+        `).join('');
+
+        const badge = document.getElementById('invStatusBadge');
+        const payBtn = document.getElementById('invPayBtn');
+        const printBtn = document.getElementById('invPrintBtn');
+        const receiptBox = document.getElementById('invReceiptBox');
+
+        if (inv.status === 'paid') {
+          badge.className = 'tag badge-success h-fit';
+          badge.textContent = 'LUNAS';
+          payBtn.hidden = true;
+          printBtn.className = 'btn btn-primary w-full';
+          printBtn.textContent = 'Unduh Kwitansi / Cetak';
+          receiptBox.hidden = false;
+          document.getElementById('invReceiptMeta').textContent = `Metode: ${inv.method} · Ref: ${inv.ref} · Lunas pada ${inv.paidAt}`;
+        } else if (inv.status === 'late') {
+          badge.className = 'tag badge-warning h-fit';
+          badge.textContent = inv.statusLabel;
+          payBtn.href = `payment-status.html?inv=${encodeURIComponent(inv.id)}&total=${inv.total}`;
+          payBtn.hidden = false;
+          receiptBox.hidden = true;
+        } else {
+          badge.className = 'tag badge-danger h-fit';
+          badge.textContent = inv.statusLabel;
+          payBtn.href = `payment-status.html?inv=${encodeURIComponent(inv.id)}&total=${inv.total}`;
+          payBtn.hidden = false;
+          receiptBox.hidden = true;
+        }
+        window.refreshIcons?.();
+      });
+    </script>
+  </template>
+</body>
+</html>

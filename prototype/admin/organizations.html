@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Organisasi Pelanggan · Reddie Admin</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="Organisasi">
+  <div data-shell="admin" data-title="Organisasi"></div>
+  <template id="content-template">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div class="flex flex-wrap gap-2" data-tabs>
+        <button type="button" class="tab-btn active" data-table-target="orgTable" data-filter-value="all">Semua <span class="text-xs">6</span></button>
+        <button type="button" class="tab-btn" data-table-target="orgTable" data-filter-value="aktif">Aktif <span class="text-xs">3</span></button>
+        <button type="button" class="tab-btn" data-table-target="orgTable" data-filter-value="trial">Trial <span class="text-xs">1</span></button>
+        <button type="button" class="tab-btn" data-table-target="orgTable" data-filter-value="menunggak">Menunggak <span class="text-xs">1</span></button>
+        <button type="button" class="tab-btn" data-table-target="orgTable" data-filter-value="ditangguhkan">Ditangguhkan <span class="text-xs">1</span></button>
+      </div>
+      <input id="orgSearch" class="input !w-full sm:!w-72" placeholder="Cari PT, email, atau NPWP…">
+    </div>
+
+    <section class="card p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+        <div>
+          <h2 class="font-bold text-lg">Daftar Organisasi</h2>
+          <p class="text-sm text-muted">Pantau tenant, status provisioning, dan jalankan tindakan manual tim WIT.</p>
+        </div>
+        <span class="tag" data-table-count="orgTable">Menampilkan 6 dari 6 data</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table table-mobile-cards" id="orgTable" data-filter-table data-search-input="#orgSearch" data-filter-attr="status">
+          <thead>
+            <tr>
+              <th>Organisasi</th>
+              <th>NPWP</th>
+              <th>Aplikasi & Paket</th>
+              <th>Provisioning</th>
+              <th>MRR</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-status="aktif" data-org-id="alpha" data-org-name="PT Alpha Nusantara" data-org-email="finance@alpha.co.id" data-org-npwp="01.234.567.8-012.000" data-org-apps="Reddie Agent Pro · Reddie OS ERP (Trial)" data-org-prov="Provisioned" data-org-mrr="Rp2.000.000">
+              <td data-label="Organisasi">
+                <b>PT Alpha Nusantara</b>
+                <div class="text-xs text-muted">finance@alpha.co.id · 8 anggota</div>
+              </td>
+              <td data-label="NPWP" class="mono text-xs">01.234.567.8-012.000</td>
+              <td data-label="Aplikasi">Agent Pro · ERP Trial</td>
+              <td data-label="Provisioning"><span class="tag badge-success" data-prov-badge>Provisioned</span></td>
+              <td data-label="MRR" class="font-bold">Rp2.000.000</td>
+              <td data-label="Status"><span class="tag badge-success" data-status-badge>Aktif</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-manage-org>Kelola →</button></td>
+            </tr>
+            <tr data-status="trial" data-org-id="sinar" data-org-name="CV Sinar Niaga" data-org-email="billing@sinarniaga.id" data-org-npwp="02.441.889.1-405.000" data-org-apps="Reddie OS ERP Standard (Trial 5 hari)" data-org-prov="Provisioned" data-org-mrr="Rp0">
+              <td data-label="Organisasi">
+                <b>CV Sinar Niaga</b>
+                <div class="text-xs text-muted">billing@sinarniaga.id · 4 anggota</div>
+              </td>
+              <td data-label="NPWP" class="mono text-xs">02.441.889.1-405.000</td>
+              <td data-label="Aplikasi">ERP Standard (Trial)</td>
+              <td data-label="Provisioning"><span class="tag badge-success" data-prov-badge>Provisioned</span></td>
+              <td data-label="MRR" class="font-bold">Rp0</td>
+              <td data-label="Status"><span class="tag badge-info" data-status-badge>Trial · 5 hr</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-manage-org>Kelola →</button></td>
+            </tr>
+            <tr data-status="aktif" data-org-id="kreasi" data-org-name="PT Kreasi Digital" data-org-email="ap@kreasidigital.id" data-org-npwp="03.812.110.4-019.000" data-org-apps="Bundle Agent + ERP Custom" data-org-prov="Provisioned" data-org-mrr="Rp24.999.000">
+              <td data-label="Organisasi">
+                <b>PT Kreasi Digital</b>
+                <div class="text-xs text-muted">ap@kreasidigital.id · 38 anggota</div>
+              </td>
+              <td data-label="NPWP" class="mono text-xs">03.812.110.4-019.000</td>
+              <td data-label="Aplikasi">Bundle Agent + ERP</td>
+              <td data-label="Provisioning"><span class="tag badge-success" data-prov-badge>Provisioned</span></td>
+              <td data-label="MRR" class="font-bold">Rp24.999.000</td>
+              <td data-label="Status"><span class="tag badge-success" data-status-badge>Aktif</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-manage-org>Kelola →</button></td>
+            </tr>
+            <tr data-status="menunggak" data-org-id="mitra" data-org-name="PT Mitra Logistik" data-org-email="finance@mitralogistik.co.id" data-org-npwp="01.998.234.5-062.000" data-org-apps="Reddie OS ERP Pro" data-org-prov="Gagal (502)" data-org-mrr="Rp5.999.000">
+              <td data-label="Organisasi">
+                <b>PT Mitra Logistik</b>
+                <div class="text-xs text-muted">finance@mitralogistik.co.id · 24 anggota</div>
+              </td>
+              <td data-label="NPWP" class="mono text-xs">01.998.234.5-062.000</td>
+              <td data-label="Aplikasi">ERP Pro</td>
+              <td data-label="Provisioning"><span class="tag badge-danger" data-prov-badge>Gagal (502)</span></td>
+              <td data-label="MRR" class="font-bold">Rp5.999.000</td>
+              <td data-label="Status"><span class="tag badge-warning" data-status-badge>Past Due</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-manage-org>Kelola →</button></td>
+            </tr>
+            <tr data-status="ditangguhkan" data-org-id="berkah" data-org-name="UD Berkah Jaya" data-org-email="owner@berkahjaya.id" data-org-npwp="04.112.667.2-511.000" data-org-apps="Reddie Agent Pro" data-org-prov="Suspended" data-org-mrr="Rp2.000.000">
+              <td data-label="Organisasi">
+                <b>UD Berkah Jaya</b>
+                <div class="text-xs text-muted">owner@berkahjaya.id · 5 anggota</div>
+              </td>
+              <td data-label="NPWP" class="mono text-xs">04.112.667.2-511.000</td>
+              <td data-label="Aplikasi">Agent Pro</td>
+              <td data-label="Provisioning"><span class="tag badge-danger" data-prov-badge>Suspended</span></td>
+              <td data-label="MRR" class="font-bold">Rp2.000.000</td>
+              <td data-label="Status"><span class="tag badge-danger" data-status-badge>Suspended</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-manage-org>Kelola →</button></td>
+            </tr>
+            <tr data-status="aktif" data-org-id="medika" data-org-name="PT Nusantara Medika" data-org-email="billing@nusamedika.id" data-org-npwp="01.554.789.3-011.000" data-org-apps="Reddie OS ERP Standard" data-org-prov="Provisioned" data-org-mrr="Rp1.999.000">
+              <td data-label="Organisasi">
+                <b>PT Nusantara Medika</b>
+                <div class="text-xs text-muted">billing@nusamedika.id · 16 anggota</div>
+              </td>
+              <td data-label="NPWP" class="mono text-xs">01.554.789.3-011.000</td>
+              <td data-label="Aplikasi">ERP Standard</td>
+              <td data-label="Provisioning"><span class="tag badge-success" data-prov-badge>Provisioned</span></td>
+              <td data-label="MRR" class="font-bold">Rp1.999.000</td>
+              <td data-label="Status"><span class="tag badge-success" data-status-badge>Aktif</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-manage-org>Kelola →</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="modal" id="orgActionModal" role="dialog" aria-modal="true" aria-label="Detail dan Tindakan Organisasi">
+      <div class="modal-box !w-[min(640px,100%)]">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <div class="eyebrow">DETAIL PELANGGAN & TINDAKAN MANUAL</div>
+            <h2 class="text-xl font-bold mt-1" id="modalOrgName">PT Alpha Nusantara</h2>
+            <p class="text-xs text-muted mt-0.5"><span id="modalOrgEmail"></span> · NPWP <span class="mono" id="modalOrgNpwp"></span></p>
+          </div>
+          <button type="button" class="tag" data-modal-close aria-label="Tutup">✕</button>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3 mt-5 p-4 rounded-2xl bg-canvas text-sm">
+          <div>
+            <div class="text-xs text-muted">Langganan aktif</div>
+            <b id="modalOrgApps" class="block mt-0.5"></b>
+          </div>
+          <div>
+            <div class="text-xs text-muted">Status Provisioning / MRR</div>
+            <b class="block mt-0.5"><span id="modalOrgProv"></span> · <span id="modalOrgMrr" class="mono"></span></b>
+          </div>
+        </div>
+
+        <div class="mt-5 space-y-3">
+          <label class="block text-sm font-semibold">Catatan alasan audit (wajib untuk semua tindakan)
+            <input id="adminActionReason" class="input mt-1.5" placeholder="Contoh: Perpanjangan trial atas persetujuan sales #42">
+          </label>
+
+          <div class="grid sm:grid-cols-2 gap-2.5 pt-2">
+            <button type="button" class="btn justify-start" id="actExtendTrial"><i data-lucide="calendar-plus"></i><span>Perpanjang Trial (+7 hari)</span></button>
+            <button type="button" class="btn justify-start" id="actRetryProv"><i data-lucide="refresh-cw"></i><span>Ulang Provisioning App</span></button>
+          </div>
+
+          <div class="p-4 rounded-2xl border border-line space-y-2.5">
+            <div class="text-sm font-bold">Beri Kredit / Diskon Tagihan</div>
+            <div class="flex flex-wrap gap-2">
+              <input id="creditAmountInput" class="input flex-1 min-w-[160px]" type="number" value="500000" min="50000" step="50000">
+              <button type="button" class="btn btn-soft" id="actGiveCredit">Terapkan kredit</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl border border-line flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-bold" id="suspendTitle">Tangguhkan atau Pulihkan Akses</div>
+              <div class="text-xs text-muted">Webhook <span class="mono">tenant.suspend</span> akan dikirim ke app terkait.</div>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" class="btn btn-sm" id="actRestoreOrg">Pulihkan akses</button>
+              <button type="button" class="btn btn-sm btn-primary hold-btn" id="actSuspendHold" data-done-text="Ditangguhkan">
+                <i class="hold-progress"></i>
+                <span>Tahan untuk tangguhkan</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        let currentRow = null;
+        const modal = document.getElementById('orgActionModal');
+        const reasonInput = document.getElementById('adminActionReason');
+
+        document.querySelectorAll('[data-manage-org]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            currentRow = btn.closest('tr');
+            if (!currentRow) return;
+            document.getElementById('modalOrgName').textContent = currentRow.dataset.orgName;
+            document.getElementById('modalOrgEmail').textContent = currentRow.dataset.orgEmail;
+            document.getElementById('modalOrgNpwp').textContent = currentRow.dataset.orgNpwp;
+            document.getElementById('modalOrgApps').textContent = currentRow.dataset.orgApps;
+            document.getElementById('modalOrgProv').textContent = currentRow.dataset.orgProv;
+            document.getElementById('modalOrgMrr').textContent = currentRow.dataset.orgMrr;
+            reasonInput.value = '';
+            const holdBtn = document.getElementById('actSuspendHold');
+            holdBtn.dataset.confirmed = 'false';
+            holdBtn.classList.remove('opacity-70');
+            holdBtn.querySelector('span').textContent = 'Tahan untuk tangguhkan';
+            holdBtn.querySelector('.hold-progress').style.width = '0';
+            modal.classList.add('open');
+          });
+        });
+
+        const requireReason = () => {
+          const r = reasonInput.value.trim();
+          if (!r) {
+            reasonInput.setAttribute('aria-invalid', 'true');
+            reasonInput.focus();
+            window.reddieToast('Alasan wajib diisi', 'Setiap tindakan manual admin harus dicatat ke Audit Log.', 'warning');
+            return null;
+          }
+          reasonInput.removeAttribute('aria-invalid');
+          return r;
+        };
+
+        document.getElementById('actExtendTrial')?.addEventListener('click', () => {
+          const r = requireReason(); if (!r || !currentRow) return;
+          const badge = currentRow.querySelector('[data-status-badge]');
+          badge.className = 'tag badge-info';
+          badge.textContent = 'Trial +7 hr';
+          currentRow.dataset.status = 'trial';
+          window.reddieToast('Trial diperpanjang +7 hari', `${currentRow.dataset.orgName} · Alasan: ${r}`, 'success');
+          modal.classList.remove('open');
+        });
+
+        document.getElementById('actRetryProv')?.addEventListener('click', () => {
+          const r = requireReason(); if (!r || !currentRow) return;
+          const badge = currentRow.querySelector('[data-prov-badge]');
+          badge.className = 'tag badge-success';
+          badge.textContent = 'Provisioned';
+          currentRow.dataset.orgProv = 'Provisioned';
+          document.getElementById('modalOrgProv').textContent = 'Provisioned';
+          window.reddieToast('Provisioning berhasil diulang', `${currentRow.dataset.orgName} kini berstatus Provisioned.`, 'success');
+        });
+
+        document.getElementById('actGiveCredit')?.addEventListener('click', () => {
+          const r = requireReason(); if (!r || !currentRow) return;
+          const amt = Number(document.getElementById('creditAmountInput').value || 0);
+          window.reddieToast('Kredit saldo diterapkan', `${window.formatIDR(amt)} ditambahkan untuk ${currentRow.dataset.orgName}.`, 'success');
+          modal.classList.remove('open');
+        });
+
+        document.getElementById('actRestoreOrg')?.addEventListener('click', () => {
+          const r = requireReason(); if (!r || !currentRow) return;
+          currentRow.dataset.status = 'aktif';
+          const badge = currentRow.querySelector('[data-status-badge]');
+          badge.className = 'tag badge-success';
+          badge.textContent = 'Aktif';
+          const prov = currentRow.querySelector('[data-prov-badge]');
+          prov.className = 'tag badge-success';
+          prov.textContent = 'Provisioned';
+          window.reddieToast('Akses dipulihkan', `Webhook pemulihan terkirim ke ${currentRow.dataset.orgName}.`, 'success');
+          modal.classList.remove('open');
+        });
+
+        document.getElementById('actSuspendHold')?.addEventListener('reddie:hold-confirmed', () => {
+          if (!currentRow) return;
+          currentRow.dataset.status = 'ditangguhkan';
+          const badge = currentRow.querySelector('[data-status-badge]');
+          badge.className = 'tag badge-danger';
+          badge.textContent = 'Suspended';
+          const prov = currentRow.querySelector('[data-prov-badge]');
+          prov.className = 'tag badge-danger';
+          prov.textContent = 'Suspended';
+        });
+      });
+    </script>
+  </template>
+</body>
+</html>

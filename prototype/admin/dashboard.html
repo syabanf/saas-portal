@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dashboard Admin · Reddie</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="Dashboard">
+  <div data-shell="admin" data-title="Dashboard"></div>
+  <template id="content-template">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <p class="text-sm text-muted">Ringkasan pendapatan berulang, siklus dunning, dan kesehatan integrasi WIT.</p>
+      <div class="flex flex-wrap gap-2">
+        <a href="organizations.html" class="btn btn-sm">Kelola pelanggan</a>
+        <a href="catalog.html" class="btn btn-sm btn-primary"><i data-lucide="plus"></i><span>Atur katalog</span></a>
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-5">
+      <button type="button" id="statTileMrr" class="card p-5 text-left hover:border-line-strong transition">
+        <div class="flex items-center justify-between">
+          <span class="eyebrow">MRR (DES 2026)</span>
+          <span class="tag badge-success">+14,2%</span>
+        </div>
+        <div class="text-2xl font-bold mt-2 metric-val">Rp148.500.000</div>
+        <div class="text-xs text-muted mt-1">ARR setara Rp1,78 M · DPP sebelum PPN</div>
+      </button>
+
+      <a href="subscriptions.html" class="card p-5 block hover:border-line-strong transition">
+        <div class="flex items-center justify-between">
+          <span class="eyebrow">LANGGANAN AKTIF</span>
+          <span class="tag"><span class="status-dot"></span> Sehat</span>
+        </div>
+        <div class="text-2xl font-bold mt-2 metric-val">42 <span class="text-sm font-normal text-muted">organisasi</span></div>
+        <div class="text-xs text-muted mt-1">29 Reddie Agent · 13 Reddie OS ERP</div>
+      </a>
+
+      <a href="organizations.html" class="card p-5 block hover:border-line-strong transition">
+        <div class="flex items-center justify-between">
+          <span class="eyebrow">TRIAL BERJALAN</span>
+          <span class="tag badge-info">Konversi 68%</span>
+        </div>
+        <div class="text-2xl font-bold mt-2 metric-val">19 <span class="text-sm font-normal text-muted">tenant</span></div>
+        <div class="text-xs text-muted mt-1">7 berakhir dalam 48 jam ke depan</div>
+      </a>
+
+      <a href="invoices.html" class="card p-5 block hover:border-line-strong transition">
+        <div class="flex items-center justify-between">
+          <span class="eyebrow">INVOICE JATUH TEMPO</span>
+          <span class="tag badge-danger">3 overdue</span>
+        </div>
+        <div class="text-2xl font-bold mt-2 metric-val text-[var(--accent-text)]">Rp11.655.000</div>
+        <div class="text-xs text-muted mt-1">2 di fase H+7 (Suspended baca-saja)</div>
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+      <!-- 1. Pertumbuhan MRR (WIT v2 Hatched Capsule ColumnChart) -->
+      <section class="card p-6 lg:col-span-2 flex flex-col justify-between" id="mrrChartCard">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-semibold">Pertumbuhan MRR</h2>
+              <p class="text-xs text-muted mt-0.5">Klik kapsul periode untuk meninjau rincian pendapatan & target</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-full bg-raised p-1 gap-0.5" role="tablist" aria-label="Rentang MRR">
+                <button type="button" class="tab-btn !py-1 !px-3 !text-xs" data-mrr-range="weekly">Mingguan</button>
+                <button type="button" class="tab-btn active !py-1 !px-3 !text-xs" data-mrr-range="monthly">Bulanan</button>
+                <button type="button" class="tab-btn !py-1 !px-3 !text-xs" data-mrr-range="yearly">Tahunan</button>
+              </div>
+              <button type="button" id="toggleTargetBtn" class="tag !bg-raised border border-line-strong text-xs" aria-pressed="true">
+                <span class="inline-block w-3 h-[3px] rounded-full bg-ink"></span>
+                <span>Target</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-end justify-between gap-3 mt-5">
+            <div>
+              <div class="flex flex-wrap items-baseline gap-2.5">
+                <span id="mrrHeroVal" class="text-[32px] sm:text-[40px] font-medium tracking-tight leading-none metric-val">Rp148.500.000</span>
+                <span id="mrrHeroDelta" class="tag badge-success">+14,2%</span>
+              </div>
+              <div id="mrrHeroSub" class="text-xs text-muted mt-1.5">Desember 2026 · vs Rp130.000.000 bulan lalu</div>
+            </div>
+            <div id="mrrTargetLegend" class="text-xs text-muted flex items-center gap-2">
+              <span class="inline-block w-3.5 h-[3px] rounded-full bg-ink"></span>
+              <span>Target · <b class="text-ink">5 dari 6</b> periode tercapai</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex items-stretch gap-3">
+          <div class="hidden sm:flex flex-col justify-between pb-7 text-[11px] font-mono text-muted text-right w-11 shrink-0" id="mrrYAxis">
+            <span>160 jt</span><span>120 jt</span><span>80 jt</span><span>40 jt</span><span>0</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="relative h-56 flex items-end gap-2 sm:gap-3 pt-4" id="mrrColumns" role="radiogroup" aria-label="Kolom MRR per periode"></div>
+            <div class="flex gap-2 sm:gap-3 mt-2.5" id="mrrLabels"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Kalender Siklus Tagihan & Dunning (WIT v2 Calendar) -->
+      <section class="card p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-lg font-semibold">Kalender Dunning</h2>
+              <p class="text-xs text-muted mt-0.5">Jadwal terbit invoice & jatuh tempo</p>
+            </div>
+            <span class="tag bg-raised border border-line-strong">Des 2026</span>
+          </div>
+
+          <div class="grid grid-cols-7 gap-1.5 text-center text-[11px] font-bold uppercase tracking-wider text-muted mb-2">
+            <span>Sn</span><span>Sl</span><span>Rb</span><span>Km</span><span>Jm</span><span>Sb</span><span>Mg</span>
+          </div>
+          <div class="grid grid-cols-7 gap-1.5" id="dunningCalGrid"></div>
+        </div>
+
+        <div class="mt-4 bg-raised rounded-panel p-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold" id="calDetailTitle">Sen, 7 Des 2026 (Hari ini)</span>
+            <span class="tag !bg-card border border-line text-[11px]" id="calDetailBadge">3 agenda</span>
+          </div>
+          <p class="text-xs text-muted mt-1.5 leading-relaxed" id="calDetailDesc">
+            2 tenant memasuki peringatan H+3 sebelum suspend, dan PT Alpha Nusantara jatuh tempo 3 hari lagi.
+          </p>
+          <a href="invoices.html" class="inline-flex items-center gap-1 text-xs font-bold text-[var(--accent-text)] mt-2.5 hover:underline">
+            <span>Lihat daftar invoice</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+      </section>
+
+      <!-- 3. WIT AI Operations Brief -->
+      <section class="card p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <span class="w-8 h-8 rounded-xl bg-raised grid place-items-center text-[var(--accent-text)]"><i data-lucide="sparkles"></i></span>
+              <h2 class="text-lg font-semibold">WIT AI Brief</h2>
+            </div>
+            <span class="tag bg-raised">Operasi</span>
+          </div>
+          <p class="text-sm text-muted leading-relaxed">
+            MRR Desember naik <b class="text-ink">+14,2%</b> ke Rp148,5 jt. Konversi trial stabil di <b class="text-ink">68%</b>, namun <b class="text-ink">PT Mitra Logistik</b> perlu retry provisioning 502 dan 1 akun di status suspend H+7.
+          </p>
+
+          <div class="grid grid-cols-2 gap-2.5 mt-4">
+            <a href="organizations.html" class="bg-raised rounded-panel p-3.5 hover:bg-control transition block">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-muted">Konversi Trial</div>
+              <div class="text-lg font-bold mt-1 metric-val">68%</div>
+              <div class="text-[11px] text-muted">41 dari 61 org</div>
+            </a>
+            <a href="payments.html" class="bg-raised rounded-panel p-3.5 hover:bg-control transition block">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-muted">Xendit Callback</div>
+              <div class="text-lg font-bold mt-1 metric-val">100%</div>
+              <div class="text-[11px] text-muted">Prefiks rp-* aman</div>
+            </a>
+          </div>
+
+          <div class="mt-4 space-y-2 max-h-28 overflow-y-auto" id="aiChatFeed">
+            <div class="bg-raised rounded-panel px-3.5 py-2.5 text-xs">
+              <span class="font-bold text-ink">AI:</span> <span class="text-muted">Prioritas hari ini: ulangi provisioning ERP PT Mitra Logistik dan follow-up INV-2026-0007.</span>
+            </div>
+          </div>
+        </div>
+
+        <form id="aiBriefForm" class="mt-4 flex items-center gap-2">
+          <input id="aiBriefInput" class="input !rounded-full !py-2 !px-4 text-xs bg-raised border-line-strong" placeholder="Tanya ringkasan operasi WIT…">
+          <button type="submit" class="w-9 h-9 rounded-full btn-ink grid place-items-center shrink-0" aria-label="Kirim pertanyaan ke WIT AI">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i>
+          </button>
+        </form>
+      </section>
+
+      <!-- 4. Komposisi MRR per Produk (WIT v2 Gap Donut + Soft-Blue Callout) -->
+      <section class="card p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-lg font-semibold">Komposisi MRR</h2>
+              <p class="text-xs text-muted mt-0.5">Kontribusi paket per produk</p>
+            </div>
+            <a href="catalog.html" class="w-9 h-9 rounded-full bg-raised border border-line grid place-items-center hover:bg-control transition" aria-label="Buka katalog">
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-5 my-2">
+            <div class="relative w-44 h-44 shrink-0">
+              <svg viewBox="0 0 200 200" class="w-full h-full -rotate-90" role="img" aria-label="Donut komposisi MRR">
+                <circle cx="100" cy="100" r="72" fill="none" stroke="var(--control)" stroke-width="22"></circle>
+                <!-- C = 2*pi*72 = 452.39; gap 10px per segment -->
+                <circle data-donut-seg="0" cx="100" cy="100" r="72" fill="none" stroke="#ED1C24" stroke-width="22" stroke-linecap="round" stroke-dasharray="189 452.4" stroke-dashoffset="0" class="cursor-pointer transition-all"></circle>
+                <circle data-donut-seg="1" cx="100" cy="100" r="72" fill="none" stroke="#2F6DB5" stroke-width="22" stroke-linecap="round" stroke-dasharray="135 452.4" stroke-dashoffset="-199" class="cursor-pointer transition-all"></circle>
+                <circle data-donut-seg="2" cx="100" cy="100" r="72" fill="none" stroke="#C96D12" stroke-width="22" stroke-linecap="round" stroke-dasharray="71 452.4" stroke-dashoffset="-344" class="cursor-pointer transition-all"></circle>
+                <circle data-donut-seg="3" cx="100" cy="100" r="72" fill="none" stroke="#3A86D4" stroke-width="22" stroke-linecap="round" stroke-dasharray="18 452.4" stroke-dashoffset="-425" class="cursor-pointer transition-all"></circle>
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                <span class="text-lg font-bold metric-val" id="donutCenterVal">Rp148,5 jt</span>
+                <span class="text-[11px] text-muted" id="donutCenterLbl">Total MRR</span>
+              </div>
+            </div>
+
+            <div class="flex-1 w-full space-y-1.5 text-xs" id="donutLegend">
+              <button type="button" data-donut-row="0" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-raised transition text-left">
+                <span class="flex items-center gap-2 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-[#ED1C24]"></span>Agent Pro/Starter</span>
+                <b class="mono">44%</b>
+              </button>
+              <button type="button" data-donut-row="1" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-raised transition text-left">
+                <span class="flex items-center gap-2 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-[#2F6DB5]"></span>Bundle Enterprise</span>
+                <b class="mono">32%</b>
+              </button>
+              <button type="button" data-donut-row="2" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-raised transition text-left">
+                <span class="flex items-center gap-2 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-[#C96D12]"></span>Reddie OS ERP</span>
+                <b class="mono">18%</b>
+              </button>
+              <button type="button" data-donut-row="3" class="w-full flex items-center justify-between px-2.5 py-2 rounded-xl hover:bg-raised transition text-left">
+                <span class="flex items-center gap-2 font-semibold"><span class="w-2.5 h-2.5 rounded-full bg-[#3A86D4]"></span>Add-on Kuota</span>
+                <b class="mono">6%</b>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 rounded-panel bg-[var(--soft-blue)] p-3.5 text-xs text-ink flex items-start gap-2.5">
+          <i data-lucide="lightbulb" class="w-4 h-4 shrink-0 mt-0.5 text-[var(--info)]"></i>
+          <span>Bundle Agent + ERP menyumbang 32% MRR meski baru 3 organisasi. Dorong konversi dari trial ERP Standard.</span>
+        </div>
+      </section>
+
+      <!-- 5. Skor Integrasi (WIT ScoreMeter Barcode) & Antrean Mendesak -->
+      <section class="card p-6 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-lg font-semibold">Kesehatan & Antrean</h2>
+              <p class="text-xs text-muted mt-0.5">ScoreMeter webhook 90 hari & aksi mendesak</p>
+            </div>
+            <span class="tag bg-raised font-mono">96/100</span>
+          </div>
+
+          <!-- ScoreMeter Barcode -->
+          <div class="bg-raised rounded-panel p-4 mb-4">
+            <div class="flex items-center justify-between text-xs mb-2.5">
+              <span class="font-semibold">Uptime Provisioning & Xendit</span>
+              <b class="mono">99,4%</b>
+            </div>
+            <div class="flex items-center justify-between gap-0.5 h-7" role="meter" aria-valuenow="96" aria-valuemin="0" aria-valuemax="100" aria-label="Skor uptime webhook 96 dari 100" id="witScoreBarcode"></div>
+            <div class="flex justify-between text-[11px] text-muted mt-2">
+              <span>Agent 99,8% · Xendit 100%</span>
+              <span class="text-[var(--accent-text)] font-semibold">1 retry ERP</span>
+            </div>
+          </div>
+
+          <div class="space-y-2.5">
+            <a href="integrations.html" class="flex items-center justify-between gap-3 bg-raised rounded-panel p-3.5 hover:bg-control transition">
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">Provisioning ERP gagal (502)</div>
+                <div class="text-[11px] text-muted truncate">PT Mitra Logistik · 10 mnt lalu</div>
+              </div>
+              <span class="tag !bg-card border border-line shrink-0">Ulangi →</span>
+            </a>
+
+            <a href="organizations.html" class="flex items-center justify-between gap-3 bg-raised rounded-panel p-3.5 hover:bg-control transition">
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">Terlambat H+7 · UD Berkah Jaya</div>
+                <div class="text-[11px] text-muted truncate mono">INV-2026-0007 · Rp4.995.000</div>
+              </div>
+              <span class="tag badge-danger shrink-0">H+7</span>
+            </a>
+
+            <a href="invoices.html" class="flex items-center justify-between gap-3 bg-raised rounded-panel p-3.5 hover:bg-control transition">
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">Jatuh tempo 3 hari · PT Alpha</div>
+                <div class="text-[11px] text-muted truncate mono">INV-2026-0012 · Rp2.220.000</div>
+              </div>
+              <span class="tag !bg-card border border-line shrink-0">Tinjau</span>
+            </a>
+          </div>
+        </div>
+
+        <a href="invoices.html" class="text-xs font-bold text-muted hover:text-ink mt-4 inline-flex items-center gap-1">
+          <span>Lihat semua invoice & antrean</span><i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </a>
+      </section>
+    </div>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        // 1. WIT ColumnChart (Hatched capsules + red active glow)
+        const datasets = {
+          weekly: {
+            ticks: ['40 jt', '30 jt', '20 jt', '10 jt', '0'],
+            legend: 'Target mingguan · 4 dari 6 minggu tercapai',
+            items: [
+              { label: 'Mg 1', val: 28500000, short: '28,5 jt', pct: 68, target: 70, delta: '+4,1%', sub: 'Minggu 1 Nov · vs Rp27,4 jt sebelumnya' },
+              { label: 'Mg 2', val: 31200000, short: '31,2 jt', pct: 74, target: 70, delta: '+9,5%', sub: 'Minggu 2 Nov · vs Rp28,5 jt sebelumnya' },
+              { label: 'Mg 3', val: 33900000, short: '33,9 jt', pct: 80, target: 72, delta: '+8,6%', sub: 'Minggu 3 Nov · vs Rp31,2 jt sebelumnya' },
+              { label: 'Mg 4', val: 35400000, short: '35,4 jt', pct: 84, target: 75, delta: '+4,4%', sub: 'Minggu 4 Nov · vs Rp33,9 jt sebelumnya' },
+              { label: 'Mg 5', val: 34100000, short: '34,1 jt', pct: 81, target: 82, delta: '-3,6%', sub: 'Minggu 1 Des · vs Rp35,4 jt sebelumnya' },
+              { label: 'Mg 6', val: 38900000, short: '38,9 jt', pct: 92, target: 84, delta: '+14,1%', sub: 'Minggu berjalan · vs Rp34,1 jt sebelumnya' }
+            ]
+          },
+          monthly: {
+            ticks: ['160 jt', '120 jt', '80 jt', '40 jt', '0'],
+            legend: 'Target · 5 dari 6 bulan mencapai target',
+            items: [
+              { label: 'Jul', val: 64000000, short: '64 jt', pct: 40, target: 45, delta: '+6,5%', sub: 'Juli 2026 · vs Rp60.100.000 bulan lalu' },
+              { label: 'Agu', val: 78500000, short: '78,5 jt', pct: 49, target: 48, delta: '+22,6%', sub: 'Agustus 2026 · vs Rp64.000.000 bulan lalu' },
+              { label: 'Sep', val: 94200000, short: '94,2 jt', pct: 59, target: 55, delta: '+20,0%', sub: 'September 2026 · vs Rp78.500.000 bulan lalu' },
+              { label: 'Okt', val: 112000000, short: '112 jt', pct: 70, target: 65, delta: '+18,9%', sub: 'Oktober 2026 · vs Rp94.200.000 bulan lalu' },
+              { label: 'Nov', val: 130000000, short: '130 jt', pct: 81, target: 76, delta: '+16,1%', sub: 'November 2026 · vs Rp112.000.000 bulan lalu' },
+              { label: 'Des', val: 148500000, short: '148,5 jt', pct: 93, target: 88, delta: '+14,2%', sub: 'Desember 2026 · vs Rp130.000.000 bulan lalu' }
+            ]
+          },
+          yearly: {
+            ticks: ['2,0 M', '1,5 M', '1,0 M', '500 jt', '0'],
+            legend: 'Proyeksi ARR tahunan · 5 dari 6 tahun melampaui target',
+            items: [
+              { label: '2021', val: 310000000, short: '310 jt', pct: 22, target: 25, delta: '+12%', sub: 'Tahun buku 2021' },
+              { label: '2022', val: 520000000, short: '520 jt', pct: 34, target: 32, delta: '+67,7%', sub: 'Tahun buku 2022' },
+              { label: '2023', val: 840000000, short: '840 jt', pct: 48, target: 45, delta: '+61,5%', sub: 'Tahun buku 2023' },
+              { label: '2024', val: 1180000000, short: '1,18 M', pct: 64, target: 60, delta: '+40,5%', sub: 'Tahun buku 2024' },
+              { label: '2025', val: 1490000000, short: '1,49 M', pct: 80, target: 76, delta: '+26,3%', sub: 'Tahun buku 2025' },
+              { label: '2026', val: 1782000000, short: '1,78 M', pct: 94, target: 88, delta: '+19,6%', sub: 'ARR Desember 2026 (Proyeksi)' }
+            ]
+          }
+        };
+
+        let curRange = 'monthly';
+        let curIdx = 5;
+        let showTargets = true;
+
+        const renderColumns = () => {
+          const ds = datasets[curRange];
+          const colsWrap = document.getElementById('mrrColumns');
+          const lblsWrap = document.getElementById('mrrLabels');
+          const axisWrap = document.getElementById('mrrYAxis');
+          if (!colsWrap || !lblsWrap) return;
+
+          axisWrap.innerHTML = ds.ticks.map((t) => `<span>${t}</span>`).join('');
+          document.getElementById('mrrTargetLegend').innerHTML = showTargets
+            ? `<span class="inline-block w-3.5 h-[3px] rounded-full bg-ink"></span><span>${ds.legend}</span>`
+            : `<span class="text-muted">Garis target disembunyikan</span>`;
+
+          const activeItem = ds.items[curIdx] || ds.items[ds.items.length - 1];
+          document.getElementById('mrrHeroVal').textContent = window.formatIDR(activeItem.val);
+          document.getElementById('mrrHeroDelta').textContent = activeItem.delta;
+          document.getElementById('mrrHeroDelta').className = activeItem.delta.startsWith('-') ? 'tag badge-danger' : 'tag badge-success';
+          document.getElementById('mrrHeroSub').textContent = activeItem.sub;
+
+          colsWrap.innerHTML = ds.items.map((item, i) => {
+            const sel = i === curIdx;
+            const hPct = Math.max(18, item.pct);
+            return `
+              <button type="button" role="radio" aria-checked="${sel}" data-col-idx="${i}"
+                class="flex-1 h-full flex flex-col items-center justify-end relative group focus-visible:outline-none"
+                aria-label="${item.label}: ${window.formatIDR(item.val)} (${item.delta})">
+                ${showTargets && !sel ? `<span class="absolute left-1/2 -translate-x-1/2 w-6 h-[3px] rounded-full bg-ink/80 pointer-events-none z-10" style="bottom:${item.target}%"></span>` : ''}
+                <div style="height:${hPct}%"
+                  class="w-full max-w-[54px] rounded-[14px] transition-all flex flex-col items-center justify-between py-2 px-1 ${sel
+                    ? 'col-capsule-active'
+                    : 'hatch bg-raised border border-line-strong group-hover:bg-control'}">
+                  ${sel ? `<span class="bg-white/95 text-[#101112] text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">${item.delta}</span>` : '<span></span>'}
+                  ${sel ? `<span class="text-[11px] font-bold text-white leading-none">${item.short}</span>` : `<span class="text-[10px] font-semibold text-muted opacity-0 group-hover:opacity-100 transition">${item.short}</span>`}
+                </div>
+              </button>
+            `;
+          }).join('');
+
+          lblsWrap.innerHTML = ds.items.map((item, i) => `
+            <div class="flex-1 text-center text-xs ${i === curIdx ? 'font-bold text-ink' : 'text-muted'}">${item.label}</div>
+          `).join('');
+
+          colsWrap.querySelectorAll('[data-col-idx]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              curIdx = Number(btn.dataset.colIdx);
+              renderColumns();
+            });
+          });
+        };
+
+        document.querySelectorAll('[data-mrr-range]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            curRange = btn.dataset.mrrRange;
+            curIdx = datasets[curRange].items.length - 1;
+            document.querySelectorAll('[data-mrr-range]').forEach((x) => x.classList.toggle('active', x === btn));
+            renderColumns();
+          });
+        });
+
+        document.getElementById('toggleTargetBtn')?.addEventListener('click', (e) => {
+          showTargets = !showTargets;
+          e.currentTarget.setAttribute('aria-pressed', String(showTargets));
+          renderColumns();
+        });
+
+        document.getElementById('statTileMrr')?.addEventListener('click', () => {
+          document.getElementById('mrrChartCard')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+
+        renderColumns();
+
+        // 2. Kalender Dunning Desember 2026 (Senin 30 Nov adalah padding)
+        const calEvents = {
+          1: ['1 Des 2026', '2 invoice baru', 'INV-2026-0012 (PT Alpha Nusantara) terbit otomatis H-7.'],
+          5: ['5 Des 2026', '1 jatuh tempo', 'PT Mitra Logistik memasuki status Past Due untuk INV-2026-0014.'],
+          7: ['Sen, 7 Des 2026 (Hari ini)', '3 agenda', '2 tenant memasuki peringatan H+3 sebelum suspend, dan PT Alpha Nusantara jatuh tempo 3 hari lagi.'],
+          8: ['8 Des 2026', 'Transisi H+3', 'PT Mitra Logistik dijadwalkan masuk Grace Period bila belum lunas.'],
+          10: ['10 Des 2026', 'Jatuh tempo utama', 'Batas bayar INV-2026-0012 (Rp2.220.000) & tenggat suspend PT Nusantara Medika.'],
+          11: ['11 Des 2026', 'Trial berakhir', 'Trial 7 hari Reddie OS ERP milik PT Alpha Nusantara berakhir.'],
+          27: ['27 Des 2026', 'Terbit tagihan Jan', 'Job harian menerbitkan batch invoice perpanjangan Januari 2027 (H-7).']
+        };
+        let selDay = 7;
+        const renderCal = () => {
+          const grid = document.getElementById('dunningCalGrid');
+          if (!grid) return;
+          const cells = ['<span class="h-9 rounded-xl hatch bg-raised/60"></span>'];
+          for (let d = 1; d <= 31; d++) {
+            const isSel = d === selDay;
+            const hasEvt = Boolean(calEvents[d]);
+            cells.push(`
+              <button type="button" data-cal-day="${d}"
+                class="relative h-9 rounded-xl text-xs font-semibold transition flex items-center justify-center ${isSel
+                  ? 'bg-accent text-white shadow-glow font-bold'
+                  : 'bg-raised hover:bg-control text-ink'}">
+                <span>${d}</span>
+                ${hasEvt && !isSel ? '<span class="absolute bottom-1 w-1 h-1 rounded-full bg-accent"></span>' : ''}
+              </button>
+            `);
+          }
+          grid.innerHTML = cells.join('');
+          const evt = calEvents[selDay] || [`${selDay} Des 2026`, 'Normal', 'Tidak ada transisi dunning atau jatuh tempo besar pada tanggal ini.'];
+          document.getElementById('calDetailTitle').textContent = evt[0];
+          document.getElementById('calDetailBadge').textContent = evt[1];
+          document.getElementById('calDetailDesc').textContent = evt[2];
+          grid.querySelectorAll('[data-cal-day]').forEach((b) => {
+            b.addEventListener('click', () => {
+              selDay = Number(b.dataset.calDay);
+              renderCal();
+            });
+          });
+        };
+        renderCal();
+
+        // 3. ScoreMeter Barcode (36 ticks: 34 ink, 1 red retry, 1 empty)
+        const barcode = document.getElementById('witScoreBarcode');
+        if (barcode) {
+          const ticks = [];
+          for (let i = 0; i < 36; i++) {
+            let cls = 'bg-ink';
+            if (i === 28) cls = 'bg-accent';
+            else if (i === 35) cls = 'bg-control';
+            ticks.push(`<span class="w-[3px] h-full rounded-full ${cls}"></span>`);
+          }
+          barcode.innerHTML = ticks.join('');
+        }
+
+        // 4. Donut Hover & Click Sync
+        const segMeta = [
+          ['Rp65,3 jt', 'Agent Pro/Starter (44%)'],
+          ['Rp47,5 jt', 'Bundle Enterprise (32%)'],
+          ['Rp26,7 jt', 'Reddie OS ERP (18%)'],
+          ['Rp9,0 jt', 'Add-on Kuota (6%)']
+        ];
+        const segs = [...document.querySelectorAll('[data-donut-seg]')];
+        const rows = [...document.querySelectorAll('[data-donut-row]')];
+        const highlightSeg = (idx) => {
+          segs.forEach((s, i) => {
+            s.style.opacity = idx === null || idx === i ? '1' : '0.35';
+            s.setAttribute('stroke-width', idx === i ? '26' : '22');
+          });
+          rows.forEach((r, i) => r.classList.toggle('bg-raised', idx === i));
+          document.getElementById('donutCenterVal').textContent = idx === null ? 'Rp148,5 jt' : segMeta[idx][0];
+          document.getElementById('donutCenterLbl').textContent = idx === null ? 'Total MRR' : segMeta[idx][1];
+        };
+        segs.forEach((s) => {
+          const i = Number(s.dataset.donutSeg);
+          s.addEventListener('mouseenter', () => highlightSeg(i));
+          s.addEventListener('mouseleave', () => highlightSeg(null));
+        });
+        rows.forEach((r) => {
+          const i = Number(r.dataset.donutRow);
+          r.addEventListener('mouseenter', () => highlightSeg(i));
+          r.addEventListener('mouseleave', () => highlightSeg(null));
+          r.addEventListener('click', () => highlightSeg(i));
+        });
+
+        // 5. Interactive WIT AI Brief
+        document.getElementById('aiBriefForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('aiBriefInput');
+          const q = inp.value.trim();
+          if (!q) return;
+          const feed = document.getElementById('aiChatFeed');
+          const u = document.createElement('div');
+          u.className = 'rounded-panel bg-ink text-card px-3.5 py-2 text-xs ml-6';
+          u.textContent = q;
+          const a = document.createElement('div');
+          a.className = 'bg-raised rounded-panel px-3.5 py-2.5 text-xs';
+          a.innerHTML = `<span class="font-bold text-ink">AI:</span> <span class="text-muted">Berdasarkan data simulasi: total invoice overdue Rp11.655.000 (3 org). Disarankan follow-up UD Berkah Jaya terlebih dulu.</span>`;
+          feed.append(u, a);
+          feed.scrollTop = feed.scrollHeight;
+          inp.value = '';
+        });
+      });
+    </script>
+  </template>
+</body>
+</html>

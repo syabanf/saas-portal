@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Integrasi App · Reddie Admin</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="Integrasi app">
+  <div data-shell="admin" data-title="Integrasi app"></div>
+  <template id="content-template">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div class="flex flex-wrap gap-2" data-tabs>
+        <button type="button" class="tab-btn active" data-tab="apps">Aplikasi Terdaftar</button>
+        <button type="button" class="tab-btn" data-tab="webhooks">Webhook & Outbox Provisioning <span class="ml-1 tag !bg-accent !text-white !px-2 !py-0.5 text-[11px]" id="failOutboxBadge">1</span></button>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" data-modal-open="registerAppModal"><i data-lucide="plus"></i><span>Daftarkan aplikasi baru</span></button>
+    </div>
+
+    <div data-tab-panel="apps">
+      <div class="grid md:grid-cols-2 gap-4" id="registeredAppsGrid">
+        <section class="card p-6">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2"><h2 class="font-bold text-lg">Reddie Agent</h2><span class="tag badge-success">Fase 1 · Aktif</span></div>
+              <p class="text-xs text-muted mt-1 mono">slug: reddie-agent · mode: OIDC + Webhook</p>
+            </div>
+            <span class="tag"><span class="status-dot"></span> 99,8%</span>
+          </div>
+          <div class="mt-4 space-y-2 text-xs">
+            <div class="p-3 rounded-xl bg-canvas flex justify-between gap-2"><span class="text-muted">OIDC Callback</span><span class="mono truncate">https://agenticreddie.reddie.id/auth/oidc/callback</span></div>
+            <div class="p-3 rounded-xl bg-canvas flex justify-between gap-2"><span class="text-muted">Provisioning URL</span><span class="mono truncate">https://agenticreddie.reddie.id/internal/provision</span></div>
+            <div class="p-3 rounded-xl bg-canvas flex justify-between gap-2"><span class="text-muted">HMAC Secret</span><span class="mono">whsec_agent_••••9a4c</span></div>
+          </div>
+        </section>
+
+        <section class="card p-6">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2"><h2 class="font-bold text-lg">Reddie OS ERP</h2><span class="tag badge-success">Fase 2 · Aktif</span></div>
+              <p class="text-xs text-muted mt-1 mono">slug: reddie-erp · mode: OIDC + Webhook</p>
+            </div>
+            <span class="tag"><span class="status-dot warning"></span> 99,1%</span>
+          </div>
+          <div class="mt-4 space-y-2 text-xs">
+            <div class="p-3 rounded-xl bg-canvas flex justify-between gap-2"><span class="text-muted">OIDC Callback</span><span class="mono truncate">https://erp.reddie.id/api/auth/portal-callback</span></div>
+            <div class="p-3 rounded-xl bg-canvas flex justify-between gap-2"><span class="text-muted">Provisioning URL</span><span class="mono truncate">https://erp.reddie.id/api/internal/tenant-provision</span></div>
+            <div class="p-3 rounded-xl bg-canvas flex justify-between gap-2"><span class="text-muted">HMAC Secret</span><span class="mono">whsec_erp_••••2f1e</span></div>
+          </div>
+        </section>
+
+        <section class="card p-6 opacity-85">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2"><h2 class="font-bold text-lg">Reddie Finance</h2><span class="tag badge-neutral">Disiapkan</span></div>
+              <p class="text-xs text-muted mt-1 mono">slug: reddie-finance · menunggu koneksi</p>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="window.reddieToast('Siap diaktifkan','Konfigurasi OIDC client ID untuk Reddie Finance sudah tersedia.','info')">Uji ping</button>
+          </div>
+          <p class="text-sm text-muted mt-4">Struktur entitlement dan katalog sudah disiapkan untuk onboarding produk berikutnya sesuai US-46.</p>
+        </section>
+
+        <section class="card p-6 opacity-85">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2"><h2 class="font-bold text-lg">Reddie BI</h2><span class="tag badge-neutral">Disiapkan</span></div>
+              <p class="text-xs text-muted mt-1 mono">slug: reddie-bi · menunggu koneksi</p>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="window.reddieToast('Siap diaktifkan','Konfigurasi OIDC client ID untuk Reddie BI sudah tersedia.','info')">Uji ping</button>
+          </div>
+          <p class="text-sm text-muted mt-4">Endpoint webhook dan provisioning tenant tersedia untuk diaktifkan kapan saja tanpa perubahan inti.</p>
+        </section>
+      </div>
+    </div>
+
+    <div data-tab-panel="webhooks" hidden>
+      <section class="card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="font-bold text-lg">Log Outbox Webhook & Provisioning</h2>
+            <p class="text-sm text-muted">Setiap event ditandatangani HMAC-SHA256 dengan <span class="mono">idempotency_key</span>.</p>
+          </div>
+          <input id="whSearch" class="input !w-full sm:!w-64 !py-2" placeholder="Cari event, org, atau HTTP…">
+        </div>
+        <div class="table-wrap">
+          <table class="table table-mobile-cards" id="whTable" data-filter-table data-search-input="#whSearch" data-filter-attr="status">
+            <thead>
+              <tr>
+                <th>Event & Idempotency</th>
+                <th>Aplikasi & Organisasi</th>
+                <th>Waktu</th>
+                <th>Respon HTTP</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-status="failed" data-event="tenant.provision" data-target="Reddie OS ERP · PT Mitra Logistik" data-http="502 Bad Gateway">
+                <td data-label="Event"><b class="mono text-xs">tenant.provision</b><div class="text-[11px] text-muted mono">evt_99120_prov</div></td>
+                <td data-label="Target">Reddie OS ERP<div class="text-xs text-muted">PT Mitra Logistik</div></td>
+                <td data-label="Waktu" class="text-xs">15:18 WIB</td>
+                <td data-label="Respon"><span class="tag badge-danger mono" data-http-badge>502 Bad Gateway</span></td>
+                <td data-label="Aksi" class="flex flex-wrap gap-1.5">
+                  <button type="button" class="btn btn-sm btn-primary" data-retry-wh><i data-lucide="refresh-cw"></i><span>Ulangi</span></button>
+                  <button type="button" class="btn btn-sm" data-inspect-wh>Payload</button>
+                </td>
+              </tr>
+              <tr data-status="ok" data-event="subscription.status_changed" data-target="Reddie Agent · UD Berkah Jaya" data-http="200 OK">
+                <td data-label="Event"><b class="mono text-xs">subscription.status_changed</b><div class="text-[11px] text-muted mono">evt_99118_susp</div></td>
+                <td data-label="Target">Reddie Agent<div class="text-xs text-muted">UD Berkah Jaya</div></td>
+                <td data-label="Waktu" class="text-xs">14:05 WIB</td>
+                <td data-label="Respon"><span class="tag badge-success mono" data-http-badge>200 OK</span></td>
+                <td data-label="Aksi"><button type="button" class="btn btn-sm" data-inspect-wh>Payload</button></td>
+              </tr>
+              <tr data-status="ok" data-event="entitlement.updated" data-target="Reddie Agent · PT Alpha Nusantara" data-http="200 OK">
+                <td data-label="Event"><b class="mono text-xs">entitlement.updated</b><div class="text-[11px] text-muted mono">evt_99110_ent</div></td>
+                <td data-label="Target">Reddie Agent<div class="text-xs text-muted">PT Alpha Nusantara</div></td>
+                <td data-label="Waktu" class="text-xs">11:42 WIB</td>
+                <td data-label="Respon"><span class="tag badge-success mono" data-http-badge>200 OK</span></td>
+                <td data-label="Aksi"><button type="button" class="btn btn-sm" data-inspect-wh>Payload</button></td>
+              </tr>
+              <tr data-status="ok" data-event="member.access_revoked" data-target="Reddie OS ERP · PT Kreasi Digital" data-http="200 OK">
+                <td data-label="Event"><b class="mono text-xs">member.access_revoked</b><div class="text-[11px] text-muted mono">evt_99094_rev</div></td>
+                <td data-label="Target">Reddie OS ERP<div class="text-xs text-muted">PT Kreasi Digital</div></td>
+                <td data-label="Waktu" class="text-xs">Kemarin</td>
+                <td data-label="Respon"><span class="tag badge-success mono" data-http-badge>200 OK</span></td>
+                <td data-label="Aksi"><button type="button" class="btn btn-sm" data-inspect-wh>Payload</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div class="modal" id="registerAppModal" role="dialog" aria-modal="true" aria-label="Daftarkan Aplikasi Baru">
+      <div class="modal-box">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <div class="eyebrow">INTEGRASI BARU (US-46)</div>
+            <h2 class="text-xl font-bold mt-1">Daftarkan aplikasi ke portal</h2>
+          </div>
+          <button type="button" class="tag" data-modal-close aria-label="Tutup">✕</button>
+        </div>
+        <form id="registerAppForm" class="space-y-4 mt-5">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <label class="text-sm font-semibold">Nama aplikasi
+              <input id="newAppName" class="input mt-1.5" placeholder="Contoh: Reddie Project" required>
+            </label>
+            <label class="text-sm font-semibold">Slug ID
+              <input id="newAppSlug" class="input mt-1.5 mono" placeholder="reddie-pm" required>
+            </label>
+          </div>
+          <label class="block text-sm font-semibold">URL OIDC Callback
+            <input id="newAppOidc" class="input mt-1.5 mono text-xs" placeholder="https://pm.reddie.id/auth/callback" required>
+          </label>
+          <label class="block text-sm font-semibold">URL Provisioning & Webhook
+            <input id="newAppProv" class="input mt-1.5 mono text-xs" placeholder="https://pm.reddie.id/internal/portal-webhook" required>
+          </label>
+          <label class="block text-sm font-semibold">Webhook HMAC Secret
+            <input id="newAppSec" class="input mt-1.5 mono text-xs" value="whsec_auto_7f91c2b8019a" required>
+          </label>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" class="btn" data-modal-close>Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan integrasi →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal" id="whPayloadModal" role="dialog" aria-modal="true" aria-label="Inspeksi Payload Webhook">
+      <div class="modal-box">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <div class="eyebrow">PAYLOAD EVENT</div>
+            <h2 class="text-lg font-bold mt-1 mono" id="whModTitle">tenant.provision</h2>
+            <p class="text-xs text-muted mt-0.5" id="whModSub"></p>
+          </div>
+          <button type="button" class="tag" data-modal-close aria-label="Tutup">✕</button>
+        </div>
+        <pre id="whModJson" class="mt-4 p-4 rounded-2xl bg-canvas border border-line text-xs mono overflow-x-auto leading-relaxed"></pre>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        document.querySelectorAll('[data-retry-wh]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const row = btn.closest('tr');
+            const badge = row.querySelector('[data-http-badge]');
+            badge.className = 'tag badge-success mono';
+            badge.textContent = '200 OK';
+            row.dataset.status = 'ok';
+            row.dataset.http = '200 OK';
+            btn.remove();
+            const failBadge = document.getElementById('failOutboxBadge');
+            if (failBadge) failBadge.remove();
+            window.reddieToast('Provisioning berhasil', `${row.dataset.target} membalas 200 OK.`, 'success');
+          });
+        });
+
+        document.querySelectorAll('[data-inspect-wh]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const row = btn.closest('tr');
+            document.getElementById('whModTitle').textContent = row.dataset.event;
+            document.getElementById('whModSub').textContent = `${row.dataset.target} · ${row.dataset.http}`;
+            document.getElementById('whModJson').textContent = JSON.stringify({
+              event: row.dataset.event,
+              target: row.dataset.target,
+              signature: 'sha256=e3b0c44298fc1c149afbf4c8996fb924',
+              entitlement_version: 14,
+              response_status: row.dataset.http
+            }, null, 2);
+            document.getElementById('whPayloadModal').classList.add('open');
+          });
+        });
+
+        document.getElementById('registerAppForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('newAppName').value.trim();
+          const slug = document.getElementById('newAppSlug').value.trim();
+          const oidc = document.getElementById('newAppOidc').value.trim();
+          const prov = document.getElementById('newAppProv').value.trim();
+          const grid = document.getElementById('registeredAppsGrid');
+          const sec = document.createElement('section');
+          sec.className = 'card p-6';
+          sec.innerHTML = `
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2"><h2 class="font-bold text-lg">${name}</h2><span class="tag badge-success">Baru · Aktif</span></div>
+                <p class="text-xs text-muted mt-1 mono">slug: ${slug} · mode: OIDC + Webhook</p>
+              </div>
+              <span class="tag"><span class="status-dot"></span> Siap</span>
+            </div>
+            <div class="mt-4 space-y-2 text-xs">
+              <div class="p-3 rounded-xl bg-canvas flex justify-between gap-2"><span class="text-muted">OIDC Callback</span><span class="mono truncate">${oidc}</span></div>
+              <div class="p-3 rounded-xl bg-canvas flex justify-between gap-2"><span class="text-muted">Provisioning URL</span><span class="mono truncate">${prov}</span></div>
+            </div>
+          `;
+          grid.appendChild(sec);
+          document.getElementById('registerAppModal').classList.remove('open');
+          e.target.reset();
+          window.reddieToast('Aplikasi didaftarkan', `${name} (${slug}) siap dihubungkan.`, 'success');
+        });
+      });
+    </script>
+  </template>
+</body>
+</html>

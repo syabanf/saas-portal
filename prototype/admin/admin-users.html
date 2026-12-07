@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pengguna Admin · Reddie Admin</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="Pengguna admin">
+  <div data-shell="admin" data-title="Pengguna admin"></div>
+  <template id="content-template">
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+      <section class="card p-5">
+        <div class="flex justify-between items-center"><span class="eyebrow">SUPERADMIN</span><span class="tag badge-danger">Penuh</span></div>
+        <div class="text-sm font-bold mt-2">Akses penuh sistem</div>
+        <p class="text-xs text-muted mt-1">Katalog, integrasi app, aturan dunning, dan pengguna admin.</p>
+      </section>
+      <section class="card p-5">
+        <div class="flex justify-between items-center"><span class="eyebrow">FINANCE</span><span class="tag badge-info">Penagihan</span></div>
+        <div class="text-sm font-bold mt-2">Invoice & kredit</div>
+        <p class="text-xs text-muted mt-1">Tandai lunas manual, kredit saldo, pantau callback Xendit.</p>
+      </section>
+      <section class="card p-5">
+        <div class="flex justify-between items-center"><span class="eyebrow">SALES</span><span class="tag badge-success">Komersial</span></div>
+        <div class="text-sm font-bold mt-2">Penawaran custom</div>
+        <p class="text-xs text-muted mt-1">Buat penawaran Enterprise / Bundle dan perpanjang trial.</p>
+      </section>
+      <section class="card p-5">
+        <div class="flex justify-between items-center"><span class="eyebrow">SUPPORT</span><span class="tag">Operasional</span></div>
+        <div class="text-sm font-bold mt-2">Pemantauan & retry</div>
+        <p class="text-xs text-muted mt-1">Lihat status tenant, ulang provisioning, tanpa akses ubah harga.</p>
+      </section>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div class="flex flex-wrap gap-2" data-tabs>
+        <button type="button" class="tab-btn active" data-table-target="adminUsersTable" data-filter-value="all">Semua <span class="text-xs">4</span></button>
+        <button type="button" class="tab-btn" data-table-target="adminUsersTable" data-filter-value="superadmin">Superadmin</button>
+        <button type="button" class="tab-btn" data-table-target="adminUsersTable" data-filter-value="finance">Finance</button>
+        <button type="button" class="tab-btn" data-table-target="adminUsersTable" data-filter-value="sales">Sales</button>
+        <button type="button" class="tab-btn" data-table-target="adminUsersTable" data-filter-value="support">Support</button>
+      </div>
+      <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+        <input id="adminUserSearch" class="input !w-full sm:!w-64 !py-2" placeholder="Cari nama atau email WIT…">
+        <button type="button" class="btn btn-primary btn-sm" data-modal-open="inviteAdminModal"><i data-lucide="user-plus"></i><span>Undang admin</span></button>
+      </div>
+    </div>
+
+    <section class="card p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="font-bold text-lg">Tim Internal WIT</h2>
+          <p class="text-sm text-muted">Pengelola konsol <span class="mono">admin.reddie.id</span> (terpisah dari akun organisasi pelanggan).</p>
+        </div>
+        <span class="tag" data-table-count="adminUsersTable">Menampilkan 4 dari 4 admin</span>
+      </div>
+      <div class="table-wrap">
+        <table class="table table-mobile-cards" id="adminUsersTable" data-filter-table data-search-input="#adminUserSearch" data-filter-attr="role">
+          <thead>
+            <tr>
+              <th>Pengguna</th>
+              <th>Peran</th>
+              <th>Login Terakhir</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-role="superadmin" data-name="Rijal" data-email="rijal@wit.id" data-state="Aktif">
+              <td data-label="Pengguna"><b>Rijal</b><div class="text-xs text-muted mono">rijal@wit.id</div></td>
+              <td data-label="Peran"><span class="tag badge-danger" data-role-badge>Superadmin</span></td>
+              <td data-label="Login" class="text-xs text-muted">Hari ini, 14:50 WIB</td>
+              <td data-label="Status"><span class="tag badge-success" data-state-badge>Aktif</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-manage-admin>Atur</button></td>
+            </tr>
+            <tr data-role="finance" data-name="Nadia Putri" data-email="finance@wit.id" data-state="Aktif">
+              <td data-label="Pengguna"><b>Nadia Putri</b><div class="text-xs text-muted mono">finance@wit.id</div></td>
+              <td data-label="Peran"><span class="tag badge-info" data-role-badge>Finance</span></td>
+              <td data-label="Login" class="text-xs text-muted">Kemarin, 16:40 WIB</td>
+              <td data-label="Status"><span class="tag badge-success" data-state-badge>Aktif</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-manage-admin>Atur</button></td>
+            </tr>
+            <tr data-role="sales" data-name="Dimas Pratama" data-email="sales@wit.id" data-state="Aktif">
+              <td data-label="Pengguna"><b>Dimas Pratama</b><div class="text-xs text-muted mono">sales@wit.id</div></td>
+              <td data-label="Peran"><span class="tag badge-success" data-role-badge>Sales</span></td>
+              <td data-label="Login" class="text-xs text-muted">5 Des 2026</td>
+              <td data-label="Status"><span class="tag badge-success" data-state-badge>Aktif</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-manage-admin>Atur</button></td>
+            </tr>
+            <tr data-role="support" data-name="Raka Wijaya" data-email="support@wit.id" data-state="Aktif">
+              <td data-label="Pengguna"><b>Raka Wijaya</b><div class="text-xs text-muted mono">support@wit.id</div></td>
+              <td data-label="Peran"><span class="tag" data-role-badge>Support</span></td>
+              <td data-label="Login" class="text-xs text-muted">7 Des 2026, 09:12 WIB</td>
+              <td data-label="Status"><span class="tag badge-success" data-state-badge>Aktif</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-manage-admin>Atur</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="modal" id="inviteAdminModal" role="dialog" aria-modal="true" aria-label="Undang Admin Baru">
+      <div class="modal-box">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <div class="eyebrow">UNDANG TIM WIT</div>
+            <h2 class="text-xl font-bold mt-1">Tambah pengguna admin</h2>
+          </div>
+          <button type="button" class="tag" data-modal-close aria-label="Tutup">✕</button>
+        </div>
+        <form id="inviteAdminForm" class="space-y-4 mt-5">
+          <label class="block text-sm font-semibold">Nama lengkap
+            <input id="invAdmName" class="input mt-1.5" placeholder="Contoh: Bagus Setiawan" required>
+          </label>
+          <label class="block text-sm font-semibold">Email WIT (@wit.id)
+            <input id="invAdmEmail" type="email" class="input mt-1.5" placeholder="bagus@wit.id" required>
+          </label>
+          <label class="block text-sm font-semibold">Peran
+            <select id="invAdmRole" class="input mt-1.5">
+              <option value="finance">Finance</option>
+              <option value="sales">Sales</option>
+              <option value="support">Support</option>
+              <option value="superadmin">Superadmin</option>
+            </select>
+          </label>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" class="btn" data-modal-close>Batal</button>
+            <button type="submit" class="btn btn-primary">Kirim undangan →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal" id="manageAdminModal" role="dialog" aria-modal="true" aria-label="Atur Pengguna Admin">
+      <div class="modal-box">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <div class="eyebrow">PENGATURAN ADMIN</div>
+            <h2 class="text-xl font-bold mt-1" id="mAdmName">Rijal</h2>
+            <p class="text-xs text-muted mono mt-0.5" id="mAdmEmail"></p>
+          </div>
+          <button type="button" class="tag" data-modal-close aria-label="Tutup">✕</button>
+        </div>
+        <form id="manageAdminForm" class="space-y-4 mt-5">
+          <label class="block text-sm font-semibold">Ubah peran
+            <select id="mAdmRole" class="input mt-1.5">
+              <option value="superadmin">Superadmin</option>
+              <option value="finance">Finance</option>
+              <option value="sales">Sales</option>
+              <option value="support">Support</option>
+            </select>
+          </label>
+          <label class="block text-sm font-semibold">Status akses
+            <select id="mAdmState" class="input mt-1.5">
+              <option value="Aktif">Aktif</option>
+              <option value="Nonaktif">Nonaktif</option>
+            </select>
+          </label>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" class="btn" data-modal-close>Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan perubahan →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        const roleLabels = {
+          superadmin: ['tag badge-danger', 'Superadmin'],
+          finance: ['tag badge-info', 'Finance'],
+          sales: ['tag badge-success', 'Sales'],
+          support: ['tag', 'Support']
+        };
+        let activeRow = null;
+
+        const bindRow = (btn) => {
+          btn.addEventListener('click', () => {
+            activeRow = btn.closest('tr');
+            document.getElementById('mAdmName').textContent = activeRow.dataset.name;
+            document.getElementById('mAdmEmail').textContent = activeRow.dataset.email;
+            document.getElementById('mAdmRole').value = activeRow.dataset.role;
+            document.getElementById('mAdmState').value = activeRow.dataset.state;
+            document.getElementById('manageAdminModal').classList.add('open');
+          });
+        };
+        document.querySelectorAll('[data-manage-admin]').forEach(bindRow);
+
+        document.getElementById('manageAdminForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!activeRow) return;
+          const r = document.getElementById('mAdmRole').value;
+          const s = document.getElementById('mAdmState').value;
+          const [cls, txt] = roleLabels[r];
+          activeRow.dataset.role = r;
+          activeRow.dataset.state = s;
+          const rb = activeRow.querySelector('[data-role-badge]');
+          rb.className = cls;
+          rb.textContent = txt;
+          const sb = activeRow.querySelector('[data-state-badge]');
+          sb.className = s === 'Aktif' ? 'tag badge-success' : 'tag badge-neutral';
+          sb.textContent = s;
+          document.getElementById('manageAdminModal').classList.remove('open');
+          window.reddieToast('Akses admin diperbarui', `${activeRow.dataset.name} kini berperan ${txt} (${s}).`, 'success');
+          document.getElementById('adminUsersTable')?._reapplyFilter?.();
+        });
+
+        document.getElementById('inviteAdminForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = document.getElementById('invAdmName').value.trim();
+          const email = document.getElementById('invAdmEmail').value.trim();
+          const role = document.getElementById('invAdmRole').value;
+          const [cls, txt] = roleLabels[role];
+          const tr = document.createElement('tr');
+          tr.dataset.role = role;
+          tr.dataset.name = name;
+          tr.dataset.email = email;
+          tr.dataset.state = 'Undangan terkirim';
+          tr.innerHTML = `
+            <td data-label="Pengguna"><b>${name}</b><div class="text-xs text-muted mono">${email}</div></td>
+            <td data-label="Peran"><span class="${cls}" data-role-badge>${txt}</span></td>
+            <td data-label="Login" class="text-xs text-muted">Belum login</td>
+            <td data-label="Status"><span class="tag badge-info" data-state-badge>Undangan terkirim</span></td>
+            <td data-label="Aksi"><button type="button" class="btn btn-sm" data-manage-admin>Atur</button></td>
+          `;
+          document.querySelector('#adminUsersTable tbody').appendChild(tr);
+          bindRow(tr.querySelector('[data-manage-admin]'));
+          document.getElementById('inviteAdminModal').classList.remove('open');
+          e.target.reset();
+          window.reddieToast('Undangan admin dikirim', `Tautan akses ${txt} dikirim ke ${email}.`, 'success');
+          document.getElementById('adminUsersTable')?._reapplyFilter?.();
+        });
+      });
+    </script>
+  </template>
+</body>
+</html>

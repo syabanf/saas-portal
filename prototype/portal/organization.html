@@ -1,1 +1,136 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Organisasi · Reddie</title><link rel="stylesheet" href="../assets/wit.css"><script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="../assets/config.js"></script><script src="https://unpkg.com/lucide@0.468.0"></script><script defer src="../assets/app.js"></script></head><body data-active="Organisasi"><div data-shell data-title="Organisasi"><!-- devl: Organisasi --></div><template id="content-template"><!-- BoardUI: Settings Modal + File Upload --><div class="grid lg:grid-cols-[220px_1fr] gap-5"><nav class="card p-3 h-fit"><a class="nav-link active" href="#profil">Profil organisasi</a><a class="nav-link" href="#legal">Data legal & pajak</a><a class="nav-link" href="#finance">Kontak finance</a></nav><div class="space-y-4"><section class="card p-6" id="profil"><h2 class="font-bold text-lg">Profil organisasi</h2><p class="text-sm text-muted mt-1">Informasi dasar perusahaan Anda.</p><div class="flex items-center gap-4 my-5"><div class="w-16 h-16 rounded-2xl bg-canvas grid place-items-center font-bold">AN</div><button class="btn">Unggah logo</button></div><div class="grid sm:grid-cols-2 gap-4"><label class="text-sm font-semibold">Nama organisasi<input class="input mt-2" value="PT Alpha Nusantara"></label><label class="text-sm font-semibold">Email umum<input class="input mt-2" value="halo@alpha.co.id"></label><label class="text-sm font-semibold">Nomor telepon<input class="input mt-2" value="+62 21 555 0190"></label><label class="text-sm font-semibold">Website<input class="input mt-2" value="https://alpha.co.id"></label></div></section><section class="card p-6" id="legal"><h2 class="font-bold text-lg">Data legal & pajak</h2><div class="grid sm:grid-cols-2 gap-4 mt-5"><label class="text-sm font-semibold">Badan hukum<input class="input mt-2" value="Perseroan Terbatas"></label><label class="text-sm font-semibold">NPWP<input class="input mt-2 mono" value="01.234.567.8-012.000"></label><label class="text-sm font-semibold sm:col-span-2">Alamat penagihan<textarea class="input mt-2">Jl. Jenderal Sudirman No. 10, Jakarta Selatan 12190</textarea></label></div></section><section class="card p-6" id="finance"><h2 class="font-bold text-lg">Kontak finance</h2><label class="text-sm font-semibold block mt-4">Email penerima invoice<input class="input mt-2" value="finance@alpha.co.id"></label></section><div class="flex justify-end"><button class="btn btn-primary" onclick="this.textContent='Perubahan disimpan ✓'">Simpan perubahan</button></div></div></div></template></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Organisasi · Reddie</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="Organisasi">
+  <div data-shell data-title="Organisasi"></div>
+  <template id="content-template">
+    <div class="grid lg:grid-cols-[220px_1fr] gap-5">
+      <nav class="card p-3 h-fit lg:sticky lg:top-6" id="orgSubNav" aria-label="Bagian profil organisasi">
+        <a class="nav-link active" href="#profil" data-org-nav>Profil organisasi</a>
+        <a class="nav-link" href="#legal" data-org-nav>Data legal & pajak</a>
+        <a class="nav-link" href="#finance" data-org-nav>Kontak finance</a>
+      </nav>
+
+      <form id="orgForm" class="space-y-4">
+        <section class="card p-6" id="profil">
+          <h2 class="font-bold text-lg">Profil organisasi</h2>
+          <p class="text-sm text-muted mt-1">Informasi dasar perusahaan yang tampil di workspace tim Anda.</p>
+
+          <div class="flex flex-wrap items-center gap-4 my-5">
+            <div id="orgLogoPreview" class="w-16 h-16 rounded-2xl bg-[var(--soft-blue)] border border-line grid place-items-center font-bold text-lg">AN</div>
+            <div class="flex flex-wrap gap-2 items-center">
+              <label class="btn btn-sm cursor-pointer">
+                <i data-lucide="upload"></i><span>Unggah logo</span>
+                <input type="file" id="orgLogoInput" accept="image/*" class="sr-only">
+              </label>
+              <span class="text-xs text-muted" id="orgLogoStatus">PNG/SVG maks 2 MB</span>
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <label class="text-sm font-semibold">Nama organisasi
+              <input class="input mt-1.5" value="PT Alpha Nusantara" required>
+            </label>
+            <label class="text-sm font-semibold">Email umum
+              <input class="input mt-1.5" type="email" value="halo@alpha.co.id" required>
+            </label>
+            <label class="text-sm font-semibold">Nomor telepon
+              <input class="input mt-1.5" value="+62 21 555 0190" required>
+            </label>
+            <label class="text-sm font-semibold">Website
+              <input class="input mt-1.5" value="https://alpha.co.id">
+            </label>
+          </div>
+        </section>
+
+        <section class="card p-6" id="legal">
+          <h2 class="font-bold text-lg">Data legal & pajak</h2>
+          <p class="text-sm text-muted mt-1">Data ini tercetak pada invoice dan digunakan untuk penerbitan Faktur Pajak (US-10).</p>
+          <div class="grid sm:grid-cols-2 gap-4 mt-5">
+            <label class="text-sm font-semibold">Badan hukum
+              <input class="input mt-1.5" value="Perseroan Terbatas" required>
+            </label>
+            <label class="text-sm font-semibold">NPWP
+              <input class="input mt-1.5 mono" value="01.234.567.8-012.000" required>
+            </label>
+            <label class="text-sm font-semibold sm:col-span-2">Alamat penagihan
+              <textarea rows="2" class="input mt-1.5" required>Jl. Jenderal Sudirman No. 10, Jakarta Selatan 12190</textarea>
+            </label>
+          </div>
+
+          <div class="mt-5 p-4 rounded-2xl bg-canvas border border-dashed border-line flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-card border border-line grid place-items-center"><i data-lucide="file-text"></i></div>
+              <div>
+                <div class="text-sm font-bold" id="npwpDocName">NPWP_PT_Alpha_Nusantara.pdf</div>
+                <div class="text-xs text-muted" id="npwpDocMeta">Dokumen terverifikasi · 240 KB</div>
+              </div>
+            </div>
+            <label class="btn btn-sm cursor-pointer">
+              <i data-lucide="upload-cloud"></i><span>Ganti dokumen NPWP</span>
+              <input type="file" id="npwpFileInput" accept=".pdf,image/*" class="sr-only">
+            </label>
+          </div>
+        </section>
+
+        <section class="card p-6" id="finance">
+          <h2 class="font-bold text-lg">Kontak finance</h2>
+          <p class="text-sm text-muted mt-1">Email tujuan pengiriman invoice, pengingat jatuh tempo, dan bukti pelunasan.</p>
+          <label class="text-sm font-semibold block mt-4">Email penerima invoice
+            <input class="input mt-1.5" type="email" value="finance@alpha.co.id" required>
+          </label>
+        </section>
+
+        <div class="flex justify-end">
+          <button type="submit" class="btn btn-primary" id="saveOrgBtn">Simpan perubahan →</button>
+        </div>
+      </form>
+    </div>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        const navLinks = document.querySelectorAll('[data-org-nav]');
+        navLinks.forEach((a) => {
+          a.addEventListener('click', () => {
+            navLinks.forEach((x) => x.classList.toggle('active', x === a));
+          });
+        });
+
+        document.getElementById('orgLogoInput')?.addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          document.getElementById('orgLogoStatus').textContent = `Dipilih: ${f.name}`;
+          const prev = document.getElementById('orgLogoPreview');
+          prev.classList.add('bg-accent', 'text-white');
+          window.reddieToast('Logo diperbarui', `${f.name} siap disimpan.`, 'success');
+        });
+
+        document.getElementById('npwpFileInput')?.addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          document.getElementById('npwpDocName').textContent = f.name;
+          document.getElementById('npwpDocMeta').textContent = `${Math.max(1, Math.round(f.size / 1024))} KB · Diunggah baru saja`;
+          window.reddieToast('Dokumen NPWP diunggah', `${f.name} dilampirkan.`, 'success');
+        });
+
+        document.getElementById('orgForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const btn = document.getElementById('saveOrgBtn');
+          btn.textContent = 'Perubahan disimpan ✓';
+          window.reddieToast('Profil organisasi disimpan', 'Perubahan otomatis berlaku pada invoice berikutnya.', 'success');
+          setTimeout(() => { btn.textContent = 'Simpan perubahan →'; }, 2400);
+        });
+      });
+    </script>
+  </template>
+</body>
+</html>

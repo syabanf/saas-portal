@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Aturan Billing & Dunning · Reddie Admin</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="Aturan billing">
+  <div data-shell="admin" data-title="Aturan billing"></div>
+  <template id="content-template">
+    <form id="billingRulesForm" class="space-y-5">
+      <div class="grid lg:grid-cols-[1.25fr_.75fr] gap-5 items-start">
+        <div class="space-y-5">
+          <section class="card p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="font-bold text-lg">Siklus Dunning Otomatis (US-44)</h2>
+                <p class="text-sm text-muted">Jadwal penerbitan invoice, masa tenggang, penangguhan baca-saja, hingga retensi data.</p>
+              </div>
+              <span class="tag badge-info">Job harian 01:00 WIB</span>
+            </div>
+
+            <div class="grid sm:grid-cols-3 gap-4 mt-4">
+              <label class="text-sm font-semibold flex flex-col justify-between gap-1.5">
+                <span>Terbit invoice H− (hari)</span>
+                <input id="ruleIssue" type="number" class="input mono" value="7" min="1" max="14">
+              </label>
+              <label class="text-sm font-semibold flex flex-col justify-between gap-1.5">
+                <span>Grace Period (H+ hari)</span>
+                <input id="ruleGrace" type="number" class="input mono" value="3" min="1" max="14">
+              </label>
+              <label class="text-sm font-semibold flex flex-col justify-between gap-1.5">
+                <span>Suspended baca-saja (H+ hari)</span>
+                <input id="ruleSuspend" type="number" class="input mono" value="7" min="2" max="30">
+              </label>
+              <label class="text-sm font-semibold flex flex-col justify-between gap-1.5">
+                <span>Status Expired (H+ hari)</span>
+                <input id="ruleExpire" type="number" class="input mono" value="30" min="14" max="90">
+              </label>
+              <label class="text-sm font-semibold flex flex-col justify-between gap-1.5">
+                <span>Arsip / hapus pasca-expired (hari)</span>
+                <input id="rulePurge" type="number" class="input mono" value="60" min="30" max="180">
+              </label>
+              <label class="text-sm font-semibold flex flex-col justify-between gap-1.5">
+                <span>Retensi pajak ERP (tahun)</span>
+                <input id="ruleTaxRet" type="number" class="input mono bg-canvas" value="10" readonly>
+              </label>
+            </div>
+
+            <div class="mt-5 p-4 rounded-2xl bg-canvas text-xs flex flex-wrap items-center gap-2" id="dunningPreview"></div>
+          </section>
+
+          <section class="card p-6">
+            <h2 class="font-bold text-lg">Pajak & Penomoran</h2>
+            <p class="text-sm text-muted mt-0.5">Konfigurasi tarif PPN dan prefiks referensi agar aman bila berbagi akun Xendit.</p>
+            <div class="grid sm:grid-cols-3 gap-4 mt-4">
+              <label class="text-sm font-semibold flex flex-col justify-between gap-1.5">
+                <span>Tarif PPN (%)</span>
+                <input type="number" class="input mono" value="11" min="0" max="20">
+              </label>
+              <label class="text-sm font-semibold flex flex-col justify-between gap-1.5">
+                <span>Prefiks Nomor Invoice</span>
+                <input class="input mono" value="INV-2026-">
+              </label>
+              <label class="text-sm font-semibold flex flex-col justify-between gap-1.5">
+                <span>Prefiks External ID Xendit</span>
+                <input class="input mono" value="rp-">
+              </label>
+            </div>
+          </section>
+        </div>
+
+        <section class="card p-6 space-y-4">
+          <div>
+            <h2 class="font-bold text-lg">Profil Penerbit Invoice (PT WIT)</h2>
+            <p class="text-sm text-muted mt-0.5">Identitas resmi yang tercetak di setiap invoice dan kwitansi.</p>
+          </div>
+          <label class="block text-sm font-semibold">Nama badan hukum penerbit
+            <input class="input mt-1.5" value="PT Wahana Inovasi Teknologi (WIT.ID)">
+          </label>
+          <label class="block text-sm font-semibold">NPWP Penerbit
+            <input class="input mt-1.5 mono" value="01.234.567.8-012.000">
+          </label>
+          <label class="block text-sm font-semibold">Alamat penagihan resmi
+            <textarea rows="3" class="input mt-1.5">Jl. Jend. Sudirman No. 10, Jakarta Selatan 12190</textarea>
+          </label>
+          <label class="block text-sm font-semibold">Catatan footer invoice & e-Faktur
+            <textarea rows="3" class="input mt-1.5">Faktur Pajak (e-Faktur) diterbitkan manual oleh tim Finance maksimal 3 hari kerja setelah pelunasan.</textarea>
+          </label>
+        </section>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <span class="text-xs text-muted">Terakhir diperbarui oleh <b>rijal@wit.id</b> · 7 Des 2026</span>
+        <button type="submit" class="btn btn-primary">Simpan aturan billing →</button>
+      </div>
+    </form>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        const preview = document.getElementById('dunningPreview');
+        const render = () => {
+          const i = document.getElementById('ruleIssue').value || 7;
+          const g = document.getElementById('ruleGrace').value || 3;
+          const s = document.getElementById('ruleSuspend').value || 7;
+          const e = document.getElementById('ruleExpire').value || 30;
+          const p = document.getElementById('rulePurge').value || 60;
+          preview.innerHTML = `
+            <span class="tag">H-${i} Terbit Invoice</span> →
+            <span class="tag badge-warning">H+1 Past Due</span> →
+            <span class="tag badge-warning">H+${g} Grace Banner</span> →
+            <span class="tag badge-danger">H+${s} Suspended</span> →
+            <span class="tag badge-neutral">H+${e} Expired</span> →
+            <span class="tag">+${p} hr Hapus Agent / Arsip ERP</span>
+          `;
+        };
+        ['ruleIssue', 'ruleGrace', 'ruleSuspend', 'ruleExpire', 'rulePurge'].forEach((id) => {
+          document.getElementById(id)?.addEventListener('input', render);
+        });
+        render();
+
+        document.getElementById('billingRulesForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          window.reddieToast('Aturan billing disimpan', 'Perubahan jadwal dunning & pajak tercatat di Audit Log.', 'success');
+        });
+      });
+    </script>
+  </template>
+</body>
+</html>

@@ -1,1 +1,277 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Akun saya · Reddie</title><link rel="stylesheet" href="../assets/wit.css"><script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="../assets/config.js"></script><script src="https://unpkg.com/lucide@0.468.0"></script><script defer src="../assets/app.js"></script></head><body data-active="Akun"><div data-shell data-title="Akun saya"><!-- devl: Akun saya --></div><template id="content-template"><!-- BoardUI: Settings Modal --><div class="max-w-3xl space-y-4"><section class="card p-6"><div class="flex items-center gap-4"><div class="w-16 h-16 rounded-full bg-[var(--soft-blue)] grid place-items-center text-xl font-bold">AP</div><div><h2 class="font-bold text-lg">Profil pribadi</h2><p class="text-sm text-muted">Informasi akun dan preferensi Anda.</p></div><button class="btn ml-auto">Ubah foto</button></div><div class="grid sm:grid-cols-2 gap-4 mt-6"><label class="text-sm font-semibold">Nama lengkap<input class="input mt-2" value="Andi Pratama"></label><label class="text-sm font-semibold">Email<input class="input mt-2" value="andi@alpha.co.id"></label><label class="text-sm font-semibold">Nomor telepon<input class="input mt-2" value="+62 812 3456 7890"></label><label class="text-sm font-semibold">Zona waktu<select class="input mt-2"><option>Asia/Jakarta (WIB)</option></select></label></div><button class="btn btn-primary mt-5" onclick="this.textContent='Tersimpan ✓'">Simpan profil</button></section><section class="card p-6"><h2 class="font-bold text-lg">Keamanan</h2><div class="flex items-center justify-between py-4 border-b border-line"><div><b>Kata sandi</b><div class="text-sm text-muted">Terakhir diperbarui 3 bulan lalu</div></div><button class="btn">Ubah kata sandi</button></div><div class="flex items-center justify-between py-4"><div><b>Autentikasi dua faktor</b><div class="text-sm text-muted">Tambahkan lapisan keamanan</div></div><button class="btn">Aktifkan</button></div></section><section class="card p-6"><h2 class="font-bold text-lg">Akun tertaut</h2><div class="flex justify-between items-center mt-4"><b>Google Workspace</b><span class="tag">Terhubung</span></div></section></div></template></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Akun saya · Reddie</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="Akun">
+  <div data-shell data-title="Akun saya"></div>
+  <template id="content-template">
+    <div class="grid lg:grid-cols-[1.1fr_.9fr] gap-5 items-start">
+      <section class="card p-6">
+        <div class="flex flex-wrap items-center gap-4">
+          <div id="accAvatar" class="w-16 h-16 rounded-full bg-[var(--soft-blue)] border border-line grid place-items-center text-xl font-bold shrink-0">AP</div>
+          <div class="flex-1 min-w-[180px]">
+            <h2 class="font-bold text-lg">Profil pribadi</h2>
+            <p class="text-sm text-muted">Informasi akun SSO yang dipakai di semua produk Reddie.</p>
+          </div>
+          <label class="btn btn-sm cursor-pointer">
+            <i data-lucide="camera"></i><span>Ubah foto</span>
+            <input type="file" id="accPhotoInput" accept="image/*" class="sr-only">
+          </label>
+        </div>
+
+        <form id="accProfileForm" class="mt-6">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <label class="text-sm font-semibold">Nama lengkap
+              <input class="input mt-1.5" value="Andi Pratama" required>
+            </label>
+            <label class="text-sm font-semibold">Email
+              <input class="input mt-1.5" type="email" value="andi@alpha.co.id" required>
+            </label>
+            <label class="text-sm font-semibold">Nomor telepon
+              <input class="input mt-1.5" value="+62 812 3456 7890" required>
+            </label>
+            <label class="text-sm font-semibold">Zona waktu
+              <select class="input mt-1.5">
+                <option>Asia/Jakarta (WIB)</option>
+                <option>Asia/Makassar (WITA)</option>
+                <option>Asia/Jayapura (WIT)</option>
+              </select>
+            </label>
+          </div>
+          <button type="submit" class="btn btn-primary mt-5" id="accSaveBtn">Simpan profil →</button>
+        </form>
+      </section>
+
+      <div class="space-y-5">
+      <section class="card p-6">
+        <h2 class="font-bold text-lg">Keamanan</h2>
+        <div class="flex flex-wrap items-center justify-between gap-3 py-4 border-b border-line">
+          <div>
+            <b>Kata sandi</b>
+            <div class="text-sm text-muted" id="passLastUpdated">Terakhir diperbarui 3 bulan lalu</div>
+          </div>
+          <button type="button" class="btn btn-sm" data-modal-open="passModal">Ubah kata sandi</button>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4">
+          <div>
+            <div class="flex items-center gap-2">
+              <b>Autentikasi dua faktor (2FA)</b>
+              <span class="tag badge-neutral" id="twoFaBadge">Belum aktif</span>
+            </div>
+            <div class="text-sm text-muted mt-0.5">Tambahkan kode OTP aplikasi authenticator saat login.</div>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnOpen2fa" data-modal-open="twoFaModal">Aktifkan</button>
+        </div>
+      </section>
+
+      <section class="card p-6">
+        <div class="mb-3">
+          <h2 class="font-bold text-lg">Akun tertaut & migrasi akun lama (US-03)</h2>
+          <p class="text-sm text-muted mt-0.5">Tautkan akun Reddie Agent atau Reddie OS ERP lama agar riwayat data tetap terhubung.</p>
+        </div>
+
+        <div class="check-row">
+          <span class="check-circle"><i data-lucide="globe" class="w-4 h-4"></i></span>
+          <div class="flex-1 min-w-0">
+            <b>Google Workspace</b>
+            <div class="text-xs text-muted">andi@alpha.co.id</div>
+          </div>
+          <span class="tag badge-success">Terhubung</span>
+        </div>
+
+        <div class="check-row">
+          <span class="check-circle"><i data-lucide="bot" class="w-4 h-4"></i></span>
+          <div class="flex-1 min-w-0">
+            <b>Akun Reddie Agent Lama</b>
+            <div class="text-xs text-muted" id="legacyAgentStatus">Belum ditautkan · workspace agenticreddie.reddie.id</div>
+          </div>
+          <button type="button" class="btn btn-sm" data-link-legacy="agent" id="btnLinkAgent">Tautkan akun</button>
+        </div>
+
+        <div class="check-row border-0">
+          <span class="check-circle"><i data-lucide="boxes" class="w-4 h-4"></i></span>
+          <div class="flex-1 min-w-0">
+            <b>Akun Reddie OS ERP Lama</b>
+            <div class="text-xs text-muted" id="legacyErpStatus">Belum ditautkan · pilih company erpos</div>
+          </div>
+          <button type="button" class="btn btn-sm" data-link-legacy="erp" id="btnLinkErp">Tautkan akun</button>
+        </div>
+      </section>
+      </div>
+    </div>
+
+    <div class="modal" id="passModal" role="dialog" aria-modal="true" aria-label="Ubah Kata Sandi">
+      <div class="modal-box">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <div class="eyebrow">KEAMANAN AKUN</div>
+            <h2 class="text-xl font-bold mt-1">Ubah kata sandi</h2>
+          </div>
+          <button type="button" class="tag" data-modal-close aria-label="Tutup">✕</button>
+        </div>
+        <form id="changePassForm" class="space-y-4 mt-5">
+          <label class="block text-sm font-semibold">Kata sandi saat ini
+            <input type="password" class="input mt-1.5" required>
+          </label>
+          <label class="block text-sm font-semibold">Kata sandi baru
+            <input id="cpNew" type="password" class="input mt-1.5" minlength="8" required>
+          </label>
+          <label class="block text-sm font-semibold">Konfirmasi kata sandi baru
+            <input id="cpConfirm" type="password" class="input mt-1.5" minlength="8" required>
+          </label>
+          <div id="cpErr" class="text-xs text-accent font-semibold" hidden>Konfirmasi kata sandi baru tidak cocok.</div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" class="btn" data-modal-close>Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan kata sandi →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal" id="twoFaModal" role="dialog" aria-modal="true" aria-label="Aktifkan Autentikasi Dua Faktor">
+      <div class="modal-box">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <div class="eyebrow">KEAMANAN TAMBAHAN</div>
+            <h2 class="text-xl font-bold mt-1">Aktifkan 2FA Authenticator</h2>
+          </div>
+          <button type="button" class="tag" data-modal-close aria-label="Tutup">✕</button>
+        </div>
+        <div class="mt-4 text-center p-4 rounded-2xl bg-canvas border border-line">
+          <div class="w-32 h-32 mx-auto p-2 bg-white rounded-xl border border-line grid place-items-center">
+            <svg viewBox="0 0 80 80" class="w-full h-full text-ink" role="img" aria-label="QR Code 2FA">
+              <rect x="4" y="4" width="22" height="22" fill="none" stroke="currentColor" stroke-width="5"/>
+              <rect x="10" y="10" width="10" height="10" fill="currentColor"/>
+              <rect x="54" y="4" width="22" height="22" fill="none" stroke="currentColor" stroke-width="5"/>
+              <rect x="60" y="10" width="10" height="10" fill="currentColor"/>
+              <rect x="4" y="54" width="22" height="22" fill="none" stroke="currentColor" stroke-width="5"/>
+              <rect x="10" y="60" width="10" height="10" fill="currentColor"/>
+              <path d="M34 8h10v10H34zm0 20h14v12H34zm20 12h14v10H54zM32 52h12v14H32zm20 8h12v14H52z" fill="currentColor"/>
+            </svg>
+          </div>
+          <p class="text-xs text-muted mt-2">Pindai dengan Google Authenticator atau 1Password.</p>
+        </div>
+        <form id="twoFaForm" class="space-y-4 mt-4">
+          <label class="block text-sm font-semibold">Masukkan kode 6 digit dari aplikasi
+            <input id="twoFaOtp" class="input mt-1.5 mono text-center text-lg" value="123456" maxlength="6" required>
+          </label>
+          <div class="flex justify-end gap-2">
+            <button type="button" class="btn" data-modal-close>Batal</button>
+            <button type="submit" class="btn btn-primary">Verifikasi & aktifkan →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal" id="legacyLinkModal" role="dialog" aria-modal="true" aria-label="Tautkan Akun Lama">
+      <div class="modal-box">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <div class="eyebrow">TAUTKAN AKUN LAMA (US-03)</div>
+            <h2 class="text-xl font-bold mt-1" id="legTitle">Tautkan akun Reddie OS ERP</h2>
+          </div>
+          <button type="button" class="tag" data-modal-close aria-label="Tutup">✕</button>
+        </div>
+        <p class="text-xs text-muted mt-2">Buktikan kepemilikan akun lama dengan memasukkan kredensial lama Anda sekali saja.</p>
+        <form id="legacyLinkForm" class="space-y-4 mt-4">
+          <label class="block text-sm font-semibold">Email / username akun lama
+            <input id="legEmail" class="input mt-1.5" value="andi@alpha.co.id" required>
+          </label>
+          <label class="block text-sm font-semibold">Kata sandi akun lama
+            <input type="password" class="input mt-1.5" value="••••••••" required>
+          </label>
+          <label class="block text-sm font-semibold" id="legErpCompanyWrap">Pilih company ERP yang ditautkan
+            <select id="legErpCompany" class="input mt-1.5">
+              <option>PT Alpha Nusantara (Holding)</option>
+              <option>PT Alpha Retail Cabang Bandung</option>
+            </select>
+          </label>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" class="btn" data-modal-close>Batal</button>
+            <button type="submit" class="btn btn-primary">Verifikasi & tautkan →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        document.getElementById('accPhotoInput')?.addEventListener('change', (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          document.getElementById('accAvatar').classList.add('bg-accent', 'text-white');
+          window.reddieToast('Foto profil diperbarui', `${f.name} siap ditampilkan.`, 'success');
+        });
+
+        document.getElementById('accProfileForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const btn = document.getElementById('accSaveBtn');
+          btn.textContent = 'Profil tersimpan ✓';
+          window.reddieToast('Profil disimpan', 'Perubahan profil SSO diperbarui.', 'success');
+          setTimeout(() => { btn.textContent = 'Simpan profil →'; }, 2400);
+        });
+
+        document.getElementById('changePassForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const p1 = document.getElementById('cpNew').value;
+          const p2 = document.getElementById('cpConfirm').value;
+          const err = document.getElementById('cpErr');
+          if (p1 !== p2) { err.hidden = false; return; }
+          err.hidden = true;
+          document.getElementById('passLastUpdated').textContent = 'Baru saja diperbarui (7 Des 2026)';
+          document.getElementById('passModal').classList.remove('open');
+          e.target.reset();
+          window.reddieToast('Kata sandi diubah', 'Gunakan kata sandi baru pada login berikutnya.', 'success');
+        });
+
+        document.getElementById('twoFaForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const badge = document.getElementById('twoFaBadge');
+          badge.className = 'tag badge-success';
+          badge.textContent = 'Aktif';
+          const btn = document.getElementById('btnOpen2fa');
+          btn.textContent = 'Kelola';
+          document.getElementById('twoFaModal').classList.remove('open');
+          window.reddieToast('2FA diaktifkan', 'Akun Anda kini terlindungi dengan authenticator OTP.', 'success');
+        });
+
+        let legMode = 'erp';
+        document.querySelectorAll('[data-link-legacy]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            legMode = btn.dataset.linkLegacy;
+            document.getElementById('legTitle').textContent = legMode === 'agent'
+              ? 'Tautkan akun Reddie Agent lama'
+              : 'Tautkan akun Reddie OS ERP lama';
+            document.getElementById('legErpCompanyWrap').hidden = legMode === 'agent';
+            document.getElementById('legacyLinkModal').classList.add('open');
+          });
+        });
+
+        document.getElementById('legacyLinkForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (legMode === 'agent') {
+            document.getElementById('legacyAgentStatus').textContent = 'Tertaut dengan workspace ws_alpha_01';
+            const b = document.getElementById('btnLinkAgent');
+            b.outerHTML = '<span class="tag badge-success">Tertaut ✓</span>';
+          } else {
+            const comp = document.getElementById('legErpCompany').value;
+            document.getElementById('legacyErpStatus').textContent = `Tertaut · ${comp}`;
+            const b = document.getElementById('btnLinkErp');
+            b.outerHTML = '<span class="tag badge-success">Tertaut ✓</span>';
+          }
+          document.getElementById('legacyLinkModal').classList.remove('open');
+          window.reddieToast('Akun lama ditautkan', 'Single Sign-On portal siap digunakan tanpa login terpisah.', 'success');
+        });
+      });
+    </script>
+  </template>
+</body>
+</html>

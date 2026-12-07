@@ -1,1 +1,181 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Checkout · Reddie</title><link rel="stylesheet" href="../assets/wit.css"><script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="../assets/config.js"></script><script src="https://unpkg.com/lucide@0.468.0"></script><script defer src="../assets/app.js"></script></head><body data-active=""><div data-shell data-title="Checkout"><!-- devl: Checkout --></div><template id="content-template"><!-- devl: Checkout Summary + Checkout --><div class="grid lg:grid-cols-[1.25fr_.75fr] gap-5"><section class="card p-6 md:p-8"><div class="eyebrow">LANGKAH 1 DARI 2</div><h2 class="text-xl font-bold mt-2">Pilih metode pembayaran</h2><div class="space-y-3 mt-6"><label class="flex gap-3 items-center p-4 rounded-2xl border border-line cursor-pointer"><input type="radio" name="pay" checked><span class="flex-1"><b>Virtual Account</b><span class="block text-sm text-muted">BCA, Mandiri, BNI, BRI</span></span><span>🏦</span></label><label class="flex gap-3 items-center p-4 rounded-2xl border border-line cursor-pointer"><input type="radio" name="pay" ><span class="flex-1"><b>QRIS</b><span class="block text-sm text-muted">Pindai dengan aplikasi pembayaran</span></span><span>▦</span></label><label class="flex gap-3 items-center p-4 rounded-2xl border border-line cursor-pointer"><input type="radio" name="pay" ><span class="flex-1"><b>E-wallet</b><span class="block text-sm text-muted">GoPay, OVO, DANA, ShopeePay</span></span><span>◉</span></label><label class="flex gap-3 items-center p-4 rounded-2xl border border-line cursor-pointer"><input type="radio" name="pay" ><span class="flex-1"><b>Retail</b><span class="block text-sm text-muted">Bayar di gerai Alfamart / Indomaret</span></span><span>⌂</span></label></div><label class="flex gap-2 items-start text-sm mt-6"><input type="checkbox" checked> Saya menyetujui syarat layanan dan kebijakan privasi.</label><a href="payment-status.html" class="btn btn-primary w-full mt-6">Buat instruksi pembayaran →</a></section><aside class="card p-6 h-fit"><div class="eyebrow">RINGKASAN PESANAN</div><h2 class="text-xl font-bold mt-2">Reddie Agent Pro</h2><div class="text-sm text-muted">1 lisensi · bulanan</div><div class="border-t border-line mt-6 pt-4 space-y-3 text-sm"><div class="flex justify-between"><span>DPP</span><b>Rp2.000.000</b></div><div class="flex justify-between"><span>PPN 11%</span><b>Rp220.000</b></div><div class="flex justify-between border-t border-line pt-4 text-base"><b>Total</b><b>Rp2.220.000</b></div></div><p class="text-xs text-muted mt-5">Tagihan diterbitkan oleh PT WIT.</p></aside></div></template></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Checkout · Reddie</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="">
+  <div data-shell data-title="Checkout"></div>
+  <template id="content-template">
+    <div class="mb-4">
+      <a href="pricing.html" class="text-sm font-semibold text-muted hover:text-ink inline-flex items-center gap-1.5">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i><span>Kembali pilih paket</span>
+      </a>
+    </div>
+
+    <div class="grid lg:grid-cols-[1.25fr_.75fr] gap-5">
+      <section class="card p-6 md:p-8">
+        <div class="eyebrow">LANGKAH 1 DARI 2</div>
+        <h2 class="text-xl font-bold mt-2">Pilih metode pembayaran Xendit</h2>
+        <p class="text-sm text-muted mt-1">Langganan aktif otomatis maksimal 1 menit setelah pembayaran terkonfirmasi.</p>
+
+        <div class="space-y-3 mt-6" id="payMethods">
+          <label class="flex gap-3 items-center p-4 rounded-2xl border-2 border-accent bg-canvas cursor-pointer transition" data-method-card="va">
+            <input type="radio" name="pay" value="va" checked class="accent-[var(--accent)]">
+            <span class="w-10 h-10 rounded-xl bg-card border border-line grid place-items-center shrink-0"><i data-lucide="landmark"></i></span>
+            <span class="flex-1"><b>Virtual Account</b><span class="block text-xs text-muted">BCA, Mandiri, BNI, BRI</span></span>
+            <span class="tag text-xs">Instan</span>
+          </label>
+          <label class="flex gap-3 items-center p-4 rounded-2xl border border-line cursor-pointer transition" data-method-card="qris">
+            <input type="radio" name="pay" value="qris" class="accent-[var(--accent)]">
+            <span class="w-10 h-10 rounded-xl bg-card border border-line grid place-items-center shrink-0"><i data-lucide="qr-code"></i></span>
+            <span class="flex-1"><b>QRIS</b><span class="block text-xs text-muted">Pindai dengan mobile banking atau e-wallet</span></span>
+          </label>
+          <label class="flex gap-3 items-center p-4 rounded-2xl border border-line cursor-pointer transition" data-method-card="ewallet">
+            <input type="radio" name="pay" value="ewallet" class="accent-[var(--accent)]">
+            <span class="w-10 h-10 rounded-xl bg-card border border-line grid place-items-center shrink-0"><i data-lucide="wallet"></i></span>
+            <span class="flex-1"><b>E-wallet</b><span class="block text-xs text-muted">GoPay, OVO, DANA, ShopeePay</span></span>
+          </label>
+          <label class="flex gap-3 items-center p-4 rounded-2xl border border-line cursor-pointer transition" data-method-card="retail">
+            <input type="radio" name="pay" value="retail" class="accent-[var(--accent)]">
+            <span class="w-10 h-10 rounded-xl bg-card border border-line grid place-items-center shrink-0"><i data-lucide="store"></i></span>
+            <span class="flex-1"><b>Gerai Retail</b><span class="block text-xs text-muted">Bayar tunai di Alfamart / Indomaret</span></span>
+          </label>
+        </div>
+
+        <label class="flex gap-2.5 items-start text-sm mt-6 cursor-pointer">
+          <input type="checkbox" id="chkTerms" checked class="mt-1 accent-[var(--accent)]">
+          <span>Saya menyetujui <a href="organization.html" class="underline font-semibold">syarat layanan</a> dan penagihan berulang sesuai siklus langganan.</span>
+        </label>
+
+        <button type="button" id="btnCreatePayment" class="btn btn-primary w-full mt-6">Buat instruksi pembayaran →</button>
+      </section>
+
+      <aside class="card p-6 h-fit space-y-5">
+        <div>
+          <div class="eyebrow">RINGKASAN PESANAN</div>
+          <h2 class="text-xl font-bold mt-2" id="coPlanTitle">Reddie Agent Pro</h2>
+          <div class="text-sm text-muted" id="coPlanCycle">1 lisensi · bulanan</div>
+          <div class="text-xs text-muted mt-1" id="coPlanQuota"></div>
+        </div>
+
+        <div class="pt-4 border-t border-line">
+          <div class="text-xs font-bold uppercase tracking-wider text-muted mb-2">Kode Promo / Kupon</div>
+          <div class="flex gap-2">
+            <input id="couponInput" class="input !py-2 text-sm mono uppercase" placeholder="Masukkan kode…">
+            <button type="button" id="applyCouponBtn" class="btn btn-sm">Pakai</button>
+          </div>
+          <div class="flex items-center gap-2 mt-2">
+            <button type="button" id="useDemoCoupon" class="tag text-[11px]">Pakai kupon demo: <span class="mono">REDDIE20</span></button>
+          </div>
+          <div id="couponMsg" class="text-xs mt-2" hidden></div>
+        </div>
+
+        <div class="border-t border-line pt-4 space-y-2.5 text-sm">
+          <div class="flex justify-between"><span class="text-muted">Harga dasar</span><b id="coBase" class="price">Rp2.000.000</b></div>
+          <div class="flex justify-between text-success" id="coDiscRow" hidden><span>Diskon kupon (20%)</span><b id="coDisc" class="price">-Rp400.000</b></div>
+          <div class="flex justify-between"><span class="text-muted">DPP</span><b id="coDpp" class="price">Rp2.000.000</b></div>
+          <div class="flex justify-between"><span class="text-muted">PPN 11%</span><b id="coPpn" class="price">Rp220.000</b></div>
+          <div class="flex justify-between border-t border-line pt-3.5 text-base"><b>Total bayar</b><b id="coTotal" class="price text-lg">Rp2.220.000</b></div>
+        </div>
+
+        <div class="text-xs text-muted space-y-1 pt-2 border-t border-line">
+          <div>Tagihan berikutnya: <b class="text-ink" id="coNextBill">7 Januari 2027</b></div>
+          <div>Penerbit: PT Wahana Inovasi Teknologi (WIT.ID)</div>
+        </div>
+      </aside>
+    </div>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        const params = new URLSearchParams(window.location.search);
+        const planSlug = params.get('plan') || 'agent-pro';
+        const cycle = params.get('cycle') === 'year' ? 'year' : 'month';
+        const plan = window.REDDIE_DATA?.PLANS?.[planSlug] || window.REDDIE_DATA.PLANS['agent-pro'];
+
+        let couponPct = 0;
+        let selectedMethod = 'va';
+        const baseDpp = cycle === 'year' ? Math.round(plan.monthly * 12 * 0.8) : plan.monthly;
+
+        document.getElementById('coPlanTitle').textContent = `${plan.app} ${plan.name}`;
+        document.getElementById('coPlanCycle').textContent = cycle === 'year' ? '1 lisensi · tahunan (hemat 20%)' : '1 lisensi · bulanan';
+        document.getElementById('coPlanQuota').textContent = plan.quota;
+        document.getElementById('coNextBill').textContent = cycle === 'year' ? '7 Desember 2027' : '7 Januari 2027';
+
+        let finalTotal = 0;
+        const recalc = () => {
+          const disc = Math.round(baseDpp * (couponPct / 100));
+          const dpp = baseDpp - disc;
+          const ppn = Math.round(dpp * 0.11);
+          finalTotal = dpp + ppn;
+
+          document.getElementById('coBase').textContent = window.formatIDR(baseDpp);
+          document.getElementById('coDiscRow').hidden = disc === 0;
+          document.getElementById('coDisc').textContent = `-${window.formatIDR(disc)}`;
+          document.getElementById('coDpp').textContent = window.formatIDR(dpp);
+          document.getElementById('coPpn').textContent = window.formatIDR(ppn);
+          document.getElementById('coTotal').textContent = window.formatIDR(finalTotal);
+        };
+        recalc();
+
+        document.querySelectorAll('input[name="pay"]').forEach((rad) => {
+          rad.addEventListener('change', () => {
+            selectedMethod = rad.value;
+            document.querySelectorAll('[data-method-card]').forEach((card) => {
+              const active = card.dataset.methodCard === selectedMethod;
+              card.classList.toggle('border-2', active);
+              card.classList.toggle('border-accent', active);
+              card.classList.toggle('bg-canvas', active);
+            });
+          });
+        });
+
+        const applyCoupon = (code) => {
+          const msg = document.getElementById('couponMsg');
+          const clean = (code || '').trim().toUpperCase();
+          msg.hidden = false;
+          if (clean === 'REDDIE20') {
+            couponPct = 20;
+            msg.className = 'text-xs mt-2 text-success font-semibold';
+            msg.textContent = 'Kupon REDDIE20 diterapkan (potongan 20%).';
+            recalc();
+            window.reddieToast('Kupon diterapkan', 'Potongan 20% berhasil dihitung.', 'success');
+          } else if (!clean) {
+            couponPct = 0;
+            msg.hidden = true;
+            recalc();
+          } else {
+            couponPct = 0;
+            msg.className = 'text-xs mt-2 text-accent font-semibold';
+            msg.textContent = 'Kode kupon tidak ditemukan atau kedaluwarsa.';
+            recalc();
+          }
+        };
+
+        document.getElementById('applyCouponBtn')?.addEventListener('click', () => {
+          applyCoupon(document.getElementById('couponInput').value);
+        });
+        document.getElementById('useDemoCoupon')?.addEventListener('click', () => {
+          const inp = document.getElementById('couponInput');
+          inp.value = 'REDDIE20';
+          applyCoupon('REDDIE20');
+        });
+
+        document.getElementById('btnCreatePayment')?.addEventListener('click', () => {
+          if (!document.getElementById('chkTerms').checked) {
+            window.reddieToast('Persetujuan dibutuhkan', 'Centang syarat layanan sebelum membuat instruksi bayar.', 'warning');
+            return;
+          }
+          window.location.href = `payment-status.html?plan=${encodeURIComponent(plan.slug)}&cycle=${cycle}&method=${selectedMethod}&total=${finalTotal}`;
+        });
+      });
+    </script>
+  </template>
+</body>
+</html>

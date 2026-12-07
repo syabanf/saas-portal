@@ -1,1 +1,110 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Reddie Portal · Prototype</title><link rel="stylesheet" href="assets/wit.css"><script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="assets/config.js"></script></head><body><main class="max-w-6xl mx-auto px-5 py-10 md:py-16"><div class="flex items-center justify-between"><a href="portal/launcher.html" class="text-3xl font-bold tracking-[-.06em]">Reddie<span class="text-accent">.</span></a><span class="tag">PROTOTYPE · OWNER REVIEW</span></div><section class="mt-14 mb-10"><div class="eyebrow">REDDIE PORTAL</div><h1 class="text-4xl md:text-6xl font-bold tracking-[-.06em] mt-3">Semua yang tim Anda<br>butuhkan, <span class="text-accent">terhubung.</span></h1><p class="text-muted mt-5 max-w-xl">Peta layar prototipe portal pelanggan. Pilih layar untuk mencoba alur onboarding, langganan, dan penagihan.</p></section><!-- devl: Billing Overview --><section class="card p-6 md:p-8"><div class="flex items-center justify-between mb-6"><div><div class="eyebrow">PORTAL PELANGGAN</div><h2 class="text-xl font-bold mt-1">Area pelanggan</h2></div><a class="btn btn-primary" href="portal/launcher.html">Buka portal →</a></div><div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3" id="portal-links"></div></section><section class="card p-6 md:p-8 mt-5"><div class="flex items-center justify-between mb-5"><div><div class="eyebrow">OPERASI INTERNAL</div><h2 class="text-xl font-bold mt-1">Admin console <span class="tag ml-2">SEGERA</span></h2></div></div><div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3" id="admin-links"></div></section><p class="text-center text-xs text-muted mt-8">Reddie Portal · Konsep untuk ditinjau · Simulasi · Memerlukan koneksi internet untuk memuat CDN</p></main><script>const portal=[['Masuk','login'],['Daftar','signup'],['Verifikasi email','verify-email'],['Onboarding','onboarding'],['Beranda / Launcher','launcher'],['Harga & paket','pricing'],['Checkout','checkout'],['Status pembayaran','payment-status'],['Langganan','subscriptions'],['Pemakaian','usage'],['Tagihan','invoices'],['Detail invoice','invoice-detail'],['Anggota','members'],['Organisasi','organization'],['Akun','account'],['Aplikasi terkunci','locked-app']];document.getElementById('portal-links').innerHTML=portal.map(([n,u])=>`<a class="flex items-center justify-between rounded-2xl bg-canvas p-4 hover:bg-soft-blue" href="portal/${u}.html"><span class="font-semibold text-sm">${n}</span><span>↗</span></a>`).join('');const admin=['Dashboard','Organisasi','Katalog','Langganan','Invoice','Pembayaran','Integrasi app','Aturan billing','Audit log','Pengguna admin'];document.getElementById('admin-links').innerHTML=admin.map((n,i)=>`<div class="flex items-center justify-between rounded-2xl bg-canvas p-4 opacity-70" aria-disabled="true" title="Layar admin segera tersedia"><span class="font-semibold text-sm">${n}</span><span class="tag">SEGERA</span></div>`).join('');</script></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Reddie Portal · Prototype</title>
+  <link rel="stylesheet" href="assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+</head>
+<body>
+  <main class="max-w-6xl mx-auto px-5 py-10 md:py-16">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <a href="portal/launcher.html" class="text-3xl font-bold tracking-[-.04em]">Reddie<span class="text-accent">.</span></a>
+      <div class="flex items-center gap-2">
+        <span class="tag">PROTOTYPE · OWNER REVIEW</span>
+        <button type="button" id="hubThemeToggle" class="btn btn-sm" aria-label="Ganti tema"><i data-lucide="moon"></i><span>Tema</span></button>
+      </div>
+    </div>
+
+    <section class="mt-14 mb-10">
+      <div class="eyebrow">REDDIE PORTAL</div>
+      <h1 class="text-4xl md:text-6xl font-bold tracking-[-.035em] mt-3 leading-[1.08]">
+        Semua yang tim Anda<br>butuhkan, <span class="text-accent">terhubung.</span>
+      </h1>
+      <p class="text-muted mt-5 max-w-xl">Peta layar prototipe Portal Pelanggan (<span class="mono text-xs">account.reddie.id</span>) dan Admin Console WIT (<span class="mono text-xs">admin.reddie.id</span>). Pilih layar untuk meninjau alur end-to-end.</p>
+    </section>
+
+    <section class="card p-6 md:p-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div>
+          <div class="eyebrow">PORTAL PELANGGAN</div>
+          <h2 class="text-xl font-bold mt-1">Area pelanggan</h2>
+        </div>
+        <a class="btn btn-primary" href="portal/launcher.html">Buka portal →</a>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3" id="portal-links"></div>
+    </section>
+
+    <section class="card p-6 md:p-8 mt-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div>
+          <div class="eyebrow">OPERASI INTERNAL WIT</div>
+          <h2 class="text-xl font-bold mt-1">Admin console</h2>
+        </div>
+        <a class="btn" href="admin/dashboard.html">Buka admin →</a>
+      </div>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3" id="admin-links"></div>
+    </section>
+
+    <p class="text-center text-xs text-muted mt-8">Reddie Portal · Konsep untuk ditinjau · Data simulasi lokal · Memerlukan koneksi internet untuk memuat CDN</p>
+  </main>
+
+  <script>
+    const portal = [
+      ['Masuk', 'login'],
+      ['Daftar', 'signup'],
+      ['Verifikasi email', 'verify-email'],
+      ['Lupa kata sandi', 'forgot-password'],
+      ['Terima undangan', 'accept-invite'],
+      ['Onboarding', 'onboarding'],
+      ['Beranda / Launcher', 'launcher'],
+      ['Harga & paket', 'pricing'],
+      ['Checkout', 'checkout'],
+      ['Status pembayaran', 'payment-status'],
+      ['Langganan', 'subscriptions'],
+      ['Pemakaian', 'usage'],
+      ['Tagihan', 'invoices'],
+      ['Detail invoice', 'invoice-detail'],
+      ['Anggota', 'members'],
+      ['Organisasi', 'organization'],
+      ['Akun', 'account'],
+      ['Aplikasi terkunci', 'locked-app']
+    ];
+    document.getElementById('portal-links').innerHTML = portal.map(([n, u]) => `
+      <a class="flex items-center justify-between rounded-2xl bg-canvas p-4 hover:bg-soft-blue transition" href="portal/${u}.html">
+        <span class="font-semibold text-sm">${n}</span>
+        <i data-lucide="arrow-up-right" class="w-4 h-4 text-muted"></i>
+      </a>
+    `).join('');
+
+    const admin = [
+      ['Dashboard', 'dashboard'],
+      ['Organisasi', 'organizations'],
+      ['Katalog', 'catalog'],
+      ['Langganan', 'subscriptions'],
+      ['Invoice', 'invoices'],
+      ['Pembayaran', 'payments'],
+      ['Integrasi app', 'integrations'],
+      ['Aturan billing', 'billing-rules'],
+      ['Audit log', 'audit-log'],
+      ['Pengguna admin', 'admin-users']
+    ];
+    document.getElementById('admin-links').innerHTML = admin.map(([n, u]) => `
+      <a class="flex items-center justify-between rounded-2xl bg-canvas p-4 hover:bg-soft-blue transition" href="admin/${u}.html">
+        <span class="font-semibold text-sm">${n}</span>
+        <i data-lucide="arrow-up-right" class="w-4 h-4 text-muted"></i>
+      </a>
+    `).join('');
+
+    document.getElementById('hubThemeToggle')?.addEventListener('click', () => {
+      const dark = document.documentElement.dataset.theme !== 'dark';
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      try { localStorage.setItem('reddie-theme', dark ? 'dark' : 'light'); } catch {}
+    });
+    if (window.lucide) window.lucide.createIcons();
+  </script>
+</body>
+</html>

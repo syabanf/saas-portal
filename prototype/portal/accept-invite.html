@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Terima undangan · Reddie</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="">
+  <div data-auth data-shell data-title="Terima undangan"></div>
+  <template id="content-template">
+    <div class="auth-shell">
+      <div class="w-full max-w-[480px] space-y-3">
+        <div class="card auth-card">
+          <div class="flex items-center justify-between">
+            <a href="../index.html" class="text-2xl font-bold tracking-[-.04em]">Reddie<span class="text-accent">.</span></a>
+            <span class="tag badge-info" id="invStatusTag">Berlaku 6 hari</span>
+          </div>
+
+          <div id="invActiveView" class="mt-7">
+            <div class="p-4 rounded-2xl bg-canvas border border-line">
+              <div class="eyebrow">UNDANGAN ORGANISASI</div>
+              <h1 class="text-xl font-bold mt-1.5">Bergabung ke PT Alpha Nusantara</h1>
+              <p class="text-sm text-muted mt-1"><b>Andi Pratama</b> (andi@alpha.co.id) mengundang Anda sebagai:</p>
+              <div class="flex flex-wrap gap-1.5 mt-3">
+                <span class="tag !bg-card border border-line">Peran: Anggota</span>
+                <span class="tag badge-success">Reddie Agent</span>
+                <span class="tag badge-info">Reddie OS ERP</span>
+              </div>
+            </div>
+
+            <form id="acceptInviteForm" class="space-y-4 mt-6">
+              <label class="block text-sm font-semibold">Email akun
+                <input class="input mt-1.5 bg-canvas" value="sari@alpha.co.id" readonly>
+              </label>
+              <label class="block text-sm font-semibold">Nama lengkap
+                <input class="input mt-1.5" value="Sari Putri" required>
+              </label>
+              <label class="block text-sm font-semibold">Buat kata sandi baru
+                <input class="input mt-1.5" type="password" placeholder="Minimal 8 karakter" minlength="8" required>
+              </label>
+              <button type="submit" class="btn btn-primary w-full">Terima undangan & masuk →</button>
+            </form>
+
+            <div class="flex items-center gap-3 my-4">
+              <div class="h-px bg-line flex-1"></div>
+              <span class="text-xs text-muted font-semibold">ATAU</span>
+              <div class="h-px bg-line flex-1"></div>
+            </div>
+
+            <a href="launcher.html" class="btn w-full">
+              <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" aria-hidden="true">
+                <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.2-.9 2.3-2 3l3.2 2.5c1.9-1.7 3-4.3 3-7.4 0-.7-.1-1.4-.2-2H12z"/>
+                <path fill="#4285F4" d="M12 22c2.7 0 5-0.9 6.6-2.4l-3.2-2.5c-.9.6-2 .9-3.4.9-2.6 0-4.8-1.7-5.6-4.1H3.1v2.6C4.8 19.8 8.1 22 12 22z"/>
+                <path fill="#FBBC05" d="M6.4 13.9c-.2-.6-.3-1.2-.3-1.9s.1-1.3.3-1.9V7.5H3.1C2.4 8.9 2 10.4 2 12s.4 3.1 1.1 4.5l3.3-2.6z"/>
+                <path fill="#34A853" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.8-2.8C17 3 14.7 2 12 2 8.1 2 4.8 4.2 3.1 7.5l3.3 2.6c.8-2.4 3-4.2 5.6-4.2z"/>
+              </svg>
+              <span>Terima dengan Google</span>
+            </a>
+          </div>
+
+          <div id="invExpiredView" class="mt-7 text-center" hidden>
+            <div class="w-14 h-14 rounded-2xl bg-[var(--accent-soft)] text-accent grid place-items-center mx-auto">
+              <i data-lucide="clock-alert" class="w-7 h-7"></i>
+            </div>
+            <h1 class="text-2xl font-bold mt-5">Tautan undangan kedaluwarsa</h1>
+            <p class="text-sm text-muted mt-2">Undangan berlaku maksimal 7 hari atau telah diperbarui oleh admin PT Alpha Nusantara.</p>
+            <button type="button" id="reqNewInviteBtn" class="btn btn-primary w-full mt-6">Minta tautan baru ke admin</button>
+            <a href="login.html" class="block text-sm font-semibold text-muted hover:text-ink mt-4">← Masuk dengan akun lain</a>
+          </div>
+        </div>
+
+        <div class="text-center">
+          <button type="button" id="toggleExpiredInv" class="tag text-xs">Simulasi: Tampilkan undangan kedaluwarsa</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        let expired = false;
+        const activeView = document.getElementById('invActiveView');
+        const expiredView = document.getElementById('invExpiredView');
+        const statusTag = document.getElementById('invStatusTag');
+        const toggleBtn = document.getElementById('toggleExpiredInv');
+
+        toggleBtn?.addEventListener('click', () => {
+          expired = !expired;
+          activeView.hidden = expired;
+          expiredView.hidden = !expired;
+          statusTag.textContent = expired ? 'Kedaluwarsa (>7 hari)' : 'Berlaku 6 hari';
+          statusTag.className = expired ? 'tag badge-danger' : 'tag badge-info';
+          toggleBtn.textContent = expired ? 'Simulasi: Kembali ke undangan valid' : 'Simulasi: Tampilkan undangan kedaluwarsa';
+          window.refreshIcons?.();
+        });
+
+        document.getElementById('acceptInviteForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          window.location.href = 'launcher.html';
+        });
+
+        document.getElementById('reqNewInviteBtn')?.addEventListener('click', (e) => {
+          e.currentTarget.textContent = 'Permintaan dikirim ke andi@alpha.co.id ✓';
+          e.currentTarget.disabled = true;
+          window.reddieToast('Permintaan terkirim', 'Admin PT Alpha Nusantara akan mengirim undangan baru.', 'success');
+        });
+      });
+    </script>
+  </template>
+</body>
+</html>

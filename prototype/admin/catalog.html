@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Katalog & Harga · Reddie Admin</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="Katalog">
+  <div data-shell="admin" data-title="Katalog & Harga"></div>
+  <template id="content-template">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div class="flex flex-wrap gap-2" data-tabs>
+        <button type="button" class="tab-btn active" data-tab="plans">Paket & Harga</button>
+        <button type="button" class="tab-btn" data-tab="addons">Add-on</button>
+        <button type="button" class="tab-btn" data-tab="bundles">Bundle</button>
+        <button type="button" class="tab-btn" data-tab="apps">Aplikasi</button>
+      </div>
+      <button type="button" class="btn btn-primary btn-sm" data-modal-open="addPlanModal"><i data-lucide="plus"></i><span>Tambah paket / add-on</span></button>
+    </div>
+
+    <div class="alert-banner info mb-5">
+      <div class="alert-icon text-info"><i data-lucide="info"></i></div>
+      <div class="text-sm flex-1">
+        <b>Aturan perubahan harga (US-40):</b> Perubahan harga bulanan, diskon tahunan, atau kuota di sini berlaku tanpa deploy dan <b>hanya diterapkan pada periode perpanjangan baru</b> (tidak mengubah tagihan berjalan).
+      </div>
+    </div>
+
+    <div data-tab-panel="plans">
+      <section class="card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="font-bold text-lg">Daftar Paket Aplikasi</h2>
+            <p class="text-sm text-muted">Tarif dasar bulanan (sebelum PPN 11%), diskon tahunan, masa trial, dan batas kuota.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="table table-mobile-cards" id="catalogPlansTable">
+            <thead>
+              <tr>
+                <th>Aplikasi</th>
+                <th>Paket</th>
+                <th>Harga / bln</th>
+                <th>Diskon Thn</th>
+                <th>Trial</th>
+                <th>Kuota Kunci</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-plan-name="Reddie Agent · Starter" data-price="1000000" data-disc="20" data-trial="7" data-quota='{"agents":1,"messages_per_day":200}'>
+                <td data-label="Aplikasi"><b>Reddie Agent</b></td>
+                <td data-label="Paket"><span class="tag">Starter</span></td>
+                <td data-label="Harga / bln" class="font-bold" data-col-price>Rp1.000.000</td>
+                <td data-label="Diskon Thn" data-col-disc>20%</td>
+                <td data-label="Trial" data-col-trial>7 hari</td>
+                <td data-label="Kuota" class="text-xs mono" data-col-quota>1 agent · 200 pesan/hr</td>
+                <td data-label="Aksi"><button type="button" class="btn btn-sm" data-edit-plan>Edit harga</button></td>
+              </tr>
+              <tr data-plan-name="Reddie Agent · Pro" data-price="2000000" data-disc="20" data-trial="7" data-quota='{"agents":5,"channels":["api","telegram"]}'>
+                <td data-label="Aplikasi"><b>Reddie Agent</b></td>
+                <td data-label="Paket"><span class="tag badge-danger">Pro</span></td>
+                <td data-label="Harga / bln" class="font-bold" data-col-price>Rp2.000.000</td>
+                <td data-label="Diskon Thn" data-col-disc>20%</td>
+                <td data-label="Trial" data-col-trial>7 hari</td>
+                <td data-label="Kuota" class="text-xs mono" data-col-quota>5 agent · API & Telegram</td>
+                <td data-label="Aksi"><button type="button" class="btn btn-sm" data-edit-plan>Edit harga</button></td>
+              </tr>
+              <tr data-plan-name="Reddie Agent · Enterprise" data-price="5000000" data-disc="15" data-trial="14" data-quota='{"agents":10,"dedicated_container":true,"sso":true}'>
+                <td data-label="Aplikasi"><b>Reddie Agent</b></td>
+                <td data-label="Paket"><span class="tag badge-info">Enterprise</span></td>
+                <td data-label="Harga / bln" class="font-bold" data-col-price>Custom (mulai Rp5.000.000)</td>
+                <td data-label="Diskon Thn" data-col-disc>15%</td>
+                <td data-label="Trial" data-col-trial>14 hari</td>
+                <td data-label="Kuota" class="text-xs mono" data-col-quota>10+ agent · container sendiri</td>
+                <td data-label="Aksi"><button type="button" class="btn btn-sm" data-edit-plan>Edit harga</button></td>
+              </tr>
+              <tr data-plan-name="Reddie OS ERP · Basic" data-price="499000" data-disc="20" data-trial="7" data-quota='{"users":10,"storage_gb":50,"tier":"lite"}'>
+                <td data-label="Aplikasi"><b>Reddie OS ERP</b></td>
+                <td data-label="Paket"><span class="tag">Basic</span></td>
+                <td data-label="Harga / bln" class="font-bold" data-col-price>Rp499.000</td>
+                <td data-label="Diskon Thn" data-col-disc>20%</td>
+                <td data-label="Trial" data-col-trial>7 hari</td>
+                <td data-label="Kuota" class="text-xs mono" data-col-quota>10 user · 50 GB · modul Lite</td>
+                <td data-label="Aksi"><button type="button" class="btn btn-sm" data-edit-plan>Edit harga</button></td>
+              </tr>
+              <tr data-plan-name="Reddie OS ERP · Standard" data-price="1999000" data-disc="20" data-trial="7" data-quota='{"users":50,"storage_gb":500,"modules":["finance","crm","hr","inventory"]}'>
+                <td data-label="Aplikasi"><b>Reddie OS ERP</b></td>
+                <td data-label="Paket"><span class="tag badge-info">Standard</span></td>
+                <td data-label="Harga / bln" class="font-bold" data-col-price>Rp1.999.000</td>
+                <td data-label="Diskon Thn" data-col-disc>20%</td>
+                <td data-label="Trial" data-col-trial>7 hari</td>
+                <td data-label="Kuota" class="text-xs mono" data-col-quota>50 user · 500 GB · 5 modul</td>
+                <td data-label="Aksi"><button type="button" class="btn btn-sm" data-edit-plan>Edit harga</button></td>
+              </tr>
+              <tr data-plan-name="Reddie OS ERP · Pro" data-price="5999000" data-disc="20" data-trial="7" data-quota='{"users":250,"branches":25,"full_erp":true}'>
+                <td data-label="Aplikasi"><b>Reddie OS ERP</b></td>
+                <td data-label="Paket"><span class="tag badge-success">Pro</span></td>
+                <td data-label="Harga / bln" class="font-bold" data-col-price>Rp5.999.000</td>
+                <td data-label="Diskon Thn" data-col-disc>20%</td>
+                <td data-label="Trial" data-col-trial>7 hari</td>
+                <td data-label="Kuota" class="text-xs mono" data-col-quota>250 user · Full ERP · multi branch</td>
+                <td data-label="Aksi"><button type="button" class="btn btn-sm" data-edit-plan>Edit harga</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div data-tab-panel="addons" hidden>
+      <section class="card p-5">
+        <h2 class="font-bold text-lg mb-4">Katalog Add-on Modular</h2>
+        <div class="table-wrap">
+          <table class="table table-mobile-cards" id="catalogAddonsTable">
+            <thead><tr><th>Add-on</th><th>Aplikasi</th><th>Satuan Kuota</th><th>Harga / bln</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              <tr><td data-label="Add-on"><b>+1 AI Agent</b></td><td data-label="App">Reddie Agent</td><td data-label="Kuota" class="mono text-xs">+1 agent / unit</td><td data-label="Harga" class="font-bold">Rp250.000</td><td data-label="Status"><span class="tag badge-success">Aktif</span></td><td data-label="Aksi"><button type="button" class="btn btn-sm" onclick="window.reddieToast('Add-on disunting','Perubahan tarif add-on dicatat.','info')">Edit</button></td></tr>
+              <tr><td data-label="Add-on"><b>+10 User ERP</b></td><td data-label="App">Reddie OS ERP</td><td data-label="Kuota" class="mono text-xs">+10 user</td><td data-label="Harga" class="font-bold">Rp350.000</td><td data-label="Status"><span class="tag badge-success">Aktif</span></td><td data-label="Aksi"><button type="button" class="btn btn-sm" onclick="window.reddieToast('Add-on disunting','Perubahan tarif add-on dicatat.','info')">Edit</button></td></tr>
+              <tr><td data-label="Add-on"><b>+100 GB Storage</b></td><td data-label="App">Reddie OS ERP</td><td data-label="Kuota" class="mono text-xs">+100 GB</td><td data-label="Harga" class="font-bold">Rp200.000</td><td data-label="Status"><span class="tag badge-success">Aktif</span></td><td data-label="Aksi"><button type="button" class="btn btn-sm" onclick="window.reddieToast('Add-on disunting','Perubahan tarif add-on dicatat.','info')">Edit</button></td></tr>
+              <tr><td data-label="Add-on"><b>+1 Cabang / Outlet POS</b></td><td data-label="App">Reddie OS ERP</td><td data-label="Kuota" class="mono text-xs">+1 cabang</td><td data-label="Harga" class="font-bold">Rp300.000</td><td data-label="Status"><span class="tag badge-success">Aktif</span></td><td data-label="Aksi"><button type="button" class="btn btn-sm" onclick="window.reddieToast('Add-on disunting','Perubahan tarif add-on dicatat.','info')">Edit</button></td></tr>
+              <tr><td data-label="Add-on"><b>Paket Pesan AI (+10.000)</b></td><td data-label="App">Reddie Agent</td><td data-label="Kuota" class="mono text-xs">+10.000 pesan/bln</td><td data-label="Harga" class="font-bold">Rp400.000</td><td data-label="Status"><span class="tag badge-success">Aktif</span></td><td data-label="Aksi"><button type="button" class="btn btn-sm" onclick="window.reddieToast('Add-on disunting','Perubahan tarif add-on dicatat.','info')">Edit</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div data-tab-panel="bundles" hidden>
+      <div class="grid md:grid-cols-2 gap-4">
+        <section class="card p-6">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="tag badge-info">FASE 3 · SALES CUSTOM</span>
+              <h3 class="text-xl font-bold mt-3">Bundle Agent + ERP</h3>
+              <p class="text-sm text-muted mt-1">Menggantikan langganan per app dengan prorata otomatis.</p>
+            </div>
+            <button type="button" class="btn btn-sm" onclick="window.reddieToast('Bundle diperbarui','Konfigurasi Bundle Agent + ERP disimpan.','success')">Edit</button>
+          </div>
+          <div class="text-2xl font-bold mt-5 price">Mulai Rp24.999.000/bln</div>
+          <ul class="mt-4 space-y-2 text-sm text-muted">
+            <li>• Unlimited user ERP & multi-company holding</li>
+            <li>• Container Hermes dedicated + white label</li>
+            <li>• Penawaran khusus via Sales WIT</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    <div data-tab-panel="apps" hidden>
+      <div class="grid md:grid-cols-2 gap-4">
+        <section class="card p-6">
+          <div class="flex justify-between"><h3 class="font-bold text-lg">Reddie Agent</h3><span class="tag badge-success">Fase 1 · Aktif</span></div>
+          <p class="text-sm text-muted mt-2">Console AI agent di <span class="mono">agenticreddie.reddie.id</span>. Batas trial default: 3 agent, 50 pesan/hari.</p>
+        </section>
+        <section class="card p-6">
+          <div class="flex justify-between"><h3 class="font-bold text-lg">Reddie OS ERP</h3><span class="tag badge-success">Fase 2 · Aktif</span></div>
+          <p class="text-sm text-muted mt-2">ERP multi-modul di <span class="mono">erpos</span>. 1 organisasi portal = 1 holding + branch sesuai kuota paket.</p>
+        </section>
+      </div>
+    </div>
+
+    <div class="modal" id="editPlanModal" role="dialog" aria-modal="true" aria-label="Edit Paket dan Harga">
+      <div class="modal-box">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <div class="eyebrow">ATUR PAKET & KUOTA</div>
+            <h2 class="text-xl font-bold mt-1" id="editPlanTitle">Reddie Agent · Pro</h2>
+          </div>
+          <button type="button" class="tag" data-modal-close aria-label="Tutup">✕</button>
+        </div>
+        <form id="editPlanForm" class="space-y-4 mt-5">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <label class="text-sm font-semibold">Harga bulanan (Rp)
+              <input id="editPlanPrice" type="number" class="input mt-1.5" required>
+            </label>
+            <label class="text-sm font-semibold">Diskon tahunan (%)
+              <input id="editPlanDisc" type="number" min="0" max="50" class="input mt-1.5" required>
+            </label>
+          </div>
+          <label class="block text-sm font-semibold">Masa trial (hari)
+            <input id="editPlanTrial" type="number" min="0" max="30" class="input mt-1.5" required>
+          </label>
+          <label class="block text-sm font-semibold">Konfigurasi Kuota (JSON)
+            <textarea id="editPlanQuota" rows="3" class="input mt-1.5 mono text-xs"></textarea>
+          </label>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" class="btn" data-modal-close>Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan perubahan →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal" id="addPlanModal" role="dialog" aria-modal="true" aria-label="Tambah Paket atau Add-on">
+      <div class="modal-box">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <div class="eyebrow">ITEM KATALOG BARU</div>
+            <h2 class="text-xl font-bold mt-1">Tambah paket aplikasi</h2>
+          </div>
+          <button type="button" class="tag" data-modal-close aria-label="Tutup">✕</button>
+        </div>
+        <form id="addPlanForm" class="space-y-4 mt-5">
+          <label class="block text-sm font-semibold">Aplikasi
+            <select id="newPlanApp" class="input mt-1.5">
+              <option>Reddie Agent</option>
+              <option>Reddie OS ERP</option>
+              <option>Reddie Finance (Persiapan)</option>
+            </select>
+          </label>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <label class="text-sm font-semibold">Nama paket
+              <input id="newPlanTier" class="input mt-1.5" placeholder="Contoh: Growth" required>
+            </label>
+            <label class="text-sm font-semibold">Harga bulanan (Rp)
+              <input id="newPlanPrice" type="number" class="input mt-1.5" value="3500000" required>
+            </label>
+          </div>
+          <label class="block text-sm font-semibold">Ringkasan kuota
+            <input id="newPlanQuota" class="input mt-1.5" placeholder="Contoh: 10 agent · Webhook prioritas" required>
+          </label>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" class="btn" data-modal-close>Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan paket →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        let activeRow = null;
+        const editModal = document.getElementById('editPlanModal');
+        const addModal = document.getElementById('addPlanModal');
+
+        const bindEdit = (btn) => {
+          btn.addEventListener('click', () => {
+            activeRow = btn.closest('tr');
+            document.getElementById('editPlanTitle').textContent = activeRow.dataset.planName;
+            document.getElementById('editPlanPrice').value = activeRow.dataset.price;
+            document.getElementById('editPlanDisc').value = activeRow.dataset.disc;
+            document.getElementById('editPlanTrial').value = activeRow.dataset.trial;
+            document.getElementById('editPlanQuota').value = activeRow.dataset.quota;
+            editModal.classList.add('open');
+          });
+        };
+
+        document.querySelectorAll('[data-edit-plan]').forEach(bindEdit);
+
+        document.getElementById('editPlanForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!activeRow) return;
+          const p = Number(document.getElementById('editPlanPrice').value || 0);
+          const d = Number(document.getElementById('editPlanDisc').value || 0);
+          const t = Number(document.getElementById('editPlanTrial').value || 0);
+          const q = document.getElementById('editPlanQuota').value;
+          activeRow.dataset.price = p;
+          activeRow.dataset.disc = d;
+          activeRow.dataset.trial = t;
+          activeRow.dataset.quota = q;
+          activeRow.querySelector('[data-col-price]').textContent = window.formatIDR(p);
+          activeRow.querySelector('[data-col-disc]').textContent = `${d}%`;
+          activeRow.querySelector('[data-col-trial]').textContent = `${t} hari`;
+          editModal.classList.remove('open');
+          window.reddieToast('Harga katalog diperbarui', `Berlaku untuk periode baru ${activeRow.dataset.planName}.`, 'success');
+        });
+
+        document.getElementById('addPlanForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const app = document.getElementById('newPlanApp').value;
+          const tier = document.getElementById('newPlanTier').value.trim();
+          const price = Number(document.getElementById('newPlanPrice').value || 0);
+          const quota = document.getElementById('newPlanQuota').value.trim();
+          const tbody = document.querySelector('#catalogPlansTable tbody');
+          const tr = document.createElement('tr');
+          tr.dataset.planName = `${app} · ${tier}`;
+          tr.dataset.price = price;
+          tr.dataset.disc = 20;
+          tr.dataset.trial = 7;
+          tr.dataset.quota = JSON.stringify({ summary: quota });
+          tr.innerHTML = `
+            <td data-label="Aplikasi"><b>${app}</b></td>
+            <td data-label="Paket"><span class="tag badge-info">${tier}</span></td>
+            <td data-label="Harga / bln" class="font-bold" data-col-price>${window.formatIDR(price)}</td>
+            <td data-label="Diskon Thn" data-col-disc>20%</td>
+            <td data-label="Trial" data-col-trial>7 hari</td>
+            <td data-label="Kuota" class="text-xs mono" data-col-quota>${quota}</td>
+            <td data-label="Aksi"><button type="button" class="btn btn-sm" data-edit-plan>Edit harga</button></td>
+          `;
+          tbody.appendChild(tr);
+          bindEdit(tr.querySelector('[data-edit-plan]'));
+          addModal.classList.remove('open');
+          e.target.reset();
+          window.reddieToast('Paket ditambahkan', `${app} · ${tier} aktif di katalog.`, 'success');
+        });
+      });
+    </script>
+  </template>
+</body>
+</html>

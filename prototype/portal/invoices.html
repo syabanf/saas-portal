@@ -1,1 +1,170 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tagihan · Reddie</title><link rel="stylesheet" href="../assets/wit.css"><script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="../assets/config.js"></script><script src="https://unpkg.com/lucide@0.468.0"></script><script defer src="../assets/app.js"></script></head><body data-active="Tagihan"><div data-shell data-title="Tagihan"><!-- devl: Tagihan --></div><template id="content-template"><!-- BoardUI: Data Table + Filter Bar --><div class="flex flex-wrap justify-between gap-3 mb-5"><div class="flex flex-wrap gap-2" data-tabs><button class="tab-btn active" data-tab="all" data-invoice-filter="all">Semua <span class="text-xs">4</span></button><button class="tab-btn" data-tab="paid" data-invoice-filter="paid">Lunas <span class="text-xs">2</span></button><button class="tab-btn" data-tab="due" data-invoice-filter="due">Belum dibayar <span class="text-xs">1</span></button><button class="tab-btn" data-tab="late" data-invoice-filter="late">Terlambat <span class="text-xs">1</span></button></div><input id="invoiceSearch" class="input !w-56" placeholder="Cari nomor invoice…"></div><section class="card p-5"><div class="flex justify-between mb-5"><div><h2 class="font-bold">Semua tagihan</h2><p class="text-sm text-muted">Riwayat invoice organisasi Anda</p></div><button class="tag">1 Nov – 31 Des 2026⌄</button></div><div class="table-wrap"><table class="table table-mobile-cards" id="invoiceTable"><thead><tr><th>Invoice</th><th>Tanggal</th><th>Periode</th><th>Jumlah</th><th>Status</th><th></th></tr></thead><tbody><tr data-invoice-state="due"><td data-label="Invoice"><a class="mono font-semibold" href="invoice-detail.html">INV-2026-0012</a></td><td data-label="Tanggal">1 Des 2026</td><td data-label="Periode">Des 2026</td><td data-label="Jumlah"><b>Rp2.220.000</b></td><td data-label="Status"><span class="tag !bg-accent !text-white">Belum dibayar</span></td><td data-label="Aksi"><a href="invoice-detail.html" class="font-bold">Lihat →</a></td></tr><tr data-invoice-state="paid"><td data-label="Invoice"><a class="mono font-semibold" href="invoice-detail.html">INV-2026-0011</a></td><td data-label="Tanggal">1 Nov 2026</td><td data-label="Periode">Nov 2026</td><td data-label="Jumlah"><b>Rp2.220.000</b></td><td data-label="Status"><span class="tag ">Lunas</span></td><td data-label="Aksi"><a href="invoice-detail.html" class="font-bold">Lihat →</a></td></tr><tr data-invoice-state="paid"><td data-label="Invoice"><a class="mono font-semibold" href="invoice-detail.html">INV-2026-0009</a></td><td data-label="Tanggal">1 Okt 2026</td><td data-label="Periode">Okt 2026</td><td data-label="Jumlah"><b>Rp2.220.000</b></td><td data-label="Status"><span class="tag ">Lunas</span></td><td data-label="Aksi"><a href="invoice-detail.html" class="font-bold">Lihat →</a></td></tr><tr data-invoice-state="late"><td data-label="Invoice"><a class="mono font-semibold" href="invoice-detail.html">INV-2026-0008</a></td><td data-label="Tanggal">1 Sep 2026</td><td data-label="Periode">Sep 2026</td><td data-label="Jumlah"><b>Rp1.110.000</b></td><td data-label="Status"><span class="tag ">Terlambat</span></td><td data-label="Aksi"><a href="invoice-detail.html" class="font-bold">Lihat →</a></td></tr></tbody></table></div><div class="flex justify-between items-center text-sm text-muted mt-4"><span>Menampilkan 4 dari 4 invoice</span><div class="flex gap-2"><button class="btn !py-2">←</button><button class="btn !py-2">→</button></div></div></section></template></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tagihan · Reddie</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="Tagihan">
+  <div data-shell data-title="Tagihan"></div>
+  <template id="content-template">
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+      <div class="flex flex-wrap gap-2" data-tabs>
+        <button type="button" class="tab-btn active" data-invoice-filter="all">Semua <span class="text-xs">4</span></button>
+        <button type="button" class="tab-btn" data-invoice-filter="paid">Lunas <span class="text-xs">2</span></button>
+        <button type="button" class="tab-btn" data-invoice-filter="due">Belum dibayar <span class="text-xs">1</span></button>
+        <button type="button" class="tab-btn" data-invoice-filter="late">Terlambat <span class="text-xs">1</span></button>
+      </div>
+      <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+        <select id="invoicePeriod" class="input !w-auto !py-2 text-sm">
+          <option value="all">Semua periode</option>
+          <option value="nov-des">Nov – Des 2026</option>
+          <option value="sep-okt">Sep – Okt 2026</option>
+        </select>
+        <input id="invoiceSearch" class="input !w-full sm:!w-56 !py-2" placeholder="Cari nomor invoice…">
+      </div>
+    </div>
+
+    <section class="card p-5">
+      <div class="flex flex-wrap justify-between items-center gap-2 mb-5">
+        <div>
+          <h2 class="font-bold text-lg">Semua tagihan</h2>
+          <p class="text-sm text-muted">Riwayat invoice PT WIT untuk organisasi Anda (termasuk PPN 11%).</p>
+        </div>
+        <select id="invoicePageSize" class="input !w-auto !py-1.5 text-xs font-semibold" aria-label="Jumlah baris per halaman">
+          <option value="10">Tampilkan 10 baris</option>
+          <option value="2">Tampilkan 2 baris (uji halaman)</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table table-mobile-cards" id="invoiceTable">
+          <thead>
+            <tr>
+              <th>Invoice</th>
+              <th>Tanggal</th>
+              <th>Periode</th>
+              <th>Jumlah</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-invoice-state="due" data-period-group="nov-des">
+              <td data-label="Invoice"><a class="mono font-semibold link-inline" href="invoice-detail.html?id=INV-2026-0012">INV-2026-0012</a></td>
+              <td data-label="Tanggal">1 Des 2026</td>
+              <td data-label="Periode">Des 2026</td>
+              <td data-label="Jumlah"><b>Rp2.220.000</b></td>
+              <td data-label="Status"><span class="tag badge-danger">Belum dibayar</span></td>
+              <td data-label="Aksi"><a href="invoice-detail.html?id=INV-2026-0012" class="btn btn-sm btn-primary">Bayar / Lihat →</a></td>
+            </tr>
+            <tr data-invoice-state="paid" data-period-group="nov-des">
+              <td data-label="Invoice"><a class="mono font-semibold link-inline" href="invoice-detail.html?id=INV-2026-0011">INV-2026-0011</a></td>
+              <td data-label="Tanggal">1 Nov 2026</td>
+              <td data-label="Periode">Nov 2026</td>
+              <td data-label="Jumlah"><b>Rp2.220.000</b></td>
+              <td data-label="Status"><span class="tag badge-success">Lunas</span></td>
+              <td data-label="Aksi"><a href="invoice-detail.html?id=INV-2026-0011" class="btn btn-sm">Lihat →</a></td>
+            </tr>
+            <tr data-invoice-state="paid" data-period-group="sep-okt">
+              <td data-label="Invoice"><a class="mono font-semibold link-inline" href="invoice-detail.html?id=INV-2026-0009">INV-2026-0009</a></td>
+              <td data-label="Tanggal">1 Okt 2026</td>
+              <td data-label="Periode">Okt 2026</td>
+              <td data-label="Jumlah"><b>Rp2.220.000</b></td>
+              <td data-label="Status"><span class="tag badge-success">Lunas</span></td>
+              <td data-label="Aksi"><a href="invoice-detail.html?id=INV-2026-0009" class="btn btn-sm">Lihat →</a></td>
+            </tr>
+            <tr data-invoice-state="late" data-period-group="sep-okt">
+              <td data-label="Invoice"><a class="mono font-semibold link-inline" href="invoice-detail.html?id=INV-2026-0008">INV-2026-0008</a></td>
+              <td data-label="Tanggal">1 Sep 2026</td>
+              <td data-label="Periode">Sep 2026</td>
+              <td data-label="Jumlah"><b>Rp1.110.000</b></td>
+              <td data-label="Status"><span class="tag badge-warning">Terlambat</span></td>
+              <td data-label="Aksi"><a href="invoice-detail.html?id=INV-2026-0008" class="btn btn-sm">Lihat →</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="flex flex-wrap justify-between items-center text-sm text-muted mt-4 gap-3">
+        <span id="invoiceCount">Menampilkan 4 dari 4 invoice</span>
+        <div class="flex items-center gap-2">
+          <span class="text-xs mono" id="invPageLabel">Hal 1 / 1</span>
+          <button type="button" id="invPrevBtn" class="btn btn-sm" aria-label="Halaman sebelumnya">←</button>
+          <button type="button" id="invNextBtn" class="btn btn-sm" aria-label="Halaman berikutnya">→</button>
+        </div>
+      </div>
+    </section>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        const table = document.getElementById('invoiceTable');
+        const search = document.getElementById('invoiceSearch');
+        const periodSel = document.getElementById('invoicePeriod');
+        const pageSizeSel = document.getElementById('invoicePageSize');
+        const filterBtns = document.querySelectorAll('[data-invoice-filter]');
+        const prevBtn = document.getElementById('invPrevBtn');
+        const nextBtn = document.getElementById('invNextBtn');
+        const countEl = document.getElementById('invoiceCount');
+        const pageLbl = document.getElementById('invPageLabel');
+
+        let state = 'all';
+        let page = 1;
+
+        const apply = () => {
+          const period = periodSel.value;
+          const q = (search.value || '').toLowerCase().trim();
+          const pageSize = Number(pageSizeSel.value || 10);
+          const rows = [...table.querySelectorAll('tbody tr:not(.empty-row)')];
+          const matched = rows.filter((row) => {
+            const okState = state === 'all' || row.dataset.invoiceState === state;
+            const okPeriod = period === 'all' || row.dataset.periodGroup === period;
+            const okQuery = !q || row.textContent.toLowerCase().includes(q);
+            return okState && okPeriod && okQuery;
+          });
+
+          const totalPages = Math.max(1, Math.ceil(matched.length / pageSize));
+          if (page > totalPages) page = totalPages;
+          const start = (page - 1) * pageSize;
+          const pageRows = new Set(matched.slice(start, start + pageSize));
+
+          rows.forEach((row) => { row.hidden = !pageRows.has(row); });
+
+          let emptyRow = table.querySelector('tbody tr.empty-row');
+          if (!emptyRow) {
+            emptyRow = document.createElement('tr');
+            emptyRow.className = 'empty-row';
+            emptyRow.innerHTML = '<td colspan="6" class="text-center py-10 text-sm text-muted">Tidak ada invoice yang sesuai filter atau pencarian Anda.</td>';
+            table.querySelector('tbody').appendChild(emptyRow);
+          }
+          emptyRow.hidden = matched.length > 0;
+
+          countEl.textContent = `Menampilkan ${pageRows.size} dari ${matched.length} invoice`;
+          pageLbl.textContent = `Hal ${page} / ${totalPages}`;
+          prevBtn.disabled = page <= 1;
+          nextBtn.disabled = page >= totalPages;
+        };
+
+        filterBtns.forEach((btn) => btn.addEventListener('click', () => {
+          state = btn.dataset.invoiceFilter;
+          page = 1;
+          filterBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          apply();
+        }));
+        search.addEventListener('input', () => { page = 1; apply(); });
+        periodSel.addEventListener('change', () => { page = 1; apply(); });
+        pageSizeSel.addEventListener('change', () => { page = 1; apply(); });
+        prevBtn.addEventListener('click', () => { if (page > 1) { page--; apply(); } });
+        nextBtn.addEventListener('click', () => { page++; apply(); });
+
+        apply();
+      });
+    </script>
+  </template>
+</body>
+</html>

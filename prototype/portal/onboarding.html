@@ -1,1 +1,200 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Siapkan organisasi · Reddie</title><link rel="stylesheet" href="../assets/wit.css"><script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="../assets/config.js"></script><script src="https://unpkg.com/lucide@0.468.0"></script><script defer src="../assets/app.js"></script></head><body data-active=""><div data-auth data-shell data-title="Siapkan organisasi"><!-- devl: Siapkan organisasi --></div><template id="content-template"><!-- devl: stepper --><div class="max-w-3xl mx-auto"><div class="flex items-center gap-2 mb-7"><span class="tag">LANGKAH 1 / 3</span><span class="text-sm text-muted">Profil bisnis → Pilih aplikasi → Selesai</span></div><section class="card p-6 md:p-8"><h2 class="text-xl font-bold">Kenali bisnis Anda</h2><p class="text-muted text-sm mt-1">Informasi ini membantu kami menyiapkan ruang kerja Anda.</p><div class="grid sm:grid-cols-2 gap-4 mt-6"><label class="text-sm font-semibold">Nama organisasi<input class="input mt-2" value="PT Alpha Nusantara"></label><label class="text-sm font-semibold">Industri<select class="input mt-2"><option>Teknologi & layanan</option><option>Manufaktur</option></select></label><label class="text-sm font-semibold">Nomor telepon<input class="input mt-2" value="+62 812 3456 7890"></label><label class="text-sm font-semibold">Ukuran tim<select class="input mt-2"><option>11–50 orang</option></select></label></div><div class="flex justify-end mt-7"><a class="btn btn-primary" href="launcher.html">Simpan & lanjut →</a></div></section><section class="card p-6 mt-4"><div class="eyebrow">CHECKLIST PENYIAPAN</div><div class="check-row"><span class="check-circle">✓</span><div><b>Buat akun</b><div class="text-sm text-muted">Selesai</div></div></div><div class="check-row"><span class="check-circle">2</span><div><b>Verifikasi organisasi</b><div class="text-sm text-muted">Tambahkan data legal & pajak</div></div></div><div class="check-row border-0"><span class="check-circle">3</span><div><b>Pilih aplikasi</b><div class="text-sm text-muted">Mulai trial gratis</div></div></div></section></div></template></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Siapkan organisasi · Reddie</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="">
+  <div data-auth data-shell data-title="Siapkan organisasi"></div>
+  <template id="content-template">
+    <div class="auth-shell !items-start py-10">
+      <div class="w-full max-w-3xl mx-auto space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <a href="../index.html" class="text-2xl font-bold tracking-[-.04em]">Reddie<span class="text-accent">.</span></a>
+          <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+            <span class="tag badge-danger" id="obPill1">1. Profil bisnis</span>
+            <span class="text-muted">→</span>
+            <span class="tag" id="obPill2">2. Pilih aplikasi</span>
+            <span class="text-muted">→</span>
+            <span class="tag" id="obPill3">3. Selesai</span>
+          </div>
+        </div>
+
+        <section class="card p-6 md:p-8" id="obStep1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="eyebrow">LANGKAH 1 / 3</span>
+            <span class="text-xs text-muted">Data organisasi untuk penagihan</span>
+          </div>
+          <h1 class="text-2xl font-bold mt-2 tracking-tight">Kenali bisnis Anda</h1>
+          <p class="text-muted text-sm mt-1">Informasi ini membantu kami menyiapkan ruang kerja dan invoice pajak organisasi Anda.</p>
+
+          <form id="obForm1" class="mt-6">
+            <div class="grid sm:grid-cols-2 gap-4">
+              <label class="text-sm font-semibold">Nama organisasi
+                <input id="obOrgName" class="input mt-1.5" value="PT Alpha Nusantara" required>
+              </label>
+              <label class="text-sm font-semibold">Industri
+                <select class="input mt-1.5">
+                  <option>Teknologi & layanan</option>
+                  <option>Manufaktur</option>
+                  <option>Ritel & distribusi</option>
+                  <option>Kesehatan & klinik</option>
+                </select>
+              </label>
+              <label class="text-sm font-semibold">Nomor telepon
+                <input class="input mt-1.5" value="+62 812 3456 7890" required>
+              </label>
+              <label class="text-sm font-semibold">Ukuran tim
+                <select class="input mt-1.5">
+                  <option>1–10 orang</option>
+                  <option selected>11–50 orang</option>
+                  <option>51–250 orang</option>
+                  <option>&gt;250 orang</option>
+                </select>
+              </label>
+              <label class="text-sm font-semibold sm:col-span-2">NPWP perusahaan (opsional)
+                <input class="input mt-1.5 mono" placeholder="01.234.567.8-012.000">
+              </label>
+            </div>
+            <div class="flex justify-end mt-7">
+              <button type="submit" class="btn btn-primary">Lanjut: Pilih aplikasi →</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card p-6 md:p-8" id="obStep2" hidden>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="eyebrow">LANGKAH 2 / 3</span>
+            <span class="tag badge-info">Tanpa kartu kredit · 7 hari gratis</span>
+          </div>
+          <h1 class="text-2xl font-bold mt-2 tracking-tight">Pilih aplikasi untuk trial</h1>
+          <p class="text-muted text-sm mt-1">Pilih satu atau kedua produk Reddie. Invoice pertama baru terbit di hari ke-5 trial.</p>
+
+          <div class="grid sm:grid-cols-2 gap-4 mt-6">
+            <label class="p-5 rounded-2xl border-2 border-accent bg-canvas cursor-pointer block transition" id="cardTrialAgent">
+              <div class="flex items-start justify-between gap-2">
+                <div class="w-10 h-10 rounded-xl bg-[var(--soft-blue)] grid place-items-center"><i data-lucide="bot"></i></div>
+                <input type="checkbox" class="w-5 h-5 accent-[var(--accent)]" id="chkTrialAgent" checked>
+              </div>
+              <h2 class="font-bold text-lg mt-4">Reddie Agent</h2>
+              <p class="text-xs text-muted mt-1">Console AI agent untuk WhatsApp, Telegram, & automasi tim.</p>
+              <div class="mt-4 pt-3 border-t border-line text-xs space-y-1 text-muted">
+                <div>• Kuota trial: <b class="text-ink">3 agent</b></div>
+                <div>• <b class="text-ink">50 pesan AI / hari</b> selama 7 hari</div>
+              </div>
+            </label>
+
+            <label class="p-5 rounded-2xl border border-line bg-canvas cursor-pointer block transition" id="cardTrialErp">
+              <div class="flex items-start justify-between gap-2">
+                <div class="w-10 h-10 rounded-xl bg-card border border-line grid place-items-center"><i data-lucide="boxes"></i></div>
+                <input type="checkbox" class="w-5 h-5 accent-[var(--accent)]" id="chkTrialErp">
+              </div>
+              <h2 class="font-bold text-lg mt-4">Reddie OS ERP</h2>
+              <p class="text-xs text-muted mt-1">Finance, CRM, HR, Inventory, dan Procurement terintegrasi.</p>
+              <div class="mt-4 pt-3 border-t border-line text-xs space-y-1 text-muted">
+                <div>• Kuota trial: <b class="text-ink">10 user</b> · <b class="text-ink">50 GB</b></div>
+                <div>• Modul <b class="text-ink">Standard ERP</b> selama 7 hari</div>
+              </div>
+            </label>
+          </div>
+
+          <div id="obAppErr" class="alert-banner danger !p-3 text-xs mt-4" hidden>
+            <i data-lucide="alert-circle" class="w-4 h-4 text-accent shrink-0"></i>
+            <span>Pilih minimal satu aplikasi untuk memulai ruang kerja Anda.</span>
+          </div>
+
+          <div class="flex justify-between items-center mt-7 gap-2">
+            <button type="button" id="obBack1" class="btn">← Kembali</button>
+            <button type="button" id="obStartTrial" class="btn btn-primary">Mulai trial & lanjut →</button>
+          </div>
+        </section>
+
+        <section class="card p-6 md:p-8" id="obStep3" hidden>
+          <div class="flex items-center justify-between gap-2">
+            <span class="eyebrow">LANGKAH 3 / 3 · SELESAI</span>
+            <span class="tag badge-success">Ruang kerja aktif</span>
+          </div>
+          <h1 class="text-2xl font-bold mt-2 tracking-tight">Siap digunakan untuk <span id="obDoneOrg">PT Alpha Nusantara</span></h1>
+          <p class="text-muted text-sm mt-1">Provisioning tenant otomatis selesai. Anda bisa langsung membuka aplikasi dari Launcher.</p>
+
+          <div class="mt-5">
+            <div class="check-row">
+              <span class="check-circle text-success"><i data-lucide="check" class="w-4 h-4"></i></span>
+              <div><b>Buat akun & verifikasi email</b><div class="text-sm text-muted">Selesai · andi@alpha.co.id</div></div>
+            </div>
+            <div class="check-row">
+              <span class="check-circle text-success"><i data-lucide="check" class="w-4 h-4"></i></span>
+              <div><b>Profil organisasi tersimpan</b><div class="text-sm text-muted" id="obDoneOrgSub">PT Alpha Nusantara siap ditagihkan</div></div>
+            </div>
+            <div class="check-row border-0">
+              <span class="check-circle text-success"><i data-lucide="check" class="w-4 h-4"></i></span>
+              <div><b>Trial 7 hari aktif</b><div class="text-sm text-muted" id="obDoneApps">Reddie Agent (berakhir 14 Des 2026)</div></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap justify-between items-center gap-3 mt-6 pt-4 border-t border-line">
+            <a href="members.html" class="btn">Undang anggota tim</a>
+            <a href="launcher.html" class="btn btn-primary">Buka Beranda Portal →</a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        const setStep = (n) => {
+          [1, 2, 3].forEach((i) => {
+            document.getElementById(`obStep${i}`).hidden = i !== n;
+            const pill = document.getElementById(`obPill${i}`);
+            if (i < n) pill.className = 'tag badge-success';
+            else if (i === n) pill.className = 'tag badge-danger';
+            else pill.className = 'tag';
+          });
+          window.refreshIcons?.();
+        };
+
+        const chkAgent = document.getElementById('chkTrialAgent');
+        const chkErp = document.getElementById('chkTrialErp');
+        const syncCardBorder = () => {
+          document.getElementById('cardTrialAgent').classList.toggle('border-2', chkAgent.checked);
+          document.getElementById('cardTrialAgent').classList.toggle('border-accent', chkAgent.checked);
+          document.getElementById('cardTrialErp').classList.toggle('border-2', chkErp.checked);
+          document.getElementById('cardTrialErp').classList.toggle('border-accent', chkErp.checked);
+        };
+        chkAgent?.addEventListener('change', syncCardBorder);
+        chkErp?.addEventListener('change', syncCardBorder);
+
+        document.getElementById('obForm1')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          setStep(2);
+        });
+        document.getElementById('obBack1')?.addEventListener('click', () => setStep(1));
+        document.getElementById('obStartTrial')?.addEventListener('click', () => {
+          const apps = [];
+          if (chkAgent.checked) apps.push('Reddie Agent');
+          if (chkErp.checked) apps.push('Reddie OS ERP');
+          const err = document.getElementById('obAppErr');
+          if (!apps.length) {
+            err.hidden = false;
+            window.refreshIcons?.();
+            return;
+          }
+          err.hidden = true;
+          const org = document.getElementById('obOrgName').value.trim() || 'PT Alpha Nusantara';
+          document.getElementById('obDoneOrg').textContent = org;
+          document.getElementById('obDoneOrgSub').textContent = `${org} siap beroperasi & ditagihkan`;
+          document.getElementById('obDoneApps').textContent = `${apps.join(' & ')} · aktif hingga 14 Des 2026`;
+          setStep(3);
+          window.reddieToast('Trial 7 hari aktif', `Tenant ${apps.join(' & ')} berhasil disiapkan.`, 'success');
+        });
+      });
+    </script>
+  </template>
+</body>
+</html>

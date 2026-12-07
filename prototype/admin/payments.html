@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pembayaran Xendit · Reddie Admin</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="Pembayaran">
+  <div data-shell="admin" data-title="Pembayaran"></div>
+  <template id="content-template">
+    <div class="grid sm:grid-cols-3 gap-4 mb-5">
+      <section class="card p-5">
+        <div class="eyebrow">PEMBAYARAN MASUK (DES)</div>
+        <div class="text-2xl font-bold mt-2 metric-val">Rp142.380.000</div>
+        <div class="text-xs text-muted mt-1">Termasuk PPN 11% dari 39 transaksi</div>
+      </section>
+      <section class="card p-5">
+        <div class="eyebrow">METODE TERPOPULER</div>
+        <div class="text-2xl font-bold mt-2">Virtual Account</div>
+        <div class="text-xs text-muted mt-1">64% VA · 24% QRIS · 12% E-wallet & Retail</div>
+      </section>
+      <section class="card p-5">
+        <div class="eyebrow">CALLBACK XENDIT (rp-*)</div>
+        <div class="text-2xl font-bold mt-2 text-success">100% Terverifikasi</div>
+        <div class="text-xs text-muted mt-1">Prefiks aman terpisah dari transaksi POS erpos</div>
+      </section>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div class="flex flex-wrap gap-2" data-tabs>
+        <button type="button" class="tab-btn active" data-table-target="payTable" data-filter-value="all">Semua <span class="text-xs">5</span></button>
+        <button type="button" class="tab-btn" data-table-target="payTable" data-filter-value="paid">PAID</button>
+        <button type="button" class="tab-btn" data-table-target="payTable" data-filter-value="pending">PENDING</button>
+        <button type="button" class="tab-btn" data-table-target="payTable" data-filter-value="expired">EXPIRED</button>
+        <button type="button" class="tab-btn" data-table-target="payTable" data-filter-value="failed">FAILED</button>
+      </div>
+      <input id="paySearch" class="input !w-full sm:!w-72" placeholder="Cari external_id atau invoice…">
+    </div>
+
+    <section class="card p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="font-bold text-lg">Log Transaksi & Callback Xendit</h2>
+          <p class="text-sm text-muted">Setiap transaksi memakai <span class="mono">external_id</span> berprefiks <span class="mono">rp-</span> dengan verifikasi token & idempotensi.</p>
+        </div>
+        <span class="tag" data-table-count="payTable">Menampilkan 5 dari 5 data</span>
+      </div>
+      <div class="table-wrap">
+        <table class="table table-mobile-cards" id="payTable" data-filter-table data-search-input="#paySearch" data-filter-attr="status">
+          <thead>
+            <tr>
+              <th>External ID</th>
+              <th>Invoice & Organisasi</th>
+              <th>Metode</th>
+              <th>Nominal</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-status="paid" data-ext="rp-pay-889041" data-inv="INV-2026-0015" data-org="PT Kreasi Digital" data-amt="Rp27.748.890" data-method="BCA Virtual Account" data-cb="200 OK · Verified">
+              <td data-label="External ID" class="mono text-xs font-semibold">rp-pay-889041</td>
+              <td data-label="Invoice"><b>PT Kreasi Digital</b><div class="text-xs text-muted mono">INV-2026-0015</div></td>
+              <td data-label="Metode">BCA VA</td>
+              <td data-label="Nominal" class="font-bold">Rp27.748.890</td>
+              <td data-label="Status"><span class="tag badge-success" data-pay-badge>PAID</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-open-cb>Detail callback</button></td>
+            </tr>
+            <tr data-status="pending" data-ext="rp-inv-2026-0012" data-inv="INV-2026-0012" data-org="PT Alpha Nusantara" data-amt="Rp2.220.000" data-method="BCA Virtual Account" data-cb="Menunggu pembayaran">
+              <td data-label="External ID" class="mono text-xs font-semibold">rp-inv-2026-0012</td>
+              <td data-label="Invoice"><b>PT Alpha Nusantara</b><div class="text-xs text-muted mono">INV-2026-0012</div></td>
+              <td data-label="Metode">BCA VA</td>
+              <td data-label="Nominal" class="font-bold">Rp2.220.000</td>
+              <td data-label="Status"><span class="tag badge-warning" data-pay-badge>PENDING</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-open-cb>Detail callback</button></td>
+            </tr>
+            <tr data-status="paid" data-ext="rp-pay-884120" data-inv="INV-2026-0011" data-org="PT Alpha Nusantara" data-amt="Rp2.220.000" data-method="QRIS Xendit" data-cb="200 OK · Verified">
+              <td data-label="External ID" class="mono text-xs font-semibold">rp-pay-884120</td>
+              <td data-label="Invoice"><b>PT Alpha Nusantara</b><div class="text-xs text-muted mono">INV-2026-0011</div></td>
+              <td data-label="Metode">QRIS</td>
+              <td data-label="Nominal" class="font-bold">Rp2.220.000</td>
+              <td data-label="Status"><span class="tag badge-success" data-pay-badge>PAID</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-open-cb>Detail callback</button></td>
+            </tr>
+            <tr data-status="failed" data-ext="rp-pay-881034" data-inv="INV-2026-0014" data-org="PT Mitra Logistik" data-amt="Rp6.658.890" data-method="GoPay E-wallet" data-cb="Saldo tidak cukup / retry">
+              <td data-label="External ID" class="mono text-xs font-semibold">rp-pay-881034</td>
+              <td data-label="Invoice"><b>PT Mitra Logistik</b><div class="text-xs text-muted mono">INV-2026-0014</div></td>
+              <td data-label="Metode">E-wallet</td>
+              <td data-label="Nominal" class="font-bold">Rp6.658.890</td>
+              <td data-label="Status"><span class="tag badge-danger" data-pay-badge>FAILED</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-open-cb>Detail callback</button></td>
+            </tr>
+            <tr data-status="expired" data-ext="rp-pay-875201" data-inv="INV-2026-0008" data-org="UD Berkah Jaya" data-amt="Rp1.110.000" data-method="Alfamart Retail" data-cb="Kedaluwarsa >24 jam">
+              <td data-label="External ID" class="mono text-xs font-semibold">rp-pay-875201</td>
+              <td data-label="Invoice"><b>UD Berkah Jaya</b><div class="text-xs text-muted mono">INV-2026-0008</div></td>
+              <td data-label="Metode">Retail</td>
+              <td data-label="Nominal" class="font-bold">Rp1.110.000</td>
+              <td data-label="Status"><span class="tag badge-neutral" data-pay-badge>EXPIRED</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-open-cb>Detail callback</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="modal" id="cbModal" role="dialog" aria-modal="true" aria-label="Detail Callback Xendit">
+      <div class="modal-box !w-[min(600px,100%)]">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <div class="eyebrow">XENDIT WEBHOOK INSPECTOR</div>
+            <h2 class="text-xl font-bold mt-1 mono" id="cbTitle">rp-pay-889041</h2>
+            <p class="text-xs text-muted mt-0.5" id="cbMeta"></p>
+          </div>
+          <button type="button" class="tag" data-modal-close aria-label="Tutup">✕</button>
+        </div>
+        <pre id="cbJson" class="mt-4 p-4 rounded-2xl bg-canvas border border-line text-xs mono overflow-x-auto leading-relaxed"></pre>
+        <div class="flex flex-wrap justify-between items-center gap-3 mt-5">
+          <span class="text-xs text-muted">Verifikasi: <b class="text-ink">x-callback-token cocok · Idempoten</b></span>
+          <div class="flex gap-2">
+            <button type="button" class="btn btn-sm" data-modal-close>Tutup</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnReplayCb"><i data-lucide="refresh-cw"></i><span>Simulasikan Kirim Ulang Callback</span></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        let curRow = null;
+        const modal = document.getElementById('cbModal');
+        document.querySelectorAll('[data-open-cb]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            curRow = btn.closest('tr');
+            const st = curRow.dataset.status.toUpperCase();
+            document.getElementById('cbTitle').textContent = curRow.dataset.ext;
+            document.getElementById('cbMeta').textContent = `${curRow.dataset.org} · ${curRow.dataset.inv} · ${curRow.dataset.method}`;
+            document.getElementById('cbJson').textContent = JSON.stringify({
+              id: '67540f2a99c102',
+              external_id: curRow.dataset.ext,
+              invoice_number: curRow.dataset.inv,
+              status: st,
+              payment_channel: curRow.dataset.method,
+              amount_display: curRow.dataset.amt,
+              callback_token_verified: true,
+              idempotency_key: 'idk_' + curRow.dataset.ext
+            }, null, 2);
+            modal.classList.add('open');
+          });
+        });
+
+        document.getElementById('btnReplayCb')?.addEventListener('click', () => {
+          if (!curRow) return;
+          curRow.dataset.status = 'paid';
+          const badge = curRow.querySelector('[data-pay-badge]');
+          badge.className = 'tag badge-success';
+          badge.textContent = 'PAID';
+          modal.classList.remove('open');
+          window.reddieToast('Callback Xendit diproses', `${curRow.dataset.ext} berstatus PAID · langganan diperbarui.`, 'success');
+          document.getElementById('payTable')?._reapplyFilter?.();
+        });
+      });
+    </script>
+  </template>
+</body>
+</html>

@@ -1,1 +1,153 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Instruksi pembayaran · Reddie</title><link rel="stylesheet" href="../assets/wit.css"><script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="../assets/config.js"></script><script src="https://unpkg.com/lucide@0.468.0"></script><script defer src="../assets/app.js"></script></head><body data-active=""><div data-shell data-title="Instruksi pembayaran"><!-- devl: Instruksi pembayaran --></div><template id="content-template"><!-- Kokonut: Promise Toast + Slide to Confirm --><div class="max-w-3xl mx-auto"><div class="card p-6 md:p-8 text-center"><span class="tag">MENUNGGU PEMBAYARAN</span><h2 class="text-2xl font-bold mt-4">Selesaikan pembayaran Anda</h2><p class="text-muted mt-2">Bayar sebelum instruksi kedaluwarsa.</p><div class="text-3xl font-bold mono mt-5" id="countdown">23:59:59</div><div class="card !rounded-2xl p-5 mt-6 text-left"><div class="flex justify-between"><span class="text-sm text-muted">BCA Virtual Account</span><button class="text-sm font-bold" onclick="navigator.clipboard?.writeText('8808123456789012')">Salin</button></div><div class="mono text-2xl font-bold mt-2">8808 1234 5678 9012</div><div class="flex justify-between mt-4"><span>Total pembayaran</span><b>Rp2.220.000</b></div></div><div class="grid grid-cols-3 gap-2 text-left mt-7"><div class="tag">✓ Pesanan dibuat</div><div class="tag">2 Menunggu bayar</div><div class="tag">3 Aktivasi otomatis</div></div><button class="btn btn-primary mt-7" onclick="this.textContent='Pembayaran terkonfirmasi ✓';this.classList.remove('btn-primary')">Simulasikan lunas</button><div class="text-xs text-muted mt-4">Demo interaktif · tidak ada transaksi nyata</div></div></div></template></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Instruksi pembayaran · Reddie</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="">
+  <div data-shell data-title="Instruksi pembayaran"></div>
+  <template id="content-template">
+    <div class="max-w-3xl mx-auto">
+      <div class="card p-6 md:p-8 text-center">
+        <span class="tag badge-warning" id="payStatusBadge">MENUNGGU PEMBAYARAN</span>
+        <h2 class="text-2xl font-bold mt-4 tracking-tight" id="payHeading">Selesaikan pembayaran Anda</h2>
+        <p class="text-sm text-muted mt-1.5" id="paySub">Bayar sebelum instruksi kedaluwarsa. Aktivasi berjalan otomatis lewat callback Xendit.</p>
+        <div class="text-3xl font-bold mono mt-5" id="countdown">23:59:59</div>
+
+        <div class="card !rounded-2xl p-5 mt-6 text-left bg-canvas border border-line" id="payBoxVa">
+          <div class="flex justify-between items-center">
+            <span class="text-sm font-semibold text-muted" id="vaLabel">BCA Virtual Account</span>
+            <button type="button" class="btn btn-sm" id="copyVaBtn"><i data-lucide="copy"></i><span>Salin nomor</span></button>
+          </div>
+          <div class="mono text-2xl font-bold mt-2 tracking-wider" id="vaNumber">8808 1234 5678 9012</div>
+        </div>
+
+        <div class="card !rounded-2xl p-5 mt-6 text-center bg-canvas border border-line" id="payBoxQris" hidden>
+          <div class="text-sm font-semibold text-muted">Pindai QRIS dengan aplikasi bank atau e-wallet</div>
+          <div class="w-44 h-44 mx-auto my-4 p-3 rounded-2xl bg-white border border-line grid place-items-center">
+            <svg viewBox="0 0 100 100" class="w-full h-full text-ink" role="img" aria-label="Kode QRIS Simulasi">
+              <rect x="6" y="6" width="26" height="26" fill="none" stroke="currentColor" stroke-width="6"/>
+              <rect x="14" y="14" width="10" height="10" fill="currentColor"/>
+              <rect x="68" y="6" width="26" height="26" fill="none" stroke="currentColor" stroke-width="6"/>
+              <rect x="76" y="14" width="10" height="10" fill="currentColor"/>
+              <rect x="6" y="68" width="26" height="26" fill="none" stroke="currentColor" stroke-width="6"/>
+              <rect x="14" y="76" width="10" height="10" fill="currentColor"/>
+              <path d="M40 10h8v14h-8zm12 6h10v8H52zM10 42h14v8H10zm20 0h16v12H30zm22 4h18v8H52zm24-4h16v14H76zM42 62h12v10H42zm18 6h10v22H60zm16 4h14v8H76zm-34 12h12v10H42z" fill="currentColor"/>
+            </svg>
+          </div>
+          <div class="text-xs text-muted mb-3">Merchant: <b class="text-ink">PT WIT · Reddie Portal</b></div>
+          <button type="button" class="btn btn-sm" id="dlQrisBtn"><i data-lucide="download"></i><span>Simpan gambar QRIS</span></button>
+        </div>
+
+        <div class="card !rounded-2xl p-5 mt-6 text-left bg-canvas border border-line" id="payBoxEwallet" hidden>
+          <div class="flex justify-between items-center gap-3">
+            <div>
+              <div class="text-sm font-semibold text-muted">Pembayaran E-wallet (GoPay / OVO / DANA)</div>
+              <div class="text-base font-bold mt-1">Tautan aplikasi siap dibuka</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-soft" id="openEwalletBtn">Buka aplikasi bayar →</button>
+          </div>
+        </div>
+
+        <div class="card !rounded-2xl p-5 mt-6 text-left bg-canvas border border-line" id="payBoxRetail" hidden>
+          <div class="flex justify-between items-center">
+            <span class="text-sm font-semibold text-muted">Kode Pembayaran Alfamart / Indomaret</span>
+            <button type="button" class="btn btn-sm" id="copyRetailBtn"><i data-lucide="copy"></i><span>Salin kode</span></button>
+          </div>
+          <div class="mono text-2xl font-bold mt-2">REDDIE-8810-4429</div>
+          <p class="text-xs text-muted mt-2">Tunjukkan kode pembayaran di kasir dengan nama merchant <b>XENDIT / PT WIT</b>.</p>
+        </div>
+
+        <div class="card !rounded-2xl p-4 mt-4 text-left flex flex-wrap justify-between items-center gap-2">
+          <div>
+            <div class="text-xs text-muted">Item pesanan</div>
+            <b class="text-sm" id="payItemSummary">Reddie Agent Pro · Bulanan</b>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-muted">Total tagihan (incl. PPN 11%)</div>
+            <b class="text-lg price" id="payTotalDisplay">Rp2.220.000</b>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-3 gap-2 text-left mt-6">
+          <div class="tag badge-success justify-center py-2"><i data-lucide="check" class="w-3.5 h-3.5"></i><span>1. Pesanan dibuat</span></div>
+          <div class="tag badge-warning justify-center py-2" id="step2Tag"><i data-lucide="clock" class="w-3.5 h-3.5"></i><span>2. Menunggu bayar</span></div>
+          <div class="tag justify-center py-2" id="step3Tag"><i data-lucide="zap" class="w-3.5 h-3.5"></i><span>3. Aktivasi otomatis</span></div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-2 mt-7" id="payActions">
+          <button type="button" class="btn btn-primary" id="simPaidBtn">Simulasikan lunas ✓</button>
+          <a href="invoices.html" class="btn">Kembali ke tagihan</a>
+        </div>
+        <div class="mt-5" id="paidNextCta" hidden>
+          <a href="subscriptions.html" class="btn btn-primary">Lihat langganan aktif →</a>
+          <a href="launcher.html" class="btn ml-2">Buka Beranda Launcher</a>
+        </div>
+        <div class="text-xs text-muted mt-5">Demo interaktif · tidak ada transaksi uang nyata</div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        const params = new URLSearchParams(window.location.search);
+        const method = params.get('method') || 'va';
+        const planSlug = params.get('plan') || 'agent-pro';
+        const cycle = params.get('cycle') === 'year' ? 'Tahunan' : 'Bulanan';
+        const invId = params.get('inv');
+        const total = Number(params.get('total') || 2220000);
+        const plan = window.REDDIE_DATA?.PLANS?.[planSlug];
+
+        document.getElementById('payTotalDisplay').textContent = window.formatIDR(total);
+        document.getElementById('payItemSummary').textContent = invId
+          ? `Pelunasan Invoice ${invId}`
+          : (plan ? `${plan.app} ${plan.name} · ${cycle}` : 'Reddie Agent Pro · Bulanan');
+
+        document.getElementById('payBoxVa').hidden = method !== 'va';
+        document.getElementById('payBoxQris').hidden = method !== 'qris';
+        document.getElementById('payBoxEwallet').hidden = method !== 'ewallet';
+        document.getElementById('payBoxRetail').hidden = method !== 'retail';
+
+        document.getElementById('copyVaBtn')?.addEventListener('click', () => {
+          navigator.clipboard?.writeText('8808123456789012');
+          window.reddieToast('Nomor VA disalin', '8808 1234 5678 9012 siap ditempel ke aplikasi bank.', 'success');
+        });
+        document.getElementById('copyRetailBtn')?.addEventListener('click', () => {
+          navigator.clipboard?.writeText('REDDIE-8810-4429');
+          window.reddieToast('Kode bayar disalin', 'REDDIE-8810-4429 siap ditunjukkan ke kasir.', 'success');
+        });
+        document.getElementById('dlQrisBtn')?.addEventListener('click', () => {
+          window.reddieToast('QRIS disimpan (simulasi)', 'Gambar kode QRIS siap dipindai dari galeri.', 'info');
+        });
+        document.getElementById('openEwalletBtn')?.addEventListener('click', () => {
+          window.reddieToast('Membuka aplikasi E-wallet', 'Selesaikan konfirmasi PIN di aplikasi lalu klik Simulasikan lunas.', 'info');
+        });
+
+        document.getElementById('simPaidBtn')?.addEventListener('click', () => {
+          const badge = document.getElementById('payStatusBadge');
+          badge.className = 'tag badge-success';
+          badge.textContent = 'LUNAS · AKTIF';
+          document.getElementById('payHeading').textContent = 'Pembayaran terkonfirmasi';
+          document.getElementById('paySub').textContent = 'Callback Xendit diverifikasi. Langganan dan akses aplikasi Anda sudah aktif.';
+          document.getElementById('countdown').textContent = '00:00:00';
+          const s2 = document.getElementById('step2Tag');
+          s2.className = 'tag badge-success justify-center py-2';
+          s2.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5"></i><span>2. Pembayaran lunas</span>';
+          const s3 = document.getElementById('step3Tag');
+          s3.className = 'tag badge-success justify-center py-2';
+          s3.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5"></i><span>3. Aktivasi otomatis</span>';
+          document.getElementById('payActions').hidden = true;
+          document.getElementById('paidNextCta').hidden = false;
+          window.refreshIcons?.();
+          window.reddieToast('Pembayaran berhasil', 'Langganan aktif dan invoice tercatat lunas.', 'success');
+        });
+      });
+    </script>
+  </template>
+</body>
+</html>

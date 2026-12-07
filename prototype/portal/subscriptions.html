@@ -1,1 +1,273 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Langganan · Reddie</title><link rel="stylesheet" href="../assets/wit.css"><script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="../assets/config.js"></script><script src="https://unpkg.com/lucide@0.468.0"></script><script defer src="../assets/app.js"></script></head><body data-active="Langganan"><div data-shell data-title="Langganan"><!-- devl: Langganan --></div><template id="content-template"><!-- devl: Settings & Plans --><div class="flex gap-2 mb-5" data-tabs><button class="tab-btn active" data-tab="apps">Langganan</button><button class="tab-btn" data-tab="addons">Add-on</button></div><div data-tab-panel="apps"><div class="card p-6 mb-4 bg-[var(--soft-blue)]"><b>Perubahan paket terjadwal</b><p class="text-sm text-muted mt-1">Reddie Agent Pro akan turun ke Starter pada 1 Januari 2027.</p><a href="pricing.html" class="text-sm font-bold">Ubah jadwal →</a></div><div class="grid md:grid-cols-2 gap-4"><div class="card p-6"><div class="flex justify-between"><div><h3 class="font-bold text-lg">Reddie Agent</h3><span class="tag mt-2">Aktif</span></div><span class="text-2xl">✦</span></div><div class="text-2xl font-bold mt-5">Pro <small class="text-sm text-muted font-normal">· bulanan</small></div><div class="text-sm text-muted mt-1">Perpanjangan 7 Jan 2027</div><div class="font-bold mt-4">Rp2.000.000 / bln</div><div class="flex gap-2 mt-5"><a class="btn btn-primary" href="pricing.html">Ubah paket</a><button class="btn hold-btn"><i class="hold-progress"></i><span>Tahan untuk batal</span></button></div></div><div class="card p-6"><h3 class="font-bold text-lg">Reddie OS ERP</h3><span class="tag mt-2">Trial · 4 hari lagi</span><div class="text-2xl font-bold mt-5">Standard</div><div class="text-sm text-muted mt-1">Trial berakhir 11 Desember 2026</div><a class="btn mt-5" href="pricing.html">Pilih paket</a></div></div></div><div data-tab-panel="addons" hidden><div class="card p-6"><h3 class="font-bold text-lg">Add-on terpasang</h3><div class="check-row"><span class="check-circle">＋</span><div class="flex-1"><b>Agent tambahan</b><div class="text-sm text-muted">1 agent · Rp250.000/bln</div></div><button class="btn">Kelola</button></div><div class="check-row border-0"><span class="check-circle">＋</span><div class="flex-1"><b>WhatsApp connector</b><div class="text-sm text-muted">Rp150.000/bln</div></div><button class="btn">Kelola</button></div></div></div></template></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Langganan · Reddie</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="Langganan">
+  <div data-shell data-title="Langganan"></div>
+  <template id="content-template">
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+      <div class="flex gap-2" data-tabs id="subMainTabs">
+        <button type="button" class="tab-btn active" data-tab="apps">Langganan</button>
+        <button type="button" class="tab-btn" data-tab="addons">Add-on</button>
+      </div>
+      <button type="button" class="btn btn-sm btn-primary" data-modal-open="addAddonModal"><i data-lucide="plus"></i><span>Tambah Add-on</span></button>
+    </div>
+
+    <div data-tab-panel="apps">
+      <div class="alert-banner info mb-5" id="schedBanner">
+        <div class="alert-icon text-info"><i data-lucide="calendar-clock"></i></div>
+        <div class="flex-1 min-w-[200px]">
+          <b class="text-sm">Perubahan paket terjadwal</b>
+          <p class="text-xs text-muted mt-0.5">Reddie Agent Pro dijadwalkan turun ke paket Starter pada <b>1 Januari 2027</b>.</p>
+        </div>
+        <button type="button" class="btn btn-sm" data-modal-open="schedModal">Ubah jadwal →</button>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-4">
+        <section class="card p-6 flex flex-col">
+          <div class="flex justify-between items-start">
+            <div>
+              <h2 class="font-bold text-lg">Reddie Agent</h2>
+              <span class="tag badge-success mt-2"><span class="status-dot"></span> Aktif</span>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-[var(--soft-blue)] grid place-items-center"><i data-lucide="bot"></i></div>
+          </div>
+          <div class="text-2xl font-bold mt-5">Pro <small class="text-sm text-muted font-normal">· bulanan</small></div>
+          <div class="text-sm text-muted mt-1">Perpanjangan 7 Januari 2027 · 5 agent</div>
+          <div class="font-bold mt-4 price">Rp2.000.000 / bln</div>
+          <div class="flex flex-wrap gap-2 mt-5 pt-2">
+            <a class="btn btn-primary" href="pricing.html">Ubah paket</a>
+            <button type="button" class="btn hold-btn" data-done-text="Perpanjangan dibatalkan" data-toast="Reddie Agent tetap aktif hingga 7 Jan 2027 tanpa perpanjangan otomatis.">
+              <i class="hold-progress"></i>
+              <span>Tahan untuk batal</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="card p-6 flex flex-col">
+          <div class="flex justify-between items-start">
+            <div>
+              <h2 class="font-bold text-lg">Reddie OS ERP</h2>
+              <span class="tag badge-info mt-2">Trial · 4 hari lagi</span>
+            </div>
+            <div class="w-11 h-11 rounded-2xl bg-canvas border border-line grid place-items-center"><i data-lucide="boxes"></i></div>
+          </div>
+          <div class="text-2xl font-bold mt-5">Standard</div>
+          <div class="text-sm text-muted mt-1">Trial berakhir 11 Desember 2026 · 10 user</div>
+          <div class="font-bold mt-4 text-muted">Rp0 selama trial</div>
+          <div class="flex flex-wrap gap-2 mt-5 pt-2">
+            <a class="btn btn-primary" href="checkout.html?plan=erp-standard&cycle=month">Aktifkan paket</a>
+            <a class="btn" href="pricing.html">Bandingkan</a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <div data-tab-panel="addons" hidden>
+      <section class="card p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <h2 class="font-bold text-lg">Add-on terpasang</h2>
+            <p class="text-sm text-muted">Add-on mengikuti siklus langganan utama dan ditagih prorata saat ditambahkan di tengah periode.</p>
+          </div>
+          <button type="button" class="btn btn-sm btn-primary" data-modal-open="addAddonModal"><i data-lucide="plus"></i><span>Beli add-on</span></button>
+        </div>
+
+        <div id="addonsList">
+          <div class="check-row" data-addon-id="agent-extra" data-addon-name="Agent tambahan" data-addon-unit="agent" data-addon-qty="1" data-addon-price="250000">
+            <span class="check-circle"><i data-lucide="plus" class="w-4 h-4"></i></span>
+            <div class="flex-1 min-w-0">
+              <b>Agent tambahan</b>
+              <div class="text-sm text-muted" data-addon-desc>1 agent · Rp250.000/bln</div>
+            </div>
+            <button type="button" class="btn btn-sm" data-manage-addon>Kelola</button>
+          </div>
+          <div class="check-row border-0" data-addon-id="wa-conn" data-addon-name="WhatsApp connector" data-addon-unit="kanal" data-addon-qty="1" data-addon-price="150000">
+            <span class="check-circle"><i data-lucide="message-square" class="w-4 h-4"></i></span>
+            <div class="flex-1 min-w-0">
+              <b>WhatsApp connector</b>
+              <div class="text-sm text-muted" data-addon-desc>1 kanal · Rp150.000/bln</div>
+            </div>
+            <button type="button" class="btn btn-sm" data-manage-addon>Kelola</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="modal" id="schedModal" role="dialog" aria-modal="true" aria-label="Kelola Jadwal Perubahan Paket">
+      <div class="modal-box">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <div class="eyebrow">PERUBAHAN TERJADWAL (US-24)</div>
+            <h2 class="text-xl font-bold mt-1">Reddie Agent Pro → Starter</h2>
+          </div>
+          <button type="button" class="tag" data-modal-close aria-label="Tutup">✕</button>
+        </div>
+        <p class="text-sm text-muted mt-4">Penurunan paket berlaku pada akhir periode berjalan (<b>1 Januari 2027</b>). Anda dapat membatalkan jadwal ini sebelum invoice periode baru terbit.</p>
+        <div class="flex flex-wrap justify-end gap-2 mt-6">
+          <button type="button" class="btn" data-modal-close>Tetap pertahankan jadwal</button>
+          <button type="button" class="btn btn-primary" id="cancelSchedBtn">Batalkan penurunan paket</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="manageAddonModal" role="dialog" aria-modal="true" aria-label="Kelola Add-on">
+      <div class="modal-box">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <div class="eyebrow">KELOLA ADD-ON</div>
+            <h2 class="text-xl font-bold mt-1" id="mAddonTitle">Agent tambahan</h2>
+          </div>
+          <button type="button" class="tag" data-modal-close aria-label="Tutup">✕</button>
+        </div>
+        <div class="mt-5 p-4 rounded-2xl bg-canvas flex items-center justify-between gap-4">
+          <div>
+            <div class="text-sm font-bold">Jumlah unit aktif</div>
+            <div class="text-xs text-muted" id="mAddonPriceUnit">Rp250.000 / unit / bulan</div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" class="btn btn-sm !w-9 !h-9 !p-0" id="addonQtyMinus" aria-label="Kurangi jumlah">−</button>
+            <span class="mono font-bold text-lg w-8 text-center" id="addonQtyVal">1</span>
+            <button type="button" class="btn btn-sm !w-9 !h-9 !p-0" id="addonQtyPlus" aria-label="Tambah jumlah">+</button>
+          </div>
+        </div>
+        <div class="mt-4 flex justify-between text-sm">
+          <span class="text-muted">Total biaya bulanan add-on</span>
+          <b id="mAddonTotal" class="price">Rp250.000</b>
+        </div>
+        <div class="flex flex-wrap justify-between items-center gap-2 mt-6 pt-4 border-t border-line">
+          <button type="button" class="btn btn-sm text-accent" id="removeAddonBtn">Cabut add-on</button>
+          <button type="button" class="btn btn-primary" id="saveAddonBtn">Simpan jumlah →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="addAddonModal" role="dialog" aria-modal="true" aria-label="Tambah Add-on Baru">
+      <div class="modal-box">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <div class="eyebrow">TAMBAH KUOTA (US-25)</div>
+            <h2 class="text-xl font-bold mt-1">Pilih add-on modular</h2>
+          </div>
+          <button type="button" class="tag" data-modal-close aria-label="Tutup">✕</button>
+        </div>
+        <div class="space-y-2.5 mt-5" id="addonCatalogOptions">
+          <button type="button" class="w-full p-4 rounded-2xl border border-line hover:bg-canvas text-left flex justify-between items-center gap-3" data-buy-addon="Agent tambahan|agent|250000">
+            <span><b>+1 AI Agent</b><span class="block text-xs text-muted">Reddie Agent · tambah kapasitas agent aktif</span></span>
+            <span class="font-bold text-sm price">Rp250.000/bln</span>
+          </button>
+          <button type="button" class="w-full p-4 rounded-2xl border border-line hover:bg-canvas text-left flex justify-between items-center gap-3" data-buy-addon="Tambahan 10 User ERP|paket user|350000">
+            <span><b>+10 User ERP</b><span class="block text-xs text-muted">Reddie OS ERP · tambah kursi pengguna</span></span>
+            <span class="font-bold text-sm price">Rp350.000/bln</span>
+          </button>
+          <button type="button" class="w-full p-4 rounded-2xl border border-line hover:bg-canvas text-left flex justify-between items-center gap-3" data-buy-addon="Penyimpanan +100 GB|100 GB|200000">
+            <span><b>+100 GB Storage</b><span class="block text-xs text-muted">Reddie OS ERP · lampiran & arsip dokumen</span></span>
+            <span class="font-bold text-sm price">Rp200.000/bln</span>
+          </button>
+          <button type="button" class="w-full p-4 rounded-2xl border border-line hover:bg-canvas text-left flex justify-between items-center gap-3" data-buy-addon="Paket Pesan AI (+10.000)|paket|400000">
+            <span><b>Paket Pesan AI (+10.000)</b><span class="block text-xs text-muted">Reddie Agent · kuota pesan bulanan tambahan</span></span>
+            <span class="font-bold text-sm price">Rp400.000/bln</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('tab') === 'addons') {
+          document.querySelector('[data-tab="addons"]')?.click();
+        }
+
+        document.getElementById('cancelSchedBtn')?.addEventListener('click', () => {
+          document.getElementById('schedBanner')?.remove();
+          document.getElementById('schedModal')?.classList.remove('open');
+          window.reddieToast('Jadwal dibatalkan', 'Reddie Agent tetap berlanjut di paket Pro.', 'success');
+        });
+
+        let curAddonRow = null;
+        let curQty = 1;
+        let curPrice = 0;
+
+        const updateModalTotals = () => {
+          document.getElementById('addonQtyVal').textContent = curQty;
+          document.getElementById('mAddonTotal').textContent = window.formatIDR(curQty * curPrice);
+        };
+
+        const bindAddonRow = (btn) => {
+          btn.addEventListener('click', () => {
+            curAddonRow = btn.closest('[data-addon-id]');
+            curQty = Number(curAddonRow.dataset.addonQty || 1);
+            curPrice = Number(curAddonRow.dataset.addonPrice || 0);
+            document.getElementById('mAddonTitle').textContent = curAddonRow.dataset.addonName;
+            document.getElementById('mAddonPriceUnit').textContent = `${window.formatIDR(curPrice)} / ${curAddonRow.dataset.addonUnit} / bulan`;
+            updateModalTotals();
+            document.getElementById('manageAddonModal').classList.add('open');
+          });
+        };
+        document.querySelectorAll('[data-manage-addon]').forEach(bindAddonRow);
+
+        document.getElementById('addonQtyMinus')?.addEventListener('click', () => {
+          if (curQty > 1) { curQty--; updateModalTotals(); }
+        });
+        document.getElementById('addonQtyPlus')?.addEventListener('click', () => {
+          curQty++; updateModalTotals();
+        });
+
+        document.getElementById('saveAddonBtn')?.addEventListener('click', () => {
+          if (!curAddonRow) return;
+          curAddonRow.dataset.addonQty = curQty;
+          curAddonRow.querySelector('[data-addon-desc]').textContent = `${curQty} ${curAddonRow.dataset.addonUnit} · ${window.formatIDR(curQty * curPrice)}/bln`;
+          document.getElementById('manageAddonModal').classList.remove('open');
+          window.reddieToast('Add-on diperbarui', `Selisih prorata periode berjalan tercatat.`, 'success');
+        });
+
+        document.getElementById('removeAddonBtn')?.addEventListener('click', () => {
+          if (!curAddonRow) return;
+          const name = curAddonRow.dataset.addonName;
+          curAddonRow.remove();
+          document.getElementById('manageAddonModal').classList.remove('open');
+          window.reddieToast('Add-on dicabut', `${name} tidak akan ditagihkan di periode berikutnya.`, 'warning');
+        });
+
+        document.querySelectorAll('[data-buy-addon]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const [name, unit, priceStr] = btn.dataset.buyAddon.split('|');
+            const price = Number(priceStr);
+            const list = document.getElementById('addonsList');
+            const row = document.createElement('div');
+            row.className = 'check-row';
+            row.dataset.addonId = 'custom-' + Date.now();
+            row.dataset.addonName = name;
+            row.dataset.addonUnit = unit;
+            row.dataset.addonQty = '1';
+            row.dataset.addonPrice = price;
+            row.innerHTML = `
+              <span class="check-circle"><i data-lucide="plus" class="w-4 h-4"></i></span>
+              <div class="flex-1 min-w-0">
+                <b>${name}</b>
+                <div class="text-sm text-muted" data-addon-desc>1 ${unit} · ${window.formatIDR(price)}/bln</div>
+              </div>
+              <button type="button" class="btn btn-sm" data-manage-addon>Kelola</button>
+            `;
+            list.prepend(row);
+            bindAddonRow(row.querySelector('[data-manage-addon]'));
+            document.getElementById('addAddonModal').classList.remove('open');
+            document.querySelector('[data-tab="addons"]')?.click();
+            window.refreshIcons?.();
+            window.reddieToast('Add-on ditambahkan', `${name} aktif instan (prorata periode berjalan).`, 'success');
+          });
+        });
+      });
+    </script>
+  </template>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Audit Log · Reddie Admin</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="Audit log">
+  <div data-shell="admin" data-title="Audit log"></div>
+  <template id="content-template">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="tab-btn active" data-audit-cat="all">Semua <span class="text-xs">5</span></button>
+        <button type="button" class="tab-btn" data-audit-cat="billing">Penagihan & Uang</button>
+        <button type="button" class="tab-btn" data-audit-cat="catalog">Katalog & Harga</button>
+        <button type="button" class="tab-btn" data-audit-cat="access">Akses & Suspend</button>
+        <button type="button" class="tab-btn" data-audit-cat="webhook">Integrasi & Webhook</button>
+      </div>
+      <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+        <select id="auditActorFilter" class="input !w-auto !py-2 text-sm">
+          <option value="all">Semua aktor</option>
+          <option value="rijal@wit.id">rijal@wit.id</option>
+          <option value="finance@wit.id">finance@wit.id</option>
+          <option value="system-cron">system-cron</option>
+        </select>
+        <input id="auditSearch" class="input !w-full sm:!w-56 !py-2" placeholder="Cari ID, org, atau alasan…">
+      </div>
+    </div>
+
+    <section class="card p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="font-bold text-lg">Riwayat Tindakan & Keamanan</h2>
+          <p class="text-sm text-muted">Catatan permanen seluruh tindakan manual admin, perubahan harga, dan job dunning otomatis.</p>
+        </div>
+        <span class="tag" id="auditCount">Menampilkan 5 dari 5 log</span>
+      </div>
+      <div class="table-wrap">
+        <table class="table table-mobile-cards" id="auditTable">
+          <thead>
+            <tr>
+              <th>ID & Waktu (WIB)</th>
+              <th>Aktor</th>
+              <th>Tindakan</th>
+              <th>Target</th>
+              <th>Alasan / Catatan</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-cat="access" data-actor="system-cron" data-id="aud_20261207_091" data-before='{"status":"grace_period","read_only":false}' data-after='{"status":"suspended","read_only":true}'>
+              <td data-label="Waktu"><span class="mono text-xs font-semibold">aud_20261207_091</span><div class="text-xs text-muted">7 Des 2026, 01:02</div></td>
+              <td data-label="Aktor"><span class="tag mono text-xs">system-cron</span></td>
+              <td data-label="Tindakan"><b>subscription.suspended</b></td>
+              <td data-label="Target">UD Berkah Jaya</td>
+              <td data-label="Alasan" class="text-xs text-muted">Melewati batas H+7 untuk INV-2026-0007</td>
+              <td data-label="Diff"><button type="button" class="btn btn-sm" data-audit-diff>Lihat diff</button></td>
+            </tr>
+            <tr data-cat="billing" data-actor="finance@wit.id" data-id="aud_20261206_044" data-before='{"invoice":"INV-2026-0006","status":"due"}' data-after='{"invoice":"INV-2026-0006","status":"paid_manual","ref":"TRF-BCA-0612"}'>
+              <td data-label="Waktu"><span class="mono text-xs font-semibold">aud_20261206_044</span><div class="text-xs text-muted">6 Des 2026, 16:40</div></td>
+              <td data-label="Aktor"><span class="tag badge-info mono text-xs">finance@wit.id</span></td>
+              <td data-label="Tindakan"><b>invoice.marked_paid</b></td>
+              <td data-label="Target">PT Nusantara Medika</td>
+              <td data-label="Alasan" class="text-xs text-muted">Transfer langsung BCA terverifikasi mutasi</td>
+              <td data-label="Diff"><button type="button" class="btn btn-sm" data-audit-diff>Lihat diff</button></td>
+            </tr>
+            <tr data-cat="catalog" data-actor="rijal@wit.id" data-id="aud_20261206_019" data-before='{"plan":"erp-standard","annual_discount_pct":15}' data-after='{"plan":"erp-standard","annual_discount_pct":20}'>
+              <td data-label="Waktu"><span class="mono text-xs font-semibold">aud_20261206_019</span><div class="text-xs text-muted">6 Des 2026, 11:15</div></td>
+              <td data-label="Aktor"><span class="tag badge-danger mono text-xs">rijal@wit.id</span></td>
+              <td data-label="Tindakan"><b>catalog.plan_updated</b></td>
+              <td data-label="Target">Reddie OS ERP · Standard</td>
+              <td data-label="Alasan" class="text-xs text-muted">Samakan diskon tahunan menjadi 20%</td>
+              <td data-label="Diff"><button type="button" class="btn btn-sm" data-audit-diff>Lihat diff</button></td>
+            </tr>
+            <tr data-cat="billing" data-actor="rijal@wit.id" data-id="aud_20261205_082" data-before='{"trial_ends_at":"2026-12-04"}' data-after='{"trial_ends_at":"2026-12-11","days_added":7}'>
+              <td data-label="Waktu"><span class="mono text-xs font-semibold">aud_20261205_082</span><div class="text-xs text-muted">5 Des 2026, 14:22</div></td>
+              <td data-label="Aktor"><span class="tag badge-danger mono text-xs">rijal@wit.id</span></td>
+              <td data-label="Tindakan"><b>trial.extended</b></td>
+              <td data-label="Target">PT Alpha Nusantara</td>
+              <td data-label="Alasan" class="text-xs text-muted">Menunggu approval budget finance untuk modul ERP</td>
+              <td data-label="Diff"><button type="button" class="btn btn-sm" data-audit-diff>Lihat diff</button></td>
+            </tr>
+            <tr data-cat="webhook" data-actor="system-cron" data-id="aud_20261205_011" data-before='{"app":"reddie-erp","http_status":null}' data-after='{"app":"reddie-erp","http_status":502,"retry_queued":true}'>
+              <td data-label="Waktu"><span class="mono text-xs font-semibold">aud_20261205_011</span><div class="text-xs text-muted">5 Des 2026, 09:04</div></td>
+              <td data-label="Aktor"><span class="tag mono text-xs">system-cron</span></td>
+              <td data-label="Tindakan"><b>webhook.delivery_failed</b></td>
+              <td data-label="Target">PT Mitra Logistik</td>
+              <td data-label="Alasan" class="text-xs text-muted">Outbox menjadwalkan retry otomatis</td>
+              <td data-label="Diff"><button type="button" class="btn btn-sm" data-audit-diff>Lihat diff</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="modal" id="auditDiffModal" role="dialog" aria-modal="true" aria-label="Detail Perubahan Audit">
+      <div class="modal-box !w-[min(640px,100%)]">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <div class="eyebrow">DETAIL PERUBAHAN (JSON DIFF)</div>
+            <h2 class="text-lg font-bold mt-1 mono" id="diffEventId">aud_20261207_091</h2>
+          </div>
+          <button type="button" class="tag" data-modal-close aria-label="Tutup">✕</button>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3 mt-5">
+          <div>
+            <div class="eyebrow mb-1.5">SEBELUM</div>
+            <pre id="diffBefore" class="p-3.5 rounded-2xl bg-canvas border border-line text-xs mono overflow-x-auto"></pre>
+          </div>
+          <div>
+            <div class="eyebrow mb-1.5">SESUDAH</div>
+            <pre id="diffAfter" class="p-3.5 rounded-2xl bg-canvas border border-line text-xs mono overflow-x-auto"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        const table = document.getElementById('auditTable');
+        const actorSel = document.getElementById('auditActorFilter');
+        const search = document.getElementById('auditSearch');
+        const btns = document.querySelectorAll('[data-audit-cat]');
+        const countEl = document.getElementById('auditCount');
+        let cat = 'all';
+
+        const filter = () => {
+          const act = actorSel.value;
+          const q = (search.value || '').toLowerCase().trim();
+          const rows = table.querySelectorAll('tbody tr:not(.empty-row)');
+          let vis = 0;
+          rows.forEach((r) => {
+            const ok = (cat === 'all' || r.dataset.cat === cat) &&
+              (act === 'all' || r.dataset.actor === act) &&
+              (!q || r.textContent.toLowerCase().includes(q));
+            r.hidden = !ok;
+            if (ok) vis++;
+          });
+          let emp = table.querySelector('tbody tr.empty-row');
+          if (!emp) {
+            emp = document.createElement('tr');
+            emp.className = 'empty-row';
+            emp.innerHTML = '<td colspan="6" class="text-center py-10 text-sm text-muted">Tidak ada catatan audit yang cocok.</td>';
+            table.querySelector('tbody').appendChild(emp);
+          }
+          emp.hidden = vis > 0;
+          countEl.textContent = `Menampilkan ${vis} dari ${rows.length} log`;
+        };
+
+        btns.forEach((b) => b.addEventListener('click', () => {
+          cat = b.dataset.auditCat;
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          filter();
+        }));
+        actorSel.addEventListener('change', filter);
+        search.addEventListener('input', filter);
+
+        document.querySelectorAll('[data-audit-diff]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const r = btn.closest('tr');
+            document.getElementById('diffEventId').textContent = r.dataset.id;
+            document.getElementById('diffBefore').textContent = JSON.stringify(JSON.parse(r.dataset.before), null, 2);
+            document.getElementById('diffAfter').textContent = JSON.stringify(JSON.parse(r.dataset.after), null, 2);
+            document.getElementById('auditDiffModal').classList.add('open');
+          });
+        });
+      });
+    </script>
+  </template>
+</body>
+</html>

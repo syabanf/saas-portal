@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Invoice Pelanggan · Reddie Admin</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="Invoice">
+  <div data-shell="admin" data-title="Invoice"></div>
+  <template id="content-template">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div class="flex flex-wrap gap-2">
+        <button type="button" class="tab-btn active" data-inv-status="all">Semua <span class="text-xs">5</span></button>
+        <button type="button" class="tab-btn" data-inv-status="paid">Lunas</button>
+        <button type="button" class="tab-btn" data-inv-status="due">Belum dibayar</button>
+        <button type="button" class="tab-btn" data-inv-status="late">Terlambat</button>
+        <button type="button" class="tab-btn" data-inv-status="void">Dibatalkan</button>
+      </div>
+      <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+        <select id="adminInvPeriod" class="input !w-auto !py-2 text-sm">
+          <option value="all">Semua periode</option>
+          <option value="des">Desember 2026</option>
+          <option value="nov">November 2026</option>
+        </select>
+        <input id="adminInvSearch" class="input !w-full sm:!w-64 !py-2" placeholder="Cari nomor invoice atau PT…">
+      </div>
+    </div>
+
+    <section class="card p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="font-bold text-lg">Penagihan & Faktur PT WIT</h2>
+          <p class="text-sm text-muted">Setiap invoice mencakup DPP + PPN 11%. Pembayaran manual wajib mencantumkan referensi & alasan.</p>
+        </div>
+        <span class="tag" id="adminInvCount">Menampilkan 5 dari 5 invoice</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table table-mobile-cards" id="adminInvTable">
+          <thead>
+            <tr>
+              <th>Invoice</th>
+              <th>Organisasi</th>
+              <th>Terbit / Jatuh Tempo</th>
+              <th>DPP + PPN 11%</th>
+              <th>Status</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-status="due" data-period="des" data-inv="INV-2026-0012" data-org="PT Alpha Nusantara" data-total="Rp2.220.000">
+              <td data-label="Invoice"><a href="../portal/invoice-detail.html?id=INV-2026-0012" class="mono font-semibold link-inline">INV-2026-0012</a></td>
+              <td data-label="Organisasi"><b>PT Alpha Nusantara</b><div class="text-xs text-muted">Reddie Agent Pro</div></td>
+              <td data-label="Tanggal">1 Des · JT 10 Des 2026</td>
+              <td data-label="Total"><b>Rp2.220.000</b><div class="text-[11px] text-muted">DPP Rp2.000.000</div></td>
+              <td data-label="Status"><span class="tag badge-danger" data-inv-badge>Belum dibayar</span></td>
+              <td data-label="Aksi" class="flex flex-wrap gap-1.5">
+                <button type="button" class="btn btn-sm btn-primary" data-mark-paid>Tandai lunas</button>
+                <a href="../portal/invoice-detail.html?id=INV-2026-0012" class="btn btn-sm">PDF</a>
+              </td>
+            </tr>
+            <tr data-status="late" data-period="des" data-inv="INV-2026-0014" data-org="PT Mitra Logistik" data-total="Rp6.658.890">
+              <td data-label="Invoice"><a href="../portal/invoice-detail.html?id=INV-2026-0012" class="mono font-semibold link-inline">INV-2026-0014</a></td>
+              <td data-label="Organisasi"><b>PT Mitra Logistik</b><div class="text-xs text-muted">Reddie OS ERP Pro</div></td>
+              <td data-label="Tanggal">28 Nov · JT 5 Des 2026</td>
+              <td data-label="Total"><b>Rp6.658.890</b><div class="text-[11px] text-muted">DPP Rp5.999.000</div></td>
+              <td data-label="Status"><span class="tag badge-warning" data-inv-badge>Terlambat (H+2)</span></td>
+              <td data-label="Aksi" class="flex flex-wrap gap-1.5">
+                <button type="button" class="btn btn-sm btn-primary" data-mark-paid>Tandai lunas</button>
+                <a href="../portal/invoice-detail.html?id=INV-2026-0008" class="btn btn-sm">PDF</a>
+              </td>
+            </tr>
+            <tr data-status="late" data-period="nov" data-inv="INV-2026-0007" data-org="UD Berkah Jaya" data-total="Rp2.220.000">
+              <td data-label="Invoice"><a href="../portal/invoice-detail.html?id=INV-2026-0008" class="mono font-semibold link-inline">INV-2026-0007</a></td>
+              <td data-label="Organisasi"><b>UD Berkah Jaya</b><div class="text-xs text-muted">Reddie Agent Pro</div></td>
+              <td data-label="Tanggal">20 Nov · JT 27 Nov 2026</td>
+              <td data-label="Total"><b>Rp2.220.000</b><div class="text-[11px] text-muted">DPP Rp2.000.000</div></td>
+              <td data-label="Status"><span class="tag badge-danger" data-inv-badge>Terlambat (H+10)</span></td>
+              <td data-label="Aksi" class="flex flex-wrap gap-1.5">
+                <button type="button" class="btn btn-sm btn-primary" data-mark-paid>Tandai lunas</button>
+                <a href="../portal/invoice-detail.html?id=INV-2026-0008" class="btn btn-sm">PDF</a>
+              </td>
+            </tr>
+            <tr data-status="paid" data-period="nov" data-inv="INV-2026-0011" data-org="PT Alpha Nusantara" data-total="Rp2.220.000">
+              <td data-label="Invoice"><a href="../portal/invoice-detail.html?id=INV-2026-0011" class="mono font-semibold link-inline">INV-2026-0011</a></td>
+              <td data-label="Organisasi"><b>PT Alpha Nusantara</b><div class="text-xs text-muted">Reddie Agent Pro</div></td>
+              <td data-label="Tanggal">1 Nov · Lunas 3 Nov 2026</td>
+              <td data-label="Total"><b>Rp2.220.000</b><div class="text-[11px] text-muted">Xendit QRIS</div></td>
+              <td data-label="Status"><span class="tag badge-success" data-inv-badge>Lunas</span></td>
+              <td data-label="Aksi"><a href="../portal/invoice-detail.html?id=INV-2026-0011" class="btn btn-sm">Kwitansi</a></td>
+            </tr>
+            <tr data-status="void" data-period="nov" data-inv="INV-2026-0010" data-org="CV Sinar Niaga" data-total="Rp553.890">
+              <td data-label="Invoice"><span class="mono font-semibold">INV-2026-0010</span></td>
+              <td data-label="Organisasi"><b>CV Sinar Niaga</b><div class="text-xs text-muted">Reddie OS ERP Basic</div></td>
+              <td data-label="Tanggal">1 Nov · Dibatalkan 2 Nov</td>
+              <td data-label="Total"><b>Rp553.890</b><div class="text-[11px] text-muted">Batal · Pindah trial</div></td>
+              <td data-label="Status"><span class="tag badge-neutral" data-inv-badge>Dibatalkan</span></td>
+              <td data-label="Aksi"><span class="text-xs text-muted">Arsip</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="modal" id="markPaidModal" role="dialog" aria-modal="true" aria-label="Tandai Lunas Manual">
+      <div class="modal-box">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <div class="eyebrow">TINDAKAN FINANCE (US-42)</div>
+            <h2 class="text-xl font-bold mt-1">Tandai invoice lunas manual</h2>
+            <p class="text-xs text-muted mt-0.5"><span id="mpInv" class="mono font-bold"></span> · <span id="mpOrg"></span> · <b id="mpTotal"></b></p>
+          </div>
+          <button type="button" class="tag" data-modal-close aria-label="Tutup">✕</button>
+        </div>
+        <form id="markPaidForm" class="space-y-4 mt-5">
+          <label class="block text-sm font-semibold">Nomor referensi transfer / bukti bayar (wajib)
+            <input id="mpRef" class="input mt-1.5 mono" placeholder="Contoh: TRF-BCA-20261207-8812" required>
+          </label>
+          <label class="block text-sm font-semibold">Alasan pelunasan manual (wajib untuk Audit Log)
+            <textarea id="mpReason" rows="2" class="input mt-1.5" placeholder="Contoh: Transfer langsung ke rekening PT WIT karena limit VA" required></textarea>
+          </label>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" class="btn" data-modal-close>Batal</button>
+            <button type="submit" class="btn btn-primary">Konfirmasi lunas & aktifkan →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        const table = document.getElementById('adminInvTable');
+        const periodSel = document.getElementById('adminInvPeriod');
+        const search = document.getElementById('adminInvSearch');
+        const btns = document.querySelectorAll('[data-inv-status]');
+        const countEl = document.getElementById('adminInvCount');
+        let st = 'all';
+
+        const filter = () => {
+          const p = periodSel.value;
+          const q = (search.value || '').toLowerCase().trim();
+          const rows = table.querySelectorAll('tbody tr:not(.empty-row)');
+          let vis = 0;
+          rows.forEach((r) => {
+            const ok = (st === 'all' || r.dataset.status === st) &&
+              (p === 'all' || r.dataset.period === p) &&
+              (!q || r.textContent.toLowerCase().includes(q));
+            r.hidden = !ok;
+            if (ok) vis++;
+          });
+          let emp = table.querySelector('tbody tr.empty-row');
+          if (!emp) {
+            emp = document.createElement('tr');
+            emp.className = 'empty-row';
+            emp.innerHTML = '<td colspan="6" class="text-center py-10 text-sm text-muted">Tidak ada invoice yang sesuai filter.</td>';
+            table.querySelector('tbody').appendChild(emp);
+          }
+          emp.hidden = vis > 0;
+          countEl.textContent = `Menampilkan ${vis} dari ${rows.length} invoice`;
+        };
+
+        btns.forEach((b) => b.addEventListener('click', () => {
+          st = b.dataset.invStatus;
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          filter();
+        }));
+        periodSel.addEventListener('change', filter);
+        search.addEventListener('input', filter);
+
+        let targetRow = null;
+        document.querySelectorAll('[data-mark-paid]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            targetRow = btn.closest('tr');
+            document.getElementById('mpInv').textContent = targetRow.dataset.inv;
+            document.getElementById('mpOrg').textContent = targetRow.dataset.org;
+            document.getElementById('mpTotal').textContent = targetRow.dataset.total;
+            document.getElementById('mpRef').value = '';
+            document.getElementById('mpReason').value = '';
+            document.getElementById('markPaidModal').classList.add('open');
+          });
+        });
+
+        document.getElementById('markPaidForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!targetRow) return;
+          const ref = document.getElementById('mpRef').value.trim();
+          targetRow.dataset.status = 'paid';
+          const badge = targetRow.querySelector('[data-inv-badge]');
+          badge.className = 'tag badge-success';
+          badge.textContent = 'Lunas (Manual)';
+          const btn = targetRow.querySelector('[data-mark-paid]');
+          if (btn) btn.remove();
+          document.getElementById('markPaidModal').classList.remove('open');
+          window.reddieToast('Invoice ditandai lunas', `${targetRow.dataset.inv} · Ref ${ref} tercatat di Audit Log.`, 'success');
+          filter();
+        });
+      });
+    </script>
+  </template>
+</body>
+</html>

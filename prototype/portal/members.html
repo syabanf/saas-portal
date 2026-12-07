@@ -1,1 +1,344 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Anggota · Reddie</title><link rel="stylesheet" href="../assets/wit.css"><script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="../assets/config.js"></script><script src="https://unpkg.com/lucide@0.468.0"></script><script defer src="../assets/app.js"></script></head><body data-active="Anggota"><div data-shell data-title="Anggota"><!-- devl: Anggota --></div><template id="content-template"><!-- devl: Members & Roles + Invite Teammates --><div class="grid sm:grid-cols-3 gap-4 mb-5"><div class="card p-5"><div class="eyebrow">ANGGOTA</div><div class="text-2xl font-bold mt-2">8 <span class="text-sm text-muted font-normal">anggota</span></div></div><div class="card p-5"><div class="eyebrow">KUOTA USER ERP</div><div class="text-2xl font-bold mt-2">8 / 10</div><div class="progress mt-3"><i style="width:80%"></i></div></div><div class="card p-5 flex items-center"><button class="btn btn-primary w-full" data-modal-open="inviteModal">＋ Undang anggota</button></div></div><div class="card p-5"><div class="flex justify-between items-center mb-5"><div><h2 class="font-bold">Anggota organisasi</h2><p class="text-sm text-muted">Kelola peran dan akses aplikasi.</p></div><button class="tag">Semua peran⌄</button></div><div class="table-wrap"><table class="table table-mobile-cards"><thead><tr><th>Anggota</th><th>Peran</th><th>Akses aplikasi</th><th>Status</th><th></th></tr></thead><tbody><tr><td data-label="Anggota"><b>Andi Pratama</b><div class="text-xs text-muted">andi@alpha.co.id</div></td><td data-label="Peran">Pemilik</td><td data-label="Akses">Agent · ERP</td><td data-label="Status"><span class="tag">Aktif</span></td><td data-label="Aksi"><button class="tag">•••</button></td></tr><tr><td data-label="Anggota"><b>Dewi Lestari</b><div class="text-xs text-muted">dewi@alpha.co.id</div></td><td data-label="Peran">Admin</td><td data-label="Akses">Agent · ERP</td><td data-label="Status"><span class="tag">Aktif</span></td><td data-label="Aksi"><button class="tag">•••</button></td></tr><tr><td data-label="Anggota"><b>Budi Santoso</b><div class="text-xs text-muted">budi@alpha.co.id</div></td><td data-label="Peran">Finance</td><td data-label="Akses">ERP</td><td data-label="Status"><span class="tag">Aktif</span></td><td data-label="Aksi"><button class="tag">•••</button></td></tr><tr><td data-label="Anggota"><b>Sari Putri</b><div class="text-xs text-muted">sari@alpha.co.id</div></td><td data-label="Peran">Anggota</td><td data-label="Akses">Agent</td><td data-label="Status"><span class="tag">Undangan terkirim</span></td><td data-label="Aksi"><button class="tag">•••</button></td></tr></tbody></table></div></div><div class="modal" id="inviteModal"><div class="modal-box"><div class="flex justify-between"><div><div class="eyebrow">ANGGOTA BARU</div><h2 class="text-xl font-bold mt-1">Undang ke organisasi</h2></div><button class="tag" data-modal-close>✕</button></div><label class="block text-sm font-semibold mt-5">Email<input class="input mt-2" placeholder="nama@perusahaan.id"></label><label class="block text-sm font-semibold mt-4">Peran<select class="input mt-2"><option>Admin</option><option>Finance</option><option>Anggota</option><option>Viewer</option></select></label><div class="text-sm font-semibold mt-5">Akses aplikasi</div><div class="flex gap-4 mt-2 text-sm"><label><input type="checkbox" checked> Reddie Agent</label><label><input type="checkbox"> Reddie OS ERP</label></div><button class="btn btn-primary w-full mt-6" onclick="this.textContent='Undangan terkirim ✓'">Kirim undangan →</button></div></div></template></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Anggota · Reddie</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="Anggota">
+  <div data-shell data-title="Anggota"></div>
+  <template id="content-template">
+    <div class="alert-banner warning mb-5" id="quotaFullBanner" hidden>
+      <div class="alert-icon text-warning"><i data-lucide="users"></i></div>
+      <div class="flex-1 min-w-[200px]">
+        <div class="font-bold text-sm">Kuota kursi Reddie OS ERP penuh (10 / 10)</div>
+        <div class="text-xs text-muted mt-0.5">Tambahkan add-on kursi pengguna sebelum memberi akses ERP ke anggota baru (US-11).</div>
+      </div>
+      <a href="subscriptions.html?tab=addons" class="btn btn-sm btn-primary">Tambah kursi add-on →</a>
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-4 mb-5">
+      <section class="card p-5">
+        <div class="eyebrow">ANGGOTA</div>
+        <div class="text-2xl font-bold mt-2 metric-val"><span id="memTotalCount">8</span> <span class="text-sm text-muted font-normal">anggota</span></div>
+      </section>
+      <section class="card p-5">
+        <div class="eyebrow">KUOTA USER ERP</div>
+        <div class="text-2xl font-bold mt-2 metric-val"><span id="memErpUsed">8</span> / 10</div>
+        <div class="progress progress-warn mt-3" id="memErpBar"><i style="width:80%"></i></div>
+      </section>
+      <section class="card p-5 flex items-center">
+        <button type="button" class="btn btn-primary w-full" id="openInviteBtn" data-modal-open="inviteModal">
+          <i data-lucide="user-plus"></i><span>Undang anggota</span>
+        </button>
+      </section>
+    </div>
+
+    <section class="card p-5">
+      <div class="flex flex-wrap justify-between items-center gap-3 mb-5">
+        <div>
+          <h2 class="font-bold text-lg">Anggota organisasi</h2>
+          <p class="text-sm text-muted">Kelola peran dan izin akses aplikasi (pencabutan berlaku instan via webhook).</p>
+        </div>
+        <div class="flex flex-wrap gap-2 w-full sm:w-auto">
+          <select id="memRoleFilter" class="input !w-auto !py-2 text-sm font-semibold" aria-label="Filter peran anggota">
+            <option value="all">Semua peran</option>
+            <option value="Pemilik">Pemilik</option>
+            <option value="Admin">Admin</option>
+            <option value="Finance">Finance</option>
+            <option value="Anggota">Anggota</option>
+          </select>
+          <input id="memSearch" class="input !w-full sm:!w-52 !py-2" placeholder="Cari nama atau email…">
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="table table-mobile-cards" id="memTable">
+          <thead>
+            <tr>
+              <th>Anggota</th>
+              <th>Peran</th>
+              <th>Akses aplikasi</th>
+              <th>Status</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-role="Pemilik" data-name="Andi Pratama" data-email="andi@alpha.co.id" data-agent="true" data-erp="true" data-status="Aktif">
+              <td data-label="Anggota"><b>Andi Pratama</b><div class="text-xs text-muted">andi@alpha.co.id</div></td>
+              <td data-label="Peran" data-col-role>Pemilik</td>
+              <td data-label="Akses" data-col-apps>Agent · ERP</td>
+              <td data-label="Status"><span class="tag badge-success" data-col-status>Aktif</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-manage-member aria-label="Atur Andi Pratama">•••</button></td>
+            </tr>
+            <tr data-role="Admin" data-name="Dewi Lestari" data-email="dewi@alpha.co.id" data-agent="true" data-erp="true" data-status="Aktif">
+              <td data-label="Anggota"><b>Dewi Lestari</b><div class="text-xs text-muted">dewi@alpha.co.id</div></td>
+              <td data-label="Peran" data-col-role>Admin</td>
+              <td data-label="Akses" data-col-apps>Agent · ERP</td>
+              <td data-label="Status"><span class="tag badge-success" data-col-status>Aktif</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-manage-member aria-label="Atur Dewi Lestari">•••</button></td>
+            </tr>
+            <tr data-role="Finance" data-name="Budi Santoso" data-email="budi@alpha.co.id" data-agent="false" data-erp="true" data-status="Aktif">
+              <td data-label="Anggota"><b>Budi Santoso</b><div class="text-xs text-muted">budi@alpha.co.id</div></td>
+              <td data-label="Peran" data-col-role>Finance</td>
+              <td data-label="Akses" data-col-apps>ERP</td>
+              <td data-label="Status"><span class="tag badge-success" data-col-status>Aktif</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-manage-member aria-label="Atur Budi Santoso">•••</button></td>
+            </tr>
+            <tr data-role="Anggota" data-name="Sari Putri" data-email="sari@alpha.co.id" data-agent="true" data-erp="false" data-status="Undangan terkirim">
+              <td data-label="Anggota"><b>Sari Putri</b><div class="text-xs text-muted">sari@alpha.co.id</div></td>
+              <td data-label="Peran" data-col-role>Anggota</td>
+              <td data-label="Akses" data-col-apps>Agent</td>
+              <td data-label="Status"><span class="tag badge-info" data-col-status>Undangan terkirim</span></td>
+              <td data-label="Aksi"><button type="button" class="btn btn-sm" data-manage-member aria-label="Atur Sari Putri">•••</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="modal" id="inviteModal" role="dialog" aria-modal="true" aria-label="Undang Anggota Baru">
+      <div class="modal-box">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <div class="eyebrow">ANGGOTA BARU (US-11)</div>
+            <h2 class="text-xl font-bold mt-1">Undang ke organisasi</h2>
+          </div>
+          <button type="button" class="tag" data-modal-close aria-label="Tutup">✕</button>
+        </div>
+        <div class="mt-4 p-3 rounded-xl bg-canvas border border-line text-xs flex justify-between items-center" id="inviteQuotaInfo">
+          <span>Sisa kuota kursi ERP</span>
+          <b id="inviteErpRemain" class="mono">2 kursi tersisa (8 / 10)</b>
+        </div>
+        <form id="inviteForm" class="space-y-4 mt-4">
+          <label class="block text-sm font-semibold">Email kerja
+            <input id="invMemEmail" type="email" class="input mt-1.5" placeholder="nama@perusahaan.id" required>
+          </label>
+          <label class="block text-sm font-semibold">Peran
+            <select id="invMemRole" class="input mt-1.5">
+              <option>Admin</option>
+              <option>Finance</option>
+              <option selected>Anggota</option>
+            </select>
+          </label>
+          <div>
+            <div class="text-sm font-semibold mb-2">Akses aplikasi</div>
+            <div class="flex flex-wrap gap-4 text-sm">
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="invMemAgent" checked> Reddie Agent</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="invMemErp" checked> Reddie OS ERP</label>
+            </div>
+          </div>
+          <div id="inviteQuotaBlockErr" class="alert-banner danger !p-3 text-xs" hidden>
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-accent shrink-0"></i>
+            <span class="flex-1">Kuota user Reddie OS ERP penuh (10/10). Hapus centang ERP atau beli add-on kursi.</span>
+            <a href="subscriptions.html?tab=addons" class="font-bold underline">Add-on</a>
+          </div>
+          <button type="submit" class="btn btn-primary w-full">Kirim undangan (berlaku 7 hari) →</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal" id="manageMemberModal" role="dialog" aria-modal="true" aria-label="Atur Akses Anggota">
+      <div class="modal-box">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <div class="eyebrow">ATUR PERAN & AKSES (US-12)</div>
+            <h2 class="text-xl font-bold mt-1" id="mmName">Dewi Lestari</h2>
+            <p class="text-xs text-muted mt-0.5" id="mmEmail"></p>
+          </div>
+          <button type="button" class="tag" data-modal-close aria-label="Tutup">✕</button>
+        </div>
+        <form id="manageMemberForm" class="space-y-4 mt-5">
+          <label class="block text-sm font-semibold">Peran
+            <select id="mmRole" class="input mt-1.5">
+              <option>Pemilik</option>
+              <option>Admin</option>
+              <option>Finance</option>
+              <option>Anggota</option>
+            </select>
+          </label>
+          <div>
+            <div class="text-sm font-semibold mb-2">Akses aplikasi</div>
+            <div class="flex flex-wrap gap-4 text-sm">
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="mmAgent"> Reddie Agent</label>
+              <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="mmErp"> Reddie OS ERP</label>
+            </div>
+          </div>
+          <div class="flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-line">
+            <div class="flex gap-2">
+              <button type="button" class="btn btn-sm" id="mmResendBtn" hidden>Kirim ulang undangan</button>
+              <button type="button" class="btn btn-sm text-accent" id="mmRevokeBtn">Cabut anggota</button>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Simpan akses →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        let totalMembers = 8;
+        let erpUsed = 8;
+        const maxErp = 10;
+
+        const updateCounters = () => {
+          document.getElementById('memTotalCount').textContent = totalMembers;
+          document.getElementById('memErpUsed').textContent = erpUsed;
+          const pct = Math.min(100, Math.round((erpUsed / maxErp) * 100));
+          const bar = document.getElementById('memErpBar');
+          bar.classList.toggle('progress-warn', pct >= 80 && pct < 100);
+          bar.classList.toggle('progress-danger', pct >= 100);
+          bar.querySelector('i').style.width = `${pct}%`;
+
+          const remain = Math.max(0, maxErp - erpUsed);
+          document.getElementById('inviteErpRemain').textContent = remain > 0
+            ? `${remain} kursi tersisa (${erpUsed} / ${maxErp})`
+            : `Penuh (${erpUsed} / ${maxErp})`;
+          document.getElementById('quotaFullBanner').hidden = erpUsed < maxErp;
+          window.refreshIcons?.();
+        };
+
+        const table = document.getElementById('memTable');
+        const roleFilter = document.getElementById('memRoleFilter');
+        const memSearch = document.getElementById('memSearch');
+
+        const filterMembers = () => {
+          const rf = roleFilter.value;
+          const q = (memSearch.value || '').toLowerCase().trim();
+          const rows = [...table.querySelectorAll('tbody tr:not(.empty-row)')];
+          let vis = 0;
+          rows.forEach((r) => {
+            const ok = (rf === 'all' || r.dataset.role === rf) && (!q || r.textContent.toLowerCase().includes(q));
+            r.hidden = !ok;
+            if (ok) vis++;
+          });
+          let emp = table.querySelector('tbody tr.empty-row');
+          if (!emp) {
+            emp = document.createElement('tr');
+            emp.className = 'empty-row';
+            emp.innerHTML = '<td colspan="5" class="text-center py-10 text-sm text-muted">Tidak ada anggota yang sesuai pencarian.</td>';
+            table.querySelector('tbody').appendChild(emp);
+          }
+          emp.hidden = vis > 0;
+        };
+
+        roleFilter.addEventListener('change', filterMembers);
+        memSearch.addEventListener('input', filterMembers);
+
+        let curRow = null;
+        const bindMemberBtn = (btn) => {
+          btn.addEventListener('click', () => {
+            curRow = btn.closest('tr');
+            document.getElementById('mmName').textContent = curRow.dataset.name;
+            document.getElementById('mmEmail').textContent = curRow.dataset.email;
+            document.getElementById('mmRole').value = curRow.dataset.role;
+            document.getElementById('mmAgent').checked = curRow.dataset.agent === 'true';
+            document.getElementById('mmErp').checked = curRow.dataset.erp === 'true';
+            document.getElementById('mmResendBtn').hidden = curRow.dataset.status !== 'Undangan terkirim';
+            document.getElementById('manageMemberModal').classList.add('open');
+          });
+        };
+        document.querySelectorAll('[data-manage-member]').forEach(bindMemberBtn);
+
+        const formatApps = (ag, erp) => {
+          const arr = [];
+          if (ag) arr.push('Agent');
+          if (erp) arr.push('ERP');
+          return arr.length ? arr.join(' · ') : 'Tidak ada akses';
+        };
+
+        document.getElementById('manageMemberForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!curRow) return;
+          const hadErp = curRow.dataset.erp === 'true';
+          const nextErp = document.getElementById('mmErp').checked;
+          if (!hadErp && nextErp && erpUsed >= maxErp) {
+            window.reddieToast('Kuota ERP penuh', 'Tambah kursi add-on sebelum memberi akses ERP baru.', 'warning');
+            return;
+          }
+          if (!hadErp && nextErp) erpUsed++;
+          if (hadErp && !nextErp && erpUsed > 0) erpUsed--;
+
+          const nextRole = document.getElementById('mmRole').value;
+          const nextAg = document.getElementById('mmAgent').checked;
+          curRow.dataset.role = nextRole;
+          curRow.dataset.agent = String(nextAg);
+          curRow.dataset.erp = String(nextErp);
+          curRow.querySelector('[data-col-role]').textContent = nextRole;
+          curRow.querySelector('[data-col-apps]').textContent = formatApps(nextAg, nextErp);
+          document.getElementById('manageMemberModal').classList.remove('open');
+          updateCounters();
+          filterMembers();
+          window.reddieToast('Akses anggota diperbarui', `Perubahan hak akses ${curRow.dataset.name} langsung berlaku.`, 'success');
+        });
+
+        document.getElementById('mmResendBtn')?.addEventListener('click', () => {
+          if (!curRow) return;
+          window.reddieToast('Undangan diperbarui', `Tautan baru dikirim ke ${curRow.dataset.email} (tautan lama nonaktif).`, 'info');
+        });
+
+        document.getElementById('mmRevokeBtn')?.addEventListener('click', () => {
+          if (!curRow) return;
+          if (curRow.dataset.erp === 'true' && erpUsed > 0) erpUsed--;
+          if (totalMembers > 0) totalMembers--;
+          const nm = curRow.dataset.name;
+          curRow.remove();
+          document.getElementById('manageMemberModal').classList.remove('open');
+          updateCounters();
+          filterMembers();
+          window.reddieToast('Akses anggota dicabut', `Webhook member.access_revoked dikirim untuk ${nm}.`, 'warning');
+        });
+
+        document.getElementById('inviteForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const email = document.getElementById('invMemEmail').value.trim();
+          const role = document.getElementById('invMemRole').value;
+          const wantAg = document.getElementById('invMemAgent').checked;
+          const wantErp = document.getElementById('invMemErp').checked;
+          const errBox = document.getElementById('inviteQuotaBlockErr');
+
+          if (wantErp && erpUsed >= maxErp) {
+            errBox.hidden = false;
+            window.refreshIcons?.();
+            return;
+          }
+          errBox.hidden = true;
+
+          const nameGuess = email.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+          const tr = document.createElement('tr');
+          tr.dataset.role = role;
+          tr.dataset.name = nameGuess;
+          tr.dataset.email = email;
+          tr.dataset.agent = String(wantAg);
+          tr.dataset.erp = String(wantErp);
+          tr.dataset.status = 'Undangan terkirim';
+          tr.innerHTML = `
+            <td data-label="Anggota"><b>${nameGuess}</b><div class="text-xs text-muted">${email}</div></td>
+            <td data-label="Peran" data-col-role>${role}</td>
+            <td data-label="Akses" data-col-apps>${formatApps(wantAg, wantErp)}</td>
+            <td data-label="Status"><span class="tag badge-info" data-col-status>Undangan terkirim</span></td>
+            <td data-label="Aksi"><button type="button" class="btn btn-sm" data-manage-member>•••</button></td>
+          `;
+          table.querySelector('tbody').appendChild(tr);
+          bindMemberBtn(tr.querySelector('[data-manage-member]'));
+
+          totalMembers++;
+          if (wantErp) erpUsed++;
+          updateCounters();
+          filterMembers();
+          document.getElementById('inviteModal').classList.remove('open');
+          e.target.reset();
+          window.reddieToast('Undangan terkirim', `Tautan berlaku 7 hari untuk ${email}.`, 'success');
+        });
+
+        updateCounters();
+      });
+    </script>
+  </template>
+</body>
+</html>

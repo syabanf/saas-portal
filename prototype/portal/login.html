@@ -1,1 +1,71 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Masuk · Reddie</title><link rel="stylesheet" href="../assets/wit.css"><script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="../assets/config.js"></script><script src="https://unpkg.com/lucide@0.468.0"></script><script defer src="../assets/app.js"></script></head><body data-active=""><div data-auth data-shell data-title="Masuk"><!-- devl: Masuk --></div><template id="content-template"><!-- BoardUI: Auth Card --><div class="auth-shell"><div class="card auth-card"><div class="text-2xl font-bold">Reddie<span class="text-accent">.</span></div><h1 class="text-2xl font-bold mt-8">Selamat datang kembali</h1><p class="text-muted mt-2">Masuk ke portal organisasi Anda.</p><form class="space-y-4 mt-7"><label class="block text-sm font-semibold">Email<input class="input mt-2" type="email" placeholder="nama@perusahaan.id"></label><label class="block text-sm font-semibold">Kata sandi<input class="input mt-2" type="password" placeholder="••••••••"></label><div class="flex justify-between text-sm"><label><input type="checkbox"> Ingat saya</label><a class="text-accent" href="verify-email.html">Lupa kata sandi?</a></div><a class="btn btn-primary w-full" href="launcher.html">Masuk ke portal →</a></form><p class="text-center text-sm text-muted mt-6">Belum punya akun? <a class="font-bold" href="signup.html">Daftar</a></p></div></div></template></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Masuk · Reddie</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="">
+  <div data-auth data-shell data-title="Masuk"></div>
+  <template id="content-template">
+    <div class="auth-shell">
+      <div class="card auth-card">
+        <div class="flex items-center justify-between">
+          <a href="../index.html" class="text-2xl font-bold tracking-[-.04em]">Reddie<span class="text-accent">.</span></a>
+          <a href="../index.html" class="tag text-xs">Peta layar</a>
+        </div>
+        <h1 class="text-2xl font-bold mt-7 tracking-tight">Selamat datang kembali</h1>
+        <p class="text-muted text-sm mt-2">Masuk sekali untuk mengakses Reddie Agent dan Reddie OS ERP organisasi Anda.</p>
+
+        <a href="launcher.html" class="btn w-full mt-6">
+          <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.2-.9 2.3-2 3l3.2 2.5c1.9-1.7 3-4.3 3-7.4 0-.7-.1-1.4-.2-2H12z"/>
+            <path fill="#4285F4" d="M12 22c2.7 0 5-0.9 6.6-2.4l-3.2-2.5c-.9.6-2 .9-3.4.9-2.6 0-4.8-1.7-5.6-4.1H3.1v2.6C4.8 19.8 8.1 22 12 22z"/>
+            <path fill="#FBBC05" d="M6.4 13.9c-.2-.6-.3-1.2-.3-1.9s.1-1.3.3-1.9V7.5H3.1C2.4 8.9 2 10.4 2 12s.4 3.1 1.1 4.5l3.3-2.6z"/>
+            <path fill="#34A853" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.8-2.8C17 3 14.7 2 12 2 8.1 2 4.8 4.2 3.1 7.5l3.3 2.6c.8-2.4 3-4.2 5.6-4.2z"/>
+          </svg>
+          <span>Lanjutkan dengan Google</span>
+        </a>
+
+        <div class="flex items-center gap-3 my-5">
+          <div class="h-px bg-line flex-1"></div>
+          <span class="text-xs text-muted font-semibold">ATAU DENGAN EMAIL</span>
+          <div class="h-px bg-line flex-1"></div>
+        </div>
+
+        <form id="loginForm" class="space-y-4">
+          <label class="block text-sm font-semibold">Email
+            <input class="input mt-1.5" type="email" value="andi@alpha.co.id" placeholder="nama@perusahaan.id" required>
+          </label>
+          <label class="block text-sm font-semibold">Kata sandi
+            <input class="input mt-1.5" type="password" value="••••••••" placeholder="••••••••" required>
+          </label>
+          <div class="flex justify-between items-center text-sm">
+            <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" checked> Ingat saya</label>
+            <a class="text-accent font-semibold hover:underline" href="forgot-password.html">Lupa kata sandi?</a>
+          </div>
+          <button type="submit" class="btn btn-primary w-full">Masuk ke portal →</button>
+        </form>
+
+        <p class="text-center text-sm text-muted mt-6">
+          Belum punya akun? <a class="font-bold text-ink link-inline" href="signup.html">Daftar gratis</a>
+        </p>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        document.getElementById('loginForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          window.location.href = 'launcher.html';
+        });
+      });
+    </script>
+  </template>
+</body>
+</html>

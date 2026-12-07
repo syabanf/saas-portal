@@ -1,1 +1,205 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Harga & Paket · Reddie</title><link rel="stylesheet" href="../assets/wit.css"><script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="../assets/config.js"></script><script src="https://unpkg.com/lucide@0.468.0"></script><script defer src="../assets/app.js"></script></head><body data-active=""><div data-shell data-title="Harga & Paket"><!-- devl: Harga & Paket --></div><template id="content-template"><!-- devl: Pricing Table --><div class="flex flex-wrap justify-between items-center gap-4 mb-6"><p class="text-muted">Paket fleksibel untuk setiap tahap pertumbuhan.</p><div class="inline-flex card !rounded-full p-1"><button class="tab-btn active" data-billing-toggle="month">Bulanan</button><button class="tab-btn" data-billing-toggle="year">Tahunan −20%</button></div></div><h2 class="font-bold text-xl mb-4">Reddie Agent</h2><div class="grid md:grid-cols-3 gap-4"><article class="card p-6"><div class="eyebrow">STARTER</div><h3 class="text-xl font-bold mt-3">Starter</h3><p class="text-sm text-muted mt-2">1 agent · automasi dasar</p><div class="text-2xl font-bold mt-5 price" data-month-price="1000000">Rp1.000.000/bln</div><div class="text-xs text-muted mt-1">Belum termasuk PPN 11%</div><a class="btn  w-full mt-5" href="checkout.html">Pilih Starter</a></article><article class="card p-6"><div class="eyebrow">PRO</div><h3 class="text-xl font-bold mt-3">Pro</h3><p class="text-sm text-muted mt-2">5 agent · API & Telegram</p><div class="text-2xl font-bold mt-5 price" data-month-price="2000000">Rp2.000.000/bln</div><div class="text-xs text-muted mt-1">Belum termasuk PPN 11%</div><a class="btn btn-primary w-full mt-5" href="checkout.html">Pilih Pro</a></article><article class="card p-6"><div class="eyebrow">ENTERPRISE</div><h3 class="text-xl font-bold mt-3">Enterprise</h3><p class="text-sm text-muted mt-2">10+ agent · SSO · SLA</p><div class="text-2xl font-bold mt-5 price" data-month-price="0">Hubungi Sales</div><div class="text-xs text-muted mt-1">Belum termasuk PPN 11%</div><a class="btn  w-full mt-5" href="checkout.html">Hubungi Sales</a></article></div><h2 class="font-bold text-xl mt-9 mb-4">Reddie OS ERP</h2><div class="grid md:grid-cols-3 gap-4"><article class="card p-6"><div class="eyebrow">BASIC</div><h3 class="text-xl font-bold mt-3">Basic</h3><p class="text-sm text-muted mt-2">10 user · 50 GB</p><div class="text-2xl font-bold mt-5 price" data-month-price="499000">Rp499.000/bln</div><div class="text-xs text-muted mt-1">Belum termasuk PPN 11%</div><a class="btn w-full mt-5" href="checkout.html">Pilih Basic</a></article><article class="card p-6"><div class="eyebrow">STANDARD</div><h3 class="text-xl font-bold mt-3">Standard</h3><p class="text-sm text-muted mt-2">50 user · Finance, CRM · 500 GB</p><div class="text-2xl font-bold mt-5 price" data-month-price="1999000">Rp1.999.000/bln</div><div class="text-xs text-muted mt-1">Belum termasuk PPN 11%</div><a class="btn w-full mt-5" href="checkout.html">Pilih Standard</a></article><article class="card p-6"><div class="eyebrow">PRO</div><h3 class="text-xl font-bold mt-3">Pro</h3><p class="text-sm text-muted mt-2">250 user · Full ERP · multi branch</p><div class="text-2xl font-bold mt-5 price" data-month-price="5999000">Rp5.999.000/bln</div><div class="text-xs text-muted mt-1">Belum termasuk PPN 11%</div><a class="btn w-full mt-5" href="checkout.html">Pilih Pro</a></article></div><div class="card p-6 mt-5 flex flex-wrap justify-between items-center gap-3 bg-[var(--soft-blue)]"><div><div class="eyebrow">BUNDLE</div><b>Agent + ERP · mulai Rp24.999.000</b><div class="text-sm text-muted">Unlimited user · multi company · white label</div></div><a class="btn" href="checkout.html">Hubungi Sales →</a></div></template></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Harga & Paket · Reddie</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="">
+  <div data-shell data-title="Harga & Paket"></div>
+  <template id="content-template">
+    <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+      <p class="text-muted text-sm">Paket fleksibel per aplikasi atau bundle. Semua harga belum termasuk PPN 11%.</p>
+      <div class="inline-flex card !rounded-full p-1" role="group" aria-label="Pilih siklus tagihan">
+        <button type="button" class="tab-btn active" data-billing-toggle="month">Bulanan</button>
+        <button type="button" class="tab-btn" data-billing-toggle="year">Tahunan −20%</button>
+      </div>
+    </div>
+
+    <h2 class="font-bold text-xl mb-4">Reddie Agent</h2>
+    <div class="grid md:grid-cols-3 gap-4">
+      <article class="card p-6 flex flex-col">
+        <div class="eyebrow">STARTER</div>
+        <h3 class="text-xl font-bold mt-2">Starter</h3>
+        <p class="text-sm text-muted mt-1.5">1 agent · automasi dasar</p>
+        <div class="text-2xl font-bold mt-5 price" data-month-price="1000000">Rp1.000.000/bln</div>
+        <div class="text-xs text-muted mt-1">Belum termasuk PPN 11%</div>
+        <a class="btn w-full mt-auto pt-3" data-plan-link="agent-starter" href="checkout.html?plan=agent-starter&cycle=month">Pilih Starter</a>
+      </article>
+
+      <article class="card p-6 flex flex-col border-accent">
+        <div class="flex items-center justify-between">
+          <div class="eyebrow text-accent">PRO · POPULER</div>
+          <span class="tag badge-danger">Rekomendasi</span>
+        </div>
+        <h3 class="text-xl font-bold mt-2">Pro</h3>
+        <p class="text-sm text-muted mt-1.5">5 agent · integrasi API & Telegram</p>
+        <div class="text-2xl font-bold mt-5 price" data-month-price="2000000">Rp2.000.000/bln</div>
+        <div class="text-xs text-muted mt-1">Belum termasuk PPN 11%</div>
+        <a class="btn btn-primary w-full mt-5" data-plan-link="agent-pro" href="checkout.html?plan=agent-pro&cycle=month">Pilih Pro</a>
+      </article>
+
+      <article class="card p-6 flex flex-col">
+        <div class="eyebrow">ENTERPRISE</div>
+        <h3 class="text-xl font-bold mt-2">Enterprise</h3>
+        <p class="text-sm text-muted mt-1.5">10+ agent · container sendiri · SSO & SLA</p>
+        <div class="text-2xl font-bold mt-5 price" data-month-price="0">Hubungi Sales</div>
+        <div class="text-xs text-muted mt-1">Mulai Rp5.000.000/bln · penawaran khusus</div>
+        <button type="button" class="btn w-full mt-5" data-sales-modal="Reddie Agent Enterprise">Hubungi Sales</button>
+      </article>
+    </div>
+
+    <h2 class="font-bold text-xl mt-9 mb-4">Reddie OS ERP</h2>
+    <div class="grid md:grid-cols-3 gap-4">
+      <article class="card p-6 flex flex-col">
+        <div class="eyebrow">BASIC</div>
+        <h3 class="text-xl font-bold mt-2">Basic</h3>
+        <p class="text-sm text-muted mt-1.5">10 user · modul Lite · 50 GB</p>
+        <div class="text-2xl font-bold mt-5 price" data-month-price="499000">Rp499.000/bln</div>
+        <div class="text-xs text-muted mt-1">Belum termasuk PPN 11%</div>
+        <a class="btn w-full mt-5" data-plan-link="erp-basic" href="checkout.html?plan=erp-basic&cycle=month">Pilih Basic</a>
+      </article>
+
+      <article class="card p-6 flex flex-col">
+        <div class="eyebrow">STANDARD</div>
+        <h3 class="text-xl font-bold mt-2">Standard</h3>
+        <p class="text-sm text-muted mt-1.5">50 user · Finance, CRM, HR · 500 GB</p>
+        <div class="text-2xl font-bold mt-5 price" data-month-price="1999000">Rp1.999.000/bln</div>
+        <div class="text-xs text-muted mt-1">Belum termasuk PPN 11%</div>
+        <a class="btn w-full mt-5" data-plan-link="erp-standard" href="checkout.html?plan=erp-standard&cycle=month">Pilih Standard</a>
+      </article>
+
+      <article class="card p-6 flex flex-col">
+        <div class="eyebrow">PRO</div>
+        <h3 class="text-xl font-bold mt-2">Pro</h3>
+        <p class="text-sm text-muted mt-1.5">250 user · Full ERP · multi branch · API</p>
+        <div class="text-2xl font-bold mt-5 price" data-month-price="5999000">Rp5.999.000/bln</div>
+        <div class="text-xs text-muted mt-1">Belum termasuk PPN 11%</div>
+        <a class="btn w-full mt-5" data-plan-link="erp-pro" href="checkout.html?plan=erp-pro&cycle=month">Pilih Pro</a>
+      </article>
+    </div>
+
+    <div class="card p-6 mt-5 flex flex-wrap justify-between items-center gap-4 bg-[var(--soft-blue)] border-0">
+      <div>
+        <div class="eyebrow">BUNDLE AGENT + ERP</div>
+        <div class="text-lg font-bold mt-1">Paket Lengkap · mulai Rp24.999.000/bln</div>
+        <div class="text-sm text-muted mt-0.5">Unlimited user ERP · multi company holding · white label · dedicated container</div>
+      </div>
+      <button type="button" class="btn btn-primary" data-sales-modal="Bundle Agent + ERP">Hubungi Sales →</button>
+    </div>
+
+    <section class="card p-6 mt-6">
+      <div class="mb-4">
+        <h2 class="font-bold text-lg">Bandingkan Paket & Kuota</h2>
+        <p class="text-sm text-muted">Ringkasan kapasitas utama tiap paket. Kelebihan kuota dapat ditambah lewat add-on.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="table table-mobile-cards">
+          <thead>
+            <tr>
+              <th>Fitur / Batas</th>
+              <th>Agent Starter</th>
+              <th>Agent Pro</th>
+              <th>ERP Basic</th>
+              <th>ERP Standard</th>
+              <th>ERP Pro</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="Fitur"><b>Kapasitas utama</b></td>
+              <td data-label="Agent Starter">1 agent</td>
+              <td data-label="Agent Pro">5 agent</td>
+              <td data-label="ERP Basic">10 user</td>
+              <td data-label="ERP Standard">50 user</td>
+              <td data-label="ERP Pro">250 user</td>
+            </tr>
+            <tr>
+              <td data-label="Fitur"><b>Penyimpanan / Channel</b></td>
+              <td data-label="Agent Starter">Web & WA dasar</td>
+              <td data-label="Agent Pro">API & Telegram</td>
+              <td data-label="ERP Basic">50 GB · Lite</td>
+              <td data-label="ERP Standard">500 GB · 5 modul</td>
+              <td data-label="ERP Pro">2 TB · Full ERP</td>
+            </tr>
+            <tr>
+              <td data-label="Fitur"><b>Trial gratis 7 hari</b></td>
+              <td data-label="Agent Starter">Tersedia</td>
+              <td data-label="Agent Pro">Tersedia</td>
+              <td data-label="ERP Basic">Tersedia</td>
+              <td data-label="ERP Standard">Tersedia</td>
+              <td data-label="ERP Pro">Tersedia</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="modal" id="salesQuoteModal" role="dialog" aria-modal="true" aria-label="Hubungi Tim Sales WIT">
+      <div class="modal-box">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <div class="eyebrow">PENAWARAN CUSTOM (US-20)</div>
+            <h2 class="text-xl font-bold mt-1" id="salesPkgTitle">Hubungi Sales WIT</h2>
+          </div>
+          <button type="button" class="tag" data-modal-close aria-label="Tutup">✕</button>
+        </div>
+        <form id="salesQuoteForm" class="space-y-4 mt-5">
+          <label class="block text-sm font-semibold">Paket diminati
+            <input id="salesPkgInput" class="input mt-1.5 bg-canvas" readonly>
+          </label>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <label class="text-sm font-semibold">Estimasi jumlah user / agent
+              <input class="input mt-1.5" placeholder="Contoh: 15 agent & 120 user" required>
+            </label>
+            <label class="text-sm font-semibold">Nomor WhatsApp aktif
+              <input class="input mt-1.5" value="+62 812 3456 7890" required>
+            </label>
+          </div>
+          <label class="block text-sm font-semibold">Kebutuhan khusus (SLA, multi-company, migrasi)
+            <textarea rows="3" class="input mt-1.5" placeholder="Ceritakan kebutuhan perusahaan Anda…"></textarea>
+          </label>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" class="btn" data-modal-close>Batal</button>
+            <button type="submit" class="btn btn-primary">Kirim permintaan penawaran →</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        const updateLinks = (cycle) => {
+          document.querySelectorAll('[data-plan-link]').forEach((a) => {
+            a.href = `checkout.html?plan=${a.dataset.planLink}&cycle=${cycle}`;
+          });
+        };
+        document.querySelectorAll('[data-billing-toggle]').forEach((btn) => {
+          btn.addEventListener('click', () => updateLinks(btn.dataset.billingToggle));
+        });
+
+        document.querySelectorAll('[data-sales-modal]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const pkg = btn.dataset.salesModal;
+            document.getElementById('salesPkgTitle').textContent = `Konsultasi ${pkg}`;
+            document.getElementById('salesPkgInput').value = pkg;
+            document.getElementById('salesQuoteModal').classList.add('open');
+          });
+        });
+
+        document.getElementById('salesQuoteForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const pkg = document.getElementById('salesPkgInput').value;
+          document.getElementById('salesQuoteModal').classList.remove('open');
+          window.reddieToast('Permintaan penawaran terkirim', `Tim Sales WIT akan menghubungi Anda terkait ${pkg} dalam 1 hari kerja.`, 'success');
+        });
+      });
+    </script>
+  </template>
+</body>
+</html>

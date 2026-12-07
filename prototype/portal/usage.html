@@ -1,1 +1,164 @@
-<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pemakaian · Reddie</title><link rel="stylesheet" href="../assets/wit.css"><script src="https://cdn.tailwindcss.com/3.4.17"></script><script src="../assets/config.js"></script><script src="https://unpkg.com/lucide@0.468.0"></script><script defer src="../assets/app.js"></script></head><body data-active="Pemakaian"><div data-shell data-title="Pemakaian"><!-- devl: Pemakaian --></div><template id="content-template"><!-- BoardUI: Meter / Progress --><div class="flex gap-2 mb-5"><button class="tag">Bulan ini⌄</button><button class="tag">Semua aplikasi⌄</button></div><div class="grid sm:grid-cols-3 gap-4 mb-5"><div class="card p-5"><div class="eyebrow">Total agent</div><div class="text-2xl font-bold mt-2">4 / 5</div><div class="text-sm text-muted mt-1">80% terpakai</div></div><div class="card p-5"><div class="eyebrow">Pesan AI</div><div class="text-2xl font-bold mt-2">6.200</div><div class="text-sm text-muted mt-1">dari 10.000</div></div><div class="card p-5"><div class="eyebrow">Penyimpanan</div><div class="text-2xl font-bold mt-2">184 GB</div><div class="text-sm text-muted mt-1">dari 500 GB</div></div></div><div class="grid md:grid-cols-2 gap-4"><section class="card p-6"><div class="flex justify-between"><h3 class="font-bold">Reddie Agent</h3><span class="tag">Siklus Des 2026</span></div><div class="mt-6"><div class="flex justify-between text-sm mb-2"><span>Agent aktif</span><b>4 / 5</b></div><div class="progress"><i style="width:80%"></i></div></div><div class="mt-6"><div class="flex justify-between text-sm mb-2"><span>Pesan AI</span><b>6.200 / 10.000</b></div><div class="progress"><i style="width:62%"></i></div></div><div class="mt-6"><div class="flex justify-between text-sm mb-2"><span>Kredit automasi</span><b>1.240 / 2.000</b></div><div class="progress"><i style="width:62%"></i></div></div></section><section class="card p-6"><div class="flex justify-between"><h3 class="font-bold">Reddie OS ERP</h3><span class="tag">Trial</span></div><div class="mt-6"><div class="flex justify-between text-sm mb-2"><span>Pengguna</span><b>8 / 10</b></div><div class="progress"><i style="width:80%"></i></div></div><div class="mt-6"><div class="flex justify-between text-sm mb-2"><span>Penyimpanan</span><b>42 / 50 GB</b></div><div class="progress"><i style="width:84%"></i></div></div><div class="mt-6"><div class="flex justify-between text-sm mb-2"><span>Dokumen diproses</span><b>126 / 500</b></div><div class="progress"><i style="width:25%"></i></div></div></section></div><p class="text-xs text-muted mt-5">Penggunaan diperbarui beberapa menit lalu. Kuota akan direset pada 1 Januari 2027.</p></template></body></html>
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Pemakaian · Reddie</title>
+  <link rel="stylesheet" href="../assets/wit.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="../assets/config.js"></script>
+  <script src="https://unpkg.com/lucide@0.468.0"></script>
+  <script defer src="../assets/app.js"></script>
+</head>
+<body data-active="Pemakaian">
+  <div data-shell data-title="Pemakaian"></div>
+  <template id="content-template">
+    <div class="alert-banner warning mb-5" id="quotaAlertBanner">
+      <div class="alert-icon text-warning"><i data-lucide="gauge"></i></div>
+      <div class="flex-1 min-w-[200px]">
+        <div class="font-bold text-sm">Pemakaian mendekati batas kuota (≥ 80%)</div>
+        <div class="text-xs text-muted mt-0.5">Agent aktif (80%), Pengguna ERP (80%), dan Penyimpanan ERP (84%) hampir penuh. Tambahkan add-on sebelum penambahan data diblokir.</div>
+      </div>
+      <a href="subscriptions.html?tab=addons" class="btn btn-sm btn-primary">Tambah kuota add-on →</a>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+      <div class="flex flex-wrap gap-2">
+        <select id="usagePeriod" class="input !w-auto !py-2 text-sm font-semibold" aria-label="Pilih periode pemakaian">
+          <option value="des">Desember 2026 (Berjalan)</option>
+          <option value="nov">November 2026</option>
+          <option value="okt">Oktober 2026</option>
+        </select>
+        <select id="usageApp" class="input !w-auto !py-2 text-sm font-semibold" aria-label="Filter aplikasi">
+          <option value="all">Semua aplikasi</option>
+          <option value="agent">Reddie Agent</option>
+          <option value="erp">Reddie OS ERP</option>
+        </select>
+      </div>
+      <span class="tag" id="usageCycleTag">Reset 1 Januari 2027</span>
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-4 mb-5">
+      <section class="card p-5">
+        <div class="eyebrow">TOTAL AGENT</div>
+        <div class="text-2xl font-bold mt-2 metric-val" id="kpiAgent">4 / 5</div>
+        <div class="text-sm text-warning font-semibold mt-1" id="kpiAgentSub">80% terpakai</div>
+      </section>
+      <section class="card p-5">
+        <div class="eyebrow">PESAN AI</div>
+        <div class="text-2xl font-bold mt-2 metric-val" id="kpiMsg">6.200</div>
+        <div class="text-sm text-muted mt-1" id="kpiMsgSub">dari 10.000 pesan</div>
+      </section>
+      <section class="card p-5">
+        <div class="eyebrow">PENYIMPANAN ERP</div>
+        <div class="text-2xl font-bold mt-2 metric-val" id="kpiStore">42 GB</div>
+        <div class="text-sm text-warning font-semibold mt-1" id="kpiStoreSub">84% dari 50 GB</div>
+      </section>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-4">
+      <section class="card p-6" id="usageCardAgent">
+        <div class="flex justify-between items-center">
+          <h2 class="font-bold text-lg">Reddie Agent</h2>
+          <span class="tag" id="agentTag">Siklus Des 2026</span>
+        </div>
+        <div class="mt-6">
+          <div class="flex justify-between text-sm mb-2"><span>Agent aktif</span><b id="agCntLabel">4 / 5</b></div>
+          <div class="progress progress-warn" id="agCntBar"><i style="width:80%"></i></div>
+        </div>
+        <div class="mt-6">
+          <div class="flex justify-between text-sm mb-2"><span>Pesan AI</span><b id="agMsgLabel">6.200 / 10.000</b></div>
+          <div class="progress" id="agMsgBar"><i style="width:62%"></i></div>
+        </div>
+        <div class="mt-6">
+          <div class="flex justify-between text-sm mb-2"><span>Kredit automasi</span><b id="agAutoLabel">1.240 / 2.000</b></div>
+          <div class="progress" id="agAutoBar"><i style="width:62%"></i></div>
+        </div>
+      </section>
+
+      <section class="card p-6" id="usageCardErp">
+        <div class="flex justify-between items-center">
+          <h2 class="font-bold text-lg">Reddie OS ERP</h2>
+          <span class="tag badge-info" id="erpTag">Trial</span>
+        </div>
+        <div class="mt-6">
+          <div class="flex justify-between text-sm mb-2"><span>Pengguna</span><b id="erpUserLabel">8 / 10</b></div>
+          <div class="progress progress-warn" id="erpUserBar"><i style="width:80%"></i></div>
+        </div>
+        <div class="mt-6">
+          <div class="flex justify-between text-sm mb-2"><span>Penyimpanan</span><b id="erpStoreLabel">42 / 50 GB</b></div>
+          <div class="progress progress-warn" id="erpStoreBar"><i style="width:84%"></i></div>
+        </div>
+        <div class="mt-6">
+          <div class="flex justify-between text-sm mb-2"><span>Dokumen diproses</span><b id="erpDocLabel">126 / 500</b></div>
+          <div class="progress" id="erpDocBar"><i style="width:25%"></i></div>
+        </div>
+      </section>
+    </div>
+
+    <p class="text-xs text-muted mt-5">Penggunaan disinkronkan dari aplikasi tiap beberapa menit. Kuota direset otomatis pada tanggal siklus berikutnya.</p>
+
+    <script>
+      document.addEventListener('reddie:ready', () => {
+        const snapshots = {
+          des: {
+            label: 'Siklus Des 2026', reset: 'Reset 1 Januari 2027',
+            agCnt: [4, 5], agMsg: [6200, 10000], agAuto: [1240, 2000],
+            erpUser: [8, 10], erpStore: [42, 50], erpDoc: [126, 500]
+          },
+          nov: {
+            label: 'Siklus Nov 2026', reset: 'Periode selesai (30 Nov 2026)',
+            agCnt: [4, 5], agMsg: [8450, 10000], agAuto: [1700, 2000],
+            erpUser: [6, 10], erpStore: [34, 50], erpDoc: [310, 500]
+          },
+          okt: {
+            label: 'Siklus Okt 2026', reset: 'Periode selesai (31 Okt 2026)',
+            agCnt: [3, 5], agMsg: [5120, 10000], agAuto: [980, 2000],
+            erpUser: [5, 10], erpStore: [22, 50], erpDoc: [195, 500]
+          }
+        };
+
+        const setBar = (lblId, barId, val, max, unit = '') => {
+          const pct = Math.min(100, Math.round((val / max) * 100));
+          document.getElementById(lblId).textContent = `${val.toLocaleString('id-ID')} / ${max.toLocaleString('id-ID')}${unit}`;
+          const bar = document.getElementById(barId);
+          bar.classList.toggle('progress-warn', pct >= 80);
+          bar.querySelector('i').style.width = `${pct}%`;
+          return pct;
+        };
+
+        const render = () => {
+          const p = document.getElementById('usagePeriod').value;
+          const app = document.getElementById('usageApp').value;
+          const s = snapshots[p] || snapshots.des;
+
+          document.getElementById('agentTag').textContent = s.label;
+          document.getElementById('usageCycleTag').textContent = s.reset;
+
+          const pAg = setBar('agCntLabel', 'agCntBar', s.agCnt[0], s.agCnt[1]);
+          setBar('agMsgLabel', 'agMsgBar', s.agMsg[0], s.agMsg[1]);
+          setBar('agAutoLabel', 'agAutoBar', s.agAuto[0], s.agAuto[1]);
+          const pUser = setBar('erpUserLabel', 'erpUserBar', s.erpUser[0], s.erpUser[1]);
+          const pStore = setBar('erpStoreLabel', 'erpStoreBar', s.erpStore[0], s.erpStore[1], ' GB');
+          setBar('erpDocLabel', 'erpDocBar', s.erpDoc[0], s.erpDoc[1]);
+
+          document.getElementById('kpiAgent').textContent = `${s.agCnt[0]} / ${s.agCnt[1]}`;
+          document.getElementById('kpiAgentSub').textContent = `${pAg}% terpakai`;
+          document.getElementById('kpiMsg').textContent = s.agMsg[0].toLocaleString('id-ID');
+          document.getElementById('kpiMsgSub').textContent = `dari ${s.agMsg[1].toLocaleString('id-ID')} pesan`;
+          document.getElementById('kpiStore').textContent = `${s.erpStore[0]} GB`;
+          document.getElementById('kpiStoreSub').textContent = `${pStore}% dari ${s.erpStore[1]} GB`;
+
+          document.getElementById('usageCardAgent').hidden = app === 'erp';
+          document.getElementById('usageCardErp').hidden = app === 'agent';
+          document.getElementById('quotaAlertBanner').hidden = !(pAg >= 80 || pUser >= 80 || pStore >= 80);
+        };
+
+        document.getElementById('usagePeriod').addEventListener('change', render);
+        document.getElementById('usageApp').addEventListener('change', render);
+        render();
+      });
+    </script>
+  </template>
+</body>
+</html>
