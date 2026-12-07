@@ -4,10 +4,17 @@ export type PaymentRequest = {
   amountIdr: number
   methods: PaymentMethod[]
   description: string
+  /** Optional; forwarded to providers that support it (Xendit payer_email). */
+  payerEmail?: string
 }
+export type ProviderPaymentStatus = 'paid' | 'expired' | 'pending'
 export type PaymentResult = { reference: string; checkoutUrl: string }
 export interface PaymentProvider {
   createPayment(request: PaymentRequest): Promise<PaymentResult>
+  /** Optional webhook token check. When absent the webhook uses the DB setting. */
+  verifyCallbackToken?(token: string | undefined): boolean
+  /** Optional provider status mapping. When absent only PAID counts as paid. */
+  mapStatus?(status: string | undefined): ProviderPaymentStatus
 }
 /** Deterministic provider for local development and tests. */
 export class FakeXendit implements PaymentProvider {

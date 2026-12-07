@@ -463,6 +463,11 @@ export function registerBillingRoutes(
 
   app.post('/v1/webhooks/xendit', async (request, reply) => {
     const settings = await import('../db/schema')
+    const callbackHeader = request.headers['x-callback-token']
+    if (provider?.verifyCallbackToken) {
+      if (!provider.verifyCallbackToken(typeof callbackHeader === 'string' ? callbackHeader : undefined))
+        return reply.code(401).send({ error: 'invalid callback token' })
+    } else {
     const [token] = await db
       .select()
       .from(settings.settings)
@@ -478,9 +483,12 @@ export function registerBillingRoutes(
       supplied.length > 0 &&
       timingSafeEqual(supplied, expected)
     if (!validToken) return reply.code(401).send({ error: 'invalid callback token' })
+    }
     const body = request.body as { external_id?: string; status?: string; amount?: number }
     if (!body?.external_id?.startsWith('rp-')) return { ignored: true }
-    if (body.status !== 'PAID') return { ignored: true }
+    // Xendit account is shared with erpos: only rp- prefixed callbacks are ours (ignored above with 200).
+    const paid = provider?.mapStatus ? provider.mapStatus(body.status) === 'paid' : body.status === 'PAID'
+    if (!paid) return { ignored: true }
     if (typeof body.amount !== 'number')
       throw Object.assign(new Error('Payment amount is required'), { statusCode: 400 })
     const [payment] = await db
