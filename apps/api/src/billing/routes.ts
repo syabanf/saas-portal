@@ -538,7 +538,9 @@ export function registerBillingRoutes(
               .set({ planId: line.planId, customPriceIdr: null, status: 'active' })
               .where(eq(subscriptions.id, sub.id))
             activated = true
-          } else if (renewalDue) {
+          } else if (renewalDue && !sub.cancelAtPeriodEnd) {
+            // A pending cancellation always wins, even if payment arrives after period end
+            // before the tick. Settle only: billingTick cancels and flags refund/credit.
             // Paying a renewal invoice early only settles it. The period roll and any
             // scheduled plan/period change are applied by billingTick once the current
             // period actually ends (see rollPaidPeriods).

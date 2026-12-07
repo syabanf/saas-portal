@@ -640,7 +640,7 @@ test(
   },
 )
 
-for (const renewalStatus of ['paid', 'open', null] as const) {
+for (const renewalStatus of ['paid', 'open', 'webhook', null] as const) {
   test(
     `period-end cancellation wins over ${renewalStatus ?? 'unissued'} renewal`,
     { skip: !url && 'DATABASE_URL not set' },
@@ -685,10 +685,61 @@ for (const renewalStatus of ['paid', 'open', null] as const) {
             dueAt: end,
             now: new Date(end.getTime() - 86_400_000),
           })
-          await db
-            .update(invoices)
-            .set({ status: renewalStatus })
-            .where(eq(invoices.id, invoice.id))
+          if (renewalStatus === 'webhook') {
+            const token = `cancel-callback-${crypto.randomUUID()}`
+            await db
+              .insert(settings)
+              .values({ key: 'xendit_callback_token', value: token })
+              .onConflictDoUpdate({ target: settings.key, set: { value: token } })
+            const externalId = `rp-${invoice.id}`
+            await db
+              .insert(payments)
+              .values({
+                invoiceId: invoice.id,
+                externalId,
+                amountIdr: invoice.totalIdr,
+                method: 'qris',
+              })
+            const app = buildApp({
+              pingDb: async () => {},
+              db,
+              requireOrgAdmin: () => ({ userId: 'billing-test' }),
+            })
+            try {
+              // The period has ended in real time, but the cancellation tick has not run.
+              for (let callback = 0; callback < 2; callback++) {
+                const response = await app.inject({
+                  method: 'POST',
+                  url: '/v1/webhooks/xendit',
+                  headers: { 'x-callback-token': token },
+                  payload: {
+                    external_id: externalId,
+                    status: 'PAID',
+                    amount: invoice.totalIdr,
+                  },
+                })
+                assert.equal(response.statusCode, 200, response.body)
+              }
+              const [beforeTick] = await db
+                .select()
+                .from(subscriptions)
+                .where(eq(subscriptions.id, sub!.id))
+              assert.equal(beforeTick!.currentPeriodEnd!.getTime(), end.getTime())
+              assert.equal(beforeTick!.currentPeriodStart!.getTime(), start.getTime())
+              assert.equal(beforeTick!.billingPeriod, 'monthly')
+              const [settled] = await db.select().from(invoices).where(eq(invoices.id, invoice.id))
+              assert.equal(settled!.status, 'paid')
+            } finally {
+              await app.close()
+              await db.delete(payments).where(eq(payments.invoiceId, invoice.id))
+              await db.delete(settings).where(eq(settings.key, 'xendit_callback_token'))
+            }
+          } else {
+            await db
+              .update(invoices)
+              .set({ status: renewalStatus })
+              .where(eq(invoices.id, invoice.id))
+          }
         }
         await billingTick(db, end)
         await billingTick(db, new Date(end.getTime() + 60_000))
@@ -703,7 +754,10 @@ for (const renewalStatus of ['paid', 'open', null] as const) {
           .where(eq(invoices.subscriptionId, sub!.id))
         assert.equal(renewalInvoices.length, renewalStatus ? 1 : 0)
         if (renewalStatus)
-          assert.equal(renewalInvoices[0]!.status, renewalStatus === 'paid' ? 'paid' : 'void')
+          assert.equal(
+            renewalInvoices[0]!.status,
+            renewalStatus === 'paid' || renewalStatus === 'webhook' ? 'paid' : 'void',
+          )
         const events = await db
           .select()
           .from(outboxEvents)
@@ -714,7 +768,7 @@ for (const renewalStatus of ['paid', 'open', null] as const) {
         )
         assert.equal(
           events.filter((event) => event.type === 'invoice.refund_required').length,
-          renewalStatus === 'paid' ? 1 : 0,
+          renewalStatus === 'paid' || renewalStatus === 'webhook' ? 1 : 0,
         )
       } finally {
         await db.delete(outboxEvents).where(eq(outboxEvents.organizationId, org!.id))
