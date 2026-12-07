@@ -9,7 +9,7 @@ import { createDb } from '../src/db/client'
 import { buildApp } from '../src/app'
 import { DevMailer } from '../src/lib/mailer'
 import { googleVerifier } from '../src/auth/google'
-import { applications, auditLogs, emailTokens, invitations, users } from '../src/db/schema'
+import { applications, auditLogs, emailTokens, invitations, members, users } from '../src/db/schema'
 
 const url = process.env.DATABASE_URL
 const skip = !url && 'DATABASE_URL not set'
@@ -263,6 +263,37 @@ describe('auth + org API (integration)', { skip }, () => {
     const codes = rs.map((r) => r.statusCode).sort()
     assert.deepEqual(codes, [204, 400, 400, 400])
     for (const r of rs.filter((x) => x.statusCode === 400)) assert.equal(r.json().error.code, 'INVALID_TOKEN')
+  })
+
+  test('concurrent verify-email with one code: exactly one succeeds, verified once', async () => {
+    const email = mail('vrace')
+    const s = await call('POST', '/v1/auth/signup', { name: 'V', email, password: 'password123' })
+    assert.equal(s.statusCode, 201, s.body)
+    const id = s.json().user.id as string
+    const code = mailer.lastFor(email)!.data!.otp!
+    const rs = await Promise.all([1, 2, 3, 4].map(() => call('POST', '/v1/auth/verify-email', { email, code })))
+    const codes = rs.map((r) => r.statusCode).sort()
+    assert.deepEqual(codes, [200, 400, 400, 400], rs.map((r) => r.body).join('\n'))
+    for (const r of rs.filter((x) => x.statusCode === 400)) assert.equal(r.json().error.code, 'INVALID_OTP')
+    const u = await db.select().from(users).where(eq(users.id, id)).then((r) => r[0]!)
+    assert.ok(u.emailVerifiedAt)
+    const logs = await db.select().from(auditLogs).where(and(eq(auditLogs.actorUserId, id), eq(auditLogs.action, 'auth.email_verified')))
+    assert.equal(logs.length, 1)
+  })
+
+  test('concurrent invitation accept with one token: exactly one member row', async () => {
+    const owner = await verifiedUser('iro')
+    const joiner = await verifiedUser('irj')
+    const org = (await call('POST', '/v1/orgs', { name: 'PT Race' }, owner.cookie)).json().organization
+    const inv = await call('POST', `/v1/orgs/${org.id}/invitations`, { email: joiner.email, role: 'member' }, owner.cookie)
+    assert.equal(inv.statusCode, 201, inv.body)
+    const token = mailer.lastFor(joiner.email)!.data!.token!
+    const rs = await Promise.all([1, 2, 3, 4].map(() => call('POST', '/v1/invitations/accept', { token }, joiner.cookie)))
+    const ok = rs.filter((r) => r.statusCode === 200)
+    assert.equal(ok.length, 1, rs.map((r) => r.body).join('\n'))
+    for (const r of rs.filter((x) => x.statusCode !== 200)) assert.ok(r.statusCode >= 400 && r.statusCode < 500, r.body)
+    const rows = await db.select().from(members).where(and(eq(members.organizationId, org.id), eq(members.userId, joiner.id)))
+    assert.equal(rows.length, 1)
   })
 
   test('admin cannot manage owner invites or owner roles; denied renew keeps link valid', async () => {

@@ -66,12 +66,13 @@ export async function authRoutes(app: FastifyInstance, ctx: ApiContext) {
     return reply.status(201).send({ user: { id: user.id, email: user.email, name: user.name, emailVerified: false } })
   })
 
-  app.post('/v1/auth/verify-email', limit(ctx.limits.otpPerWindow, 15 * 60_000), async (req, reply) => {
+  app.post('/v1/auth/verify-email', limit(ctx.limits.otpPerWindow, 15 * 60_000), async (req) => {
     const body = parse(VerifyBody, req.body)
     const user = await findUserByEmail(ctx, body.email)
     const invalid = () => new AppError(400, 'INVALID_OTP', 'Invalid or expired code')
     if (!user) throw invalid()
-    if (user.emailVerifiedAt) return reply.status(200).send({ emailVerified: true })
+    // already verified: the code was consumed, so reuse fails (keeps verification single-success under races)
+    if (user.emailVerifiedAt) throw invalid()
     const token = await db.select().from(emailTokens)
       .where(and(eq(emailTokens.userId, user.id), eq(emailTokens.purpose, 'verify_email'), isNull(emailTokens.usedAt), gt(emailTokens.expiresAt, new Date())))
       .orderBy(desc(emailTokens.createdAt)).limit(1).then((r) => r[0])
