@@ -67,6 +67,28 @@ describe('auth + org API (integration)', { skip }, () => {
     return { email, password, cookie: cookieOf(s)!, id: s.json().user.id as string }
   }
 
+  test('billing routes use sessions, organization roles, and CSRF after merging auth', async () => {
+    const owner = await verifiedUser('billing-owner')
+    const outsider = await verifiedUser('billing-outsider')
+    const created = await call('POST', '/v1/orgs', { name: 'Merged billing org' }, owner.cookie)
+    assert.equal(created.statusCode, 201, created.body)
+    const orgId = created.json().organization.id as string
+    const path = `/v1/orgs/${orgId}/subscriptions`
+    assert.equal((await call('GET', path, undefined, owner.cookie)).statusCode, 200)
+    assert.equal((await call('GET', path)).statusCode, 401)
+    assert.equal((await call('GET', path, undefined, outsider.cookie)).statusCode, 404)
+    const forged = await app.inject({ method: 'GET', url: path, headers: {
+      'x-dev-org-id': orgId, 'x-dev-user-id': owner.id,
+    } })
+    assert.equal(forged.statusCode, 401)
+    const webhook = await call('POST', '/v1/webhooks/xendit', {}, undefined, false)
+    assert.equal(webhook.statusCode, 401)
+    assert.equal(webhook.json().error, 'invalid callback token')
+    assert.equal((await call('POST', path, {}, owner.cookie, false)).json().error.code, 'CSRF_REQUIRED')
+    await db.update(members).set({ role: 'member' }).where(and(eq(members.organizationId, orgId), eq(members.userId, owner.id)))
+    assert.equal((await call('GET', path, undefined, owner.cookie)).json().error.code, 'INSUFFICIENT_ROLE')
+  })
+
   test('signup -> OTP -> verified, duplicate email rejected', async () => {
     const email = mail('alice')
     const s = await call('POST', '/v1/auth/signup', { name: 'Alice', email, password: 'password123' })

@@ -2,13 +2,14 @@ import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastif
 import { sql } from 'drizzle-orm'
 import cookie from '@fastify/cookie'
 import rateLimit from '@fastify/rate-limit'
+import { registerBillingRoutes } from './billing/routes'
 import type { Db } from './db/client'
 import { authPlugin } from './auth/plugin'
 import { sessionAuthenticator, type SessionOptions } from './auth/principal'
 import type { GoogleVerifier } from './auth/google'
 import type { Mailer } from './lib/mailer'
 import { authRoutes } from './routes/auth'
-import { orgRoutes, listOrgsFor } from './routes/orgs'
+import { orgRoutes, listOrgsFor, requireOrgRole } from './routes/orgs'
 import { DEFAULT_LIMITS, type AuthLimits } from './routes/context'
 
 export interface ApiDeps {
@@ -21,6 +22,15 @@ export interface ApiDeps {
 }
 
 export interface AppDeps {
+  /** Billing database, omitted by health-only unit tests. */
+  db?: Db
+  /** Pluggable authorization seam. Auth package replaces the dev/test header implementation. */
+  requireOrgAdmin?: (
+    request: import('fastify').FastifyRequest,
+    orgId: string,
+  ) => Promise<{ userId: string }> | { userId: string }
+  /** Replaceable provider adapter; FakeXendit is development/test-only. */
+  paymentProvider?: import('./billing/payments').PaymentProvider
   /** Returns when the database answers; throws otherwise. Injected for tests. */
   pingDb: () => Promise<void>
   /** When present, the /v1 auth + organization API is mounted. */
@@ -55,8 +65,12 @@ export function buildApp(deps: AppDeps, opts: FastifyServerOptions = {}): Fastif
   })
 
   app.setNotFoundHandler((req, reply) => {
-    void reply.status(404).send({ error: { code: 'NOT_FOUND', message: 'Route not found', requestId: req.id } })
+    void reply
+      .status(404)
+      .send({ error: { code: 'NOT_FOUND', message: 'Route not found', requestId: req.id } })
   })
+
+  if (deps.db && !deps.api) registerBillingRoutes(app, deps)
 
   app.get('/health', async (_req, reply) => {
     try {
@@ -82,6 +96,12 @@ export function buildApp(deps: AppDeps, opts: FastifyServerOptions = {}): Fastif
       }
       await authRoutes(v1, ctx)
       await orgRoutes(v1, ctx)
+      registerBillingRoutes(v1, {
+        ...deps,
+        db: api.db,
+        requireOrgAdmin: deps.requireOrgAdmin ?? ((request, orgId) =>
+          requireOrgRole(api.db, request, orgId, ['owner', 'admin'])),
+      })
     })
   }
 

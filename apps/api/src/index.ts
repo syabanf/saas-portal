@@ -9,6 +9,7 @@ const { db, pool } = createDb(config.DATABASE_URL)
 const app = buildApp(
   {
     pingDb: dbPinger(db),
+    db,
     api: {
       db,
       // Dev adapter until an SMTP/provider adapter lands.

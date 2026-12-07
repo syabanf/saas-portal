@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "invoices_subscription_period_uq" ON "invoices" USING btree ("subscription_id","period_start") WHERE "invoices"."subscription_id" is not null and "invoices"."period_start" is not null and "invoices"."status" <> 'void';

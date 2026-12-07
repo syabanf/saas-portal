@@ -14,7 +14,8 @@
     "test": "tsx --env-file-if-exists=.env --test --test-concurrency=1 test/*.test.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=.env src/db/migrate.ts",
-    "db:seed": "tsx --env-file-if-exists=.env src/db/seed.ts"
+    "db:seed": "tsx --env-file-if-exists=.env src/db/seed.ts",
+    "billing:tick": "tsx --env-file-if-exists=.env src/billing/tick.ts"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",
