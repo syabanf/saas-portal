@@ -69,7 +69,9 @@ for (const [varName, subdir] of [
 }
 
 for (const m of app.matchAll(/resolveHref\(\s*'(portal|admin)'\s*,\s*'([^']+)'\s*\)/g)) {
-  await verifyTarget(`assets/app.js resolveHref(${m[1]}) -> ${m[2]}`, path.join(root, m[1], m[2]));
+  const target = m[2].split(/[?#]/, 1)[0];
+  if (!target) continue;
+  await verifyTarget(`assets/app.js resolveHref(${m[1]}) -> ${m[2]}`, path.join(root, m[1], decodeURIComponent(target)));
 }
 
 for (const m of app.matchAll(/\bhref="([^"]+)"/g)) {

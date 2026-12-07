@@ -552,6 +552,13 @@ button.tag:hover, a.tag:hover { border-color: var(--line); }
   .table-mobile-cards tr.empty-row td:before { display: none; }
 }
 
+@media (max-width: 400px) {
+  .auth-shell { padding: 12px; }
+  .auth-card { padding: 18px; }
+  #otpGroup { gap: 6px; }
+  #otpGroup .input { width: 40px !important; }
+}
+
 @media print {
   .sidebar, .mobile-top, .state-bar, .no-print, .toast-stack { display: none !important; }
   .main-shell { margin-left: 0 !important; }
