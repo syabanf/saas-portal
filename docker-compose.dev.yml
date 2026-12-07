@@ -1,0 +1,19 @@
+name: reddie-portal-dev
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: reddie
+      POSTGRES_PASSWORD: reddie
+      POSTGRES_DB: reddie_portal
+    ports:
+      - "55432:5432"
+    volumes:
+      - reddie-portal-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reddie -d reddie_portal"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  reddie-portal-pg:
