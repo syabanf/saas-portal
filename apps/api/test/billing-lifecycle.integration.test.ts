@@ -2,7 +2,12 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { and, eq, sql } from 'drizzle-orm'
 import { buildApp } from '../src/app'
-import { billingTick, issueInvoice, loadDunningPolicy, reconcileEntitlements } from '../src/billing/service'
+import {
+  billingTick,
+  issueInvoice,
+  loadDunningPolicy,
+  reconcileEntitlements,
+} from '../src/billing/service'
 import { periodEnd as calculatePeriodEnd } from '../src/billing/state-machine'
 import { createDb } from '../src/db/client'
 import { runMigrations } from '../src/db/migrate'
@@ -12,6 +17,7 @@ import {
   invoiceLines,
   invoices,
   organizations,
+  outboxEvents,
   payments,
   plans,
   settings,
@@ -462,9 +468,17 @@ test(
       .insert(organizations)
       .values({ name: `bundle-credit-${crypto.randomUUID()}` })
       .returning()
-    const [bundle] = await db.select().from(plans).where(eq(plans.code, 'bundle-agent-erp')).limit(1)
+    const [bundle] = await db
+      .select()
+      .from(plans)
+      .where(eq(plans.code, 'bundle-agent-erp'))
+      .limit(1)
     const [erpPro] = await db.select().from(plans).where(eq(plans.code, 'erp-pro')).limit(1)
-    const [agentPro] = await db.select().from(plans).where(eq(plans.code, 'agent-enterprise')).limit(1)
+    const [agentPro] = await db
+      .select()
+      .from(plans)
+      .where(eq(plans.code, 'agent-enterprise'))
+      .limit(1)
     const start = new Date(now.getTime() - 1 * 86_400_000)
     const end = new Date(now.getTime() + 29 * 86_400_000)
     const coveredRows = await db
@@ -517,7 +531,9 @@ test(
       .values({ key: 'xendit_callback_token', value: callbackToken })
       .onConflictDoUpdate({ target: settings.key, set: { value: callbackToken } })
     const externalId = `rp-${invoice.id}`
-    await db.insert(payments).values({ invoiceId: invoice.id, externalId, amountIdr: 0, method: 'qris' })
+    await db
+      .insert(payments)
+      .values({ invoiceId: invoice.id, externalId, amountIdr: 0, method: 'qris' })
     const app = buildApp({
       pingDb: async () => {},
       db,
@@ -532,7 +548,11 @@ test(
       })
       assert.equal(response.statusCode, 200, response.body)
       for (const c of coveredRows) {
-        const [row] = await db.select().from(subscriptions).where(eq(subscriptions.id, c.id)).limit(1)
+        const [row] = await db
+          .select()
+          .from(subscriptions)
+          .where(eq(subscriptions.id, c.id))
+          .limit(1)
         assert.equal(row!.status, 'cancelled')
       }
     } finally {
@@ -601,7 +621,11 @@ test(
         .where(eq(settings.key, 'dunning.past_due_to_grace_days'))
       assert.equal((await loadDunningPolicy(db)).graceDays, 1)
       await billingTick(db, now)
-      const [state] = await db.select().from(subscriptions).where(eq(subscriptions.id, sub!.id)).limit(1)
+      const [state] = await db
+        .select()
+        .from(subscriptions)
+        .where(eq(subscriptions.id, sub!.id))
+        .limit(1)
       assert.equal(state!.status, 'grace_period')
     } finally {
       await db
@@ -615,3 +639,90 @@ test(
     }
   },
 )
+
+for (const renewalStatus of ['paid', 'open', null] as const) {
+  test(
+    `period-end cancellation wins over ${renewalStatus ?? 'unissued'} renewal`,
+    { skip: !url && 'DATABASE_URL not set' },
+    async () => {
+      await runMigrations(url!)
+      const { db, pool } = createDb(url!)
+      await seed(db)
+      const end = new Date('2026-12-01T17:00:00Z')
+      const start = new Date('2026-11-01T17:00:00Z')
+      const [org] = await db
+        .insert(organizations)
+        .values({ name: `cancel-renewal-${crypto.randomUUID()}` })
+        .returning()
+      const [plan] = await db.select().from(plans).where(eq(plans.code, 'agent-starter')).limit(1)
+      const [sub] = await db
+        .insert(subscriptions)
+        .values({
+          organizationId: org!.id,
+          planId: plan!.id,
+          status: 'active',
+          billingPeriod: 'monthly',
+          currentPeriodStart: start,
+          currentPeriodEnd: end,
+          cancelAtPeriodEnd: true,
+          scheduledChange: { billingPeriod: 'annual', effectiveAt: end.toISOString() },
+        })
+        .returning()
+      try {
+        // The lead-time tick must not generate a renewal for pending cancellation.
+        await billingTick(db, new Date(end.getTime() - 86_400_000))
+        assert.equal(
+          (await db.select().from(invoices).where(eq(invoices.subscriptionId, sub!.id))).length,
+          0,
+        )
+        if (renewalStatus) {
+          // Simulate an invoice issued (and possibly paid) before cancellation was requested.
+          const invoice = await issueInvoice(db, {
+            organizationId: org!.id,
+            subscriptionId: sub!.id,
+            periodStart: end,
+            periodEnd: calculatePeriodEnd(end, 'monthly'),
+            dueAt: end,
+            now: new Date(end.getTime() - 86_400_000),
+          })
+          await db
+            .update(invoices)
+            .set({ status: renewalStatus })
+            .where(eq(invoices.id, invoice.id))
+        }
+        await billingTick(db, end)
+        await billingTick(db, new Date(end.getTime() + 60_000))
+        const [state] = await db.select().from(subscriptions).where(eq(subscriptions.id, sub!.id))
+        assert.equal(state!.status, 'cancelled')
+        assert.equal(state!.currentPeriodStart!.getTime(), start.getTime())
+        assert.equal(state!.currentPeriodEnd!.getTime(), end.getTime())
+        assert.equal(state!.billingPeriod, 'monthly')
+        const renewalInvoices = await db
+          .select()
+          .from(invoices)
+          .where(eq(invoices.subscriptionId, sub!.id))
+        assert.equal(renewalInvoices.length, renewalStatus ? 1 : 0)
+        if (renewalStatus)
+          assert.equal(renewalInvoices[0]!.status, renewalStatus === 'paid' ? 'paid' : 'void')
+        const events = await db
+          .select()
+          .from(outboxEvents)
+          .where(eq(outboxEvents.organizationId, org!.id))
+        assert.equal(
+          events.filter((event) => event.type === 'subscription.status_changed').length,
+          1,
+        )
+        assert.equal(
+          events.filter((event) => event.type === 'invoice.refund_required').length,
+          renewalStatus === 'paid' ? 1 : 0,
+        )
+      } finally {
+        await db.delete(outboxEvents).where(eq(outboxEvents.organizationId, org!.id))
+        await db.delete(invoices).where(eq(invoices.subscriptionId, sub!.id))
+        await db.delete(subscriptions).where(eq(subscriptions.id, sub!.id))
+        await db.delete(organizations).where(eq(organizations.id, org!.id))
+        await pool.end()
+      }
+    },
+  )
+}

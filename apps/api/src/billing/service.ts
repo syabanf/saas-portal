@@ -273,6 +273,7 @@ async function rollPaidPeriods(db: Db, now: Date) {
     .where(
       and(
         inArray(subscriptions.status, ['active', 'past_due', 'grace_period']),
+        eq(subscriptions.cancelAtPeriodEnd, false),
         lte(subscriptions.currentPeriodEnd, now),
       ),
     )
@@ -312,30 +313,60 @@ export async function billingTick(db: Db, now = new Date()) {
   let issued = 0
   let transitioned = 0
   const policy = await loadDunningPolicy(db)
-  transitioned += await rollPaidPeriods(db, now)
   const cancelDue = await db
     .select()
     .from(subscriptions)
     .where(
       and(
-        eq(subscriptions.status, 'active'),
+        inArray(subscriptions.status, ['active', 'past_due', 'grace_period', 'suspended']),
         eq(subscriptions.cancelAtPeriodEnd, true),
         lte(subscriptions.currentPeriodEnd, now),
       ),
     )
   for (const sub of cancelDue) {
-    await db
-      .update(subscriptions)
-      .set({ status: 'cancelled', cancelledAt: now })
-      .where(eq(subscriptions.id, sub.id))
-    await db.insert(outboxEvents).values({
-      type: 'subscription.status_changed',
-      organizationId: sub.organizationId,
-      payload: { subscriptionId: sub.id, status: 'cancelled' },
+    await db.transaction(async (tx) => {
+      await tx
+        .update(subscriptions)
+        .set({ status: 'cancelled', cancelledAt: now })
+        .where(eq(subscriptions.id, sub.id))
+      const renewals = await tx
+        .select()
+        .from(invoices)
+        .where(
+          and(
+            eq(invoices.subscriptionId, sub.id),
+            eq(invoices.periodStart, sub.currentPeriodEnd!),
+            inArray(invoices.status, ['draft', 'open', 'overdue', 'paid']),
+          ),
+        )
+      for (const invoice of renewals) {
+        if (invoice.status === 'paid') {
+          // Keep the paid invoice as an accounting record. Cancellation takes precedence:
+          // flag the unused renewal for manual refund/credit, never extend the period.
+          await tx.insert(outboxEvents).values({
+            type: 'invoice.refund_required',
+            organizationId: sub.organizationId,
+            payload: {
+              invoiceId: invoice.id,
+              subscriptionId: sub.id,
+              reason: 'cancel_at_period_end',
+            },
+          })
+        } else {
+          // Only void the unused renewal, not outstanding charges for the current period.
+          await tx.update(invoices).set({ status: 'void' }).where(eq(invoices.id, invoice.id))
+        }
+      }
+      await tx.insert(outboxEvents).values({
+        type: 'subscription.status_changed',
+        organizationId: sub.organizationId,
+        payload: { subscriptionId: sub.id, status: 'cancelled' },
+      })
+      await reconcileEntitlements(tx, sub.organizationId)
     })
-    await db.transaction((tx) => reconcileEntitlements(tx, sub.organizationId))
     transitioned++
   }
+  transitioned += await rollPaidPeriods(db, now)
   const soon = new Date(now.getTime() + policy.invoiceLeadDays * DAY_MS)
   const candidates = await db
     .select()
