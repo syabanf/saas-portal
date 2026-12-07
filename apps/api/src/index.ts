@@ -5,8 +5,13 @@ import { buildApp, dbPinger } from './app'
 const config = loadConfig()
 const { db, pool } = createDb(config.DATABASE_URL)
 const app = buildApp(
-  { pingDb: dbPinger(db) },
-  { logger: { level: config.LOG_LEVEL, redact: ['req.headers.authorization', 'req.headers.cookie'] } },
+  { pingDb: dbPinger(db), db },
+  {
+    logger: {
+      level: config.LOG_LEVEL,
+      redact: ['req.headers.authorization', 'req.headers.cookie'],
+    },
+  },
 )
 
 let shuttingDown = false
