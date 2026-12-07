@@ -82,13 +82,18 @@ export function dunningEvent(
   return null
 }
 
+/** Asia/Jakarta is fixed UTC+7 (no DST), so calendar math is done on a +7h-shifted clock. */
+export const JAKARTA_OFFSET_MS = 7 * 3_600_000
+
 export function periodEnd(start: Date, period: 'monthly' | 'annual'): Date {
   const months = period === 'annual' ? 12 : 1
-  const end = new Date(start)
-  const day = end.getUTCDate()
-  end.setUTCDate(1)
-  end.setUTCMonth(end.getUTCMonth() + months)
-  const lastDay = new Date(Date.UTC(end.getUTCFullYear(), end.getUTCMonth() + 1, 0)).getUTCDate()
-  end.setUTCDate(Math.min(day, lastDay))
-  return end
+  const local = new Date(start.getTime() + JAKARTA_OFFSET_MS)
+  const day = local.getUTCDate()
+  local.setUTCDate(1)
+  local.setUTCMonth(local.getUTCMonth() + months)
+  const lastDay = new Date(
+    Date.UTC(local.getUTCFullYear(), local.getUTCMonth() + 1, 0),
+  ).getUTCDate()
+  local.setUTCDate(Math.min(day, lastDay))
+  return new Date(local.getTime() - JAKARTA_OFFSET_MS)
 }

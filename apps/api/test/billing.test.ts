@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { linePrice, prorataUpgrade, quote } from '../src/billing/pricing'
-import { DAY_MS, dunningEvent, transition } from '../src/billing/state-machine'
+import { DAY_MS, dunningEvent, periodEnd, transition } from '../src/billing/state-machine'
 import { FakeXendit } from '../src/billing/payments'
 
 describe('billing domain', () => {
@@ -64,4 +64,20 @@ describe('billing domain', () => {
     })
     assert.match(result.checkoutUrl, /rp-123/)
   })
+
+  it('computes periods on the Asia/Jakarta calendar', () => {
+    // Jakarta 2027-03-01 00:00 = 2027-02-28T17:00Z
+    const start = new Date('2027-02-28T17:00:00Z')
+    assert.equal(periodEnd(start, 'monthly').toISOString(), '2027-03-31T17:00:00.000Z')
+    assert.equal(periodEnd(start, 'annual').toISOString(), '2028-02-29T17:00:00.000Z')
+    // Jakarta 2027-01-31 00:00 -> 2027-02-28 Jakarta (clamped)
+    const jan31 = new Date('2027-01-30T17:00:00Z')
+    assert.equal(periodEnd(jan31, 'monthly').toISOString(), '2027-02-27T17:00:00.000Z')
+    // Annual from Jakarta 2028-02-29 clamps to 2029-02-28
+    assert.equal(
+      periodEnd(new Date('2028-02-28T17:00:00Z'), 'annual').toISOString(),
+      '2029-02-27T17:00:00.000Z',
+    )
+  })
 })
+

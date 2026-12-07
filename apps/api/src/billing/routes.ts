@@ -539,33 +539,44 @@ export function registerBillingRoutes(
               .where(eq(subscriptions.id, sub.id))
             activated = true
           } else if (renewalDue) {
-            const scheduled = sub.scheduledChange
-            const scheduledPlanId = scheduled?.planId ?? sub.planId
-            const scheduledPeriod = scheduled?.billingPeriod ?? sub.billingPeriod
-            const appliesScheduledChange = Boolean(
-              scheduled &&
-              scheduled.effectiveAt &&
-              invoice.periodStart &&
-              new Date(scheduled.effectiveAt) <= invoice.periodStart,
+            // Paying a renewal invoice early only settles it. The period roll and any
+            // scheduled plan/period change are applied by billingTick once the current
+            // period actually ends (see rollPaidPeriods).
+            const periodStarted = Boolean(
+              sub.status === 'draft' || (invoice.periodStart && invoice.periodStart <= paidAt),
             )
-            await tx
-              .update(subscriptions)
-              .set({
-                ...(appliesScheduledChange
-                  ? {
-                      planId: scheduledPlanId,
-                      billingPeriod: scheduledPeriod,
-                      scheduledChange: null,
-                      ...(scheduled?.planId && scheduled.planId !== sub.planId
-                        ? { customPriceIdr: null }
-                        : {}),
-                    }
-                  : {}),
-                status: 'active',
-                currentPeriodStart: invoice.periodStart!,
-                currentPeriodEnd: invoice.periodEnd ?? sub.currentPeriodEnd,
-              })
-              .where(eq(subscriptions.id, sub.id))
+            if (periodStarted) {
+              const scheduled = sub.scheduledChange
+              const appliesScheduledChange = Boolean(
+                scheduled &&
+                scheduled.effectiveAt &&
+                invoice.periodStart &&
+                new Date(scheduled.effectiveAt) <= invoice.periodStart,
+              )
+              await tx
+                .update(subscriptions)
+                .set({
+                  ...(appliesScheduledChange
+                    ? {
+                        planId: scheduled?.planId ?? sub.planId,
+                        billingPeriod: scheduled?.billingPeriod ?? sub.billingPeriod,
+                        scheduledChange: null,
+                        ...(scheduled?.planId && scheduled.planId !== sub.planId
+                          ? { customPriceIdr: null }
+                          : {}),
+                      }
+                    : {}),
+                  status: 'active',
+                  currentPeriodStart: invoice.periodStart!,
+                  currentPeriodEnd: invoice.periodEnd ?? sub.currentPeriodEnd,
+                })
+                .where(eq(subscriptions.id, sub.id))
+            } else if (sub.status !== 'active') {
+              await tx
+                .update(subscriptions)
+                .set({ status: 'active' })
+                .where(eq(subscriptions.id, sub.id))
+            }
             activated = true
           }
           if (activated) {

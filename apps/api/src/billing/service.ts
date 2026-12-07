@@ -131,12 +131,7 @@ export async function issueInvoice(
             )
           let remainingCredit = planPrice
           for (const coveredSub of coveredSubs) {
-            if (
-              !coveredSub.currentPeriodStart ||
-              !coveredSub.currentPeriodEnd ||
-              remainingCredit <= 0
-            )
-              continue
+            if (!coveredSub.currentPeriodStart || !coveredSub.currentPeriodEnd) continue
             const [coveredPlan] = await tx
               .select()
               .from(plans)
@@ -154,11 +149,14 @@ export async function issueInvoice(
             const duration =
               coveredSub.currentPeriodEnd.getTime() - coveredSub.currentPeriodStart.getTime()
             const remaining = Math.max(0, coveredSub.currentPeriodEnd.getTime() - now.getTime())
-            const credit = Math.min(
-              remainingCredit,
-              roundHalfUp((coveredPrice * remaining) / duration),
+            // Every covered subscription gets a credit line, even a 0 IDR one, because the
+            // line is what marks it for cancellation when the bundle activates. Credit is
+            // capped at the bundle price (invoice floors at 0); leftover credit is forfeited,
+            // not carried forward.
+            const credit = Math.max(
+              0,
+              Math.min(remainingCredit, roundHalfUp((coveredPrice * remaining) / duration)),
             )
-            if (credit <= 0) continue
             lines.push({
               description: `Bundle replacement credit for subscription=${coveredSub.id}`,
               amountIdr: -credit,
@@ -233,9 +231,88 @@ export async function issueInvoice(
 }
 
 /** Idempotent daily billing scheduler. All lifecycle times derive from the injected clock. */
+export async function loadDunningPolicy(db: Db) {
+  const rows = await db
+    .select()
+    .from(settings)
+    .where(
+      inArray(settings.key, [
+        'billing.invoice_due_days',
+        'dunning.past_due_to_grace_days',
+        'dunning.grace_to_suspended_days',
+        'dunning.suspended_to_expired_days',
+      ]),
+    )
+  const num = (key: string, fallback: number) => {
+    const value = Number(rows.find((row) => row.key === key)?.value)
+    return Number.isFinite(value) && value >= 0 ? value : fallback
+  }
+  // All offsets are days relative to the invoice due date (H-7, H+3, H+7, H+30).
+  return {
+    invoiceLeadDays: num('billing.invoice_due_days', 7),
+    graceDays: num('dunning.past_due_to_grace_days', 3),
+    suspendDays: num('dunning.grace_to_suspended_days', 7),
+    expireDays: num('dunning.suspended_to_expired_days', 30),
+  }
+}
+
+/** Roll subscriptions whose period ended and whose next-period invoice is paid. */
+async function rollPaidPeriods(db: Db, now: Date) {
+  let rolled = 0
+  const due = await db
+    .select({ sub: subscriptions, invoice: invoices })
+    .from(subscriptions)
+    .innerJoin(
+      invoices,
+      and(
+        eq(invoices.subscriptionId, subscriptions.id),
+        eq(invoices.periodStart, subscriptions.currentPeriodEnd),
+        eq(invoices.status, 'paid'),
+      ),
+    )
+    .where(
+      and(
+        inArray(subscriptions.status, ['active', 'past_due', 'grace_period']),
+        lte(subscriptions.currentPeriodEnd, now),
+      ),
+    )
+  for (const { sub, invoice } of due) {
+    if (!invoice.periodStart) continue
+    await db.transaction(async (tx) => {
+      const scheduled = sub.scheduledChange
+      const applies = Boolean(
+        scheduled?.effectiveAt && new Date(scheduled.effectiveAt) <= invoice.periodStart!,
+      )
+      await tx
+        .update(subscriptions)
+        .set({
+          ...(applies
+            ? {
+                planId: scheduled?.planId ?? sub.planId,
+                billingPeriod: scheduled?.billingPeriod ?? sub.billingPeriod,
+                scheduledChange: null,
+                ...(scheduled?.planId && scheduled.planId !== sub.planId
+                  ? { customPriceIdr: null }
+                  : {}),
+              }
+            : {}),
+          status: 'active',
+          currentPeriodStart: invoice.periodStart!,
+          currentPeriodEnd: invoice.periodEnd ?? periodEnd(invoice.periodStart!, sub.billingPeriod),
+        })
+        .where(eq(subscriptions.id, sub.id))
+      await reconcileEntitlements(tx, sub.organizationId)
+    })
+    rolled++
+  }
+  return rolled
+}
+
 export async function billingTick(db: Db, now = new Date()) {
   let issued = 0
   let transitioned = 0
+  const policy = await loadDunningPolicy(db)
+  transitioned += await rollPaidPeriods(db, now)
   const cancelDue = await db
     .select()
     .from(subscriptions)
@@ -259,7 +336,7 @@ export async function billingTick(db: Db, now = new Date()) {
     await db.transaction((tx) => reconcileEntitlements(tx, sub.organizationId))
     transitioned++
   }
-  const soon = new Date(now.getTime() + 7 * DAY_MS)
+  const soon = new Date(now.getTime() + policy.invoiceLeadDays * DAY_MS)
   const candidates = await db
     .select()
     .from(subscriptions)
@@ -349,7 +426,7 @@ export async function billingTick(db: Db, now = new Date()) {
       .where(eq(subscriptions.id, invoice.subscriptionId))
       .limit(1)
     if (!sub) continue
-    const event = dunningEvent(sub.status as SubscriptionState, invoice.dueAt, now)
+    const event = dunningEvent(sub.status as SubscriptionState, invoice.dueAt, now, policy)
     if (event) {
       const changed = transition(sub.status as SubscriptionState, event, now)
       await db
