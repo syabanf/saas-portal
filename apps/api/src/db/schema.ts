@@ -59,6 +59,7 @@ export const emailTokens = pgTable('email_tokens', {
   userId: uuid().notNull().references(() => users.id, { onDelete: 'cascade' }),
   purpose: text().notNull(), // verify_email | reset_password
   tokenHash: text().notNull(),
+  attempts: integer().notNull().default(0),
   expiresAt: ts().notNull(),
   usedAt: ts(),
   createdAt: createdAt(),

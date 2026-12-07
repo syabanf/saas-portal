@@ -15,6 +15,13 @@
       "when": 1796629241431,
       "tag": "0001_seven_day_trials",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796637083018,
+      "tag": "0002_email_token_attempts",
+      "breakpoints": true
     }
   ]
 }
